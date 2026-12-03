@@ -228,6 +228,27 @@ document.getElementById('btn-close-sheet').addEventListener('click', () => switc
 const speeds = [1.0, 2.0, 3.0];
 let speedIdx = 0;
 
+// 줌아웃 시야 프리셋 (기본 680 광각 시야! 휠 스크롤 미세 조절 지원)
+const zoomPresets = [
+  { w: 680, label: '🔍 광각' },
+  { w: 850, label: '🔍 초광각' },
+  { w: 520, label: '🔍 근접' },
+];
+let zoomIdx = 0;
+let targetViewW = 680;
+let smoothViewW = 680;
+
+document.getElementById('btn-zoom')?.addEventListener('click', () => {
+  zoomIdx = (zoomIdx + 1) % zoomPresets.length;
+  targetViewW = zoomPresets[zoomIdx].w;
+  document.getElementById('btn-zoom').textContent = zoomPresets[zoomIdx].label;
+});
+
+stageEl.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  targetViewW = Math.min(980, Math.max(460, targetViewW + (e.deltaY > 0 ? 55 : -55)));
+}, { passive: false });
+
 document.getElementById('btn-auto-hunt').addEventListener('click', () => {
   if (!wasm || !uiState) return;
   wasm.sim_set_auto_hunt(uiState.autoHunt ? 0 : 1);
@@ -789,8 +810,10 @@ function renderBattlefield(tSec, dt) {
   const pHpRatio = buf[6];
   const pShieldRatio = buf[7];
 
-  // 카메라 뷰포트 (가로 430 월드 유닛 고정 스케일로 캐릭터·몬스터 큼직하고 선명하게!)
-  const viewW = 430;
+  // 줌아웃 광각 카메라 뷰포트 (기본 680 월드 유닛 — 기존 430 대비 약 2.5배 넓은 전장 면적 확보!)
+  const desiredW = mode === 1 ? Math.min(targetViewW, 560) : targetViewW;
+  smoothViewW += (desiredW - smoothViewW) * Math.min(1, dt * 7.0);
+  const viewW = smoothViewW;
   const viewH = viewW * (ch / Math.max(1, cw));
   const targetCamX = mode === 1 || mode === 3 ? arenaW * 0.5 : px;
   const targetCamY = mode === 1 || mode === 3 ? arenaH * 0.5 : py;
