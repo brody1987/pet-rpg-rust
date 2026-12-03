@@ -191,13 +191,18 @@ html, body {
   position: absolute;
   left: 10px;
   right: 10px;
-  top: 122px;
-  z-index: 24;
+  top: 138px;
+  z-index: 26;
   pointer-events: none;
   animation: cutinSlam 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.15);
 }
 #ult-cutin-banner.hidden {
   display: none;
+}
+#battle-page.cutin-showing #floating-toggles,
+#battle-page.cutin-showing #left-quick-hub {
+  opacity: 0;
+  pointer-events: none;
 }
 
 @keyframes cutinSlam {
@@ -289,19 +294,25 @@ html, body {
   flex-direction: column;
   gap: 5px;
   z-index: 14;
+  transition: top 0.18s ease, opacity 0.15s ease;
+}
+#battle-page.has-boss-hud #floating-toggles,
+#battle-page.has-boss-hud #left-quick-hub {
+  top: 146px;
 }
 
-/* 레벨업 / 해금 토스트 알림 (짧게 떴다가 사라짐) */
+/* 레벨업 / 해금 토스트 알림 (상단 HUD/보스체력바를 절대 가리지 않도록 하단 중앙 배치!) */
 #milestone-toast {
   position: absolute;
-  top: 96px;
+  bottom: 98px;
   left: 12px;
-  right: 92px;
-  background: linear-gradient(90deg, rgba(245, 158, 11, 0.95), rgba(234, 88, 12, 0.92));
+  right: 12px;
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.94), rgba(234, 88, 12, 0.92));
   border: 2.5px solid var(--ink);
   border-radius: 14px;
-  padding: 6px 10px;
-  font-size: 12px;
+  padding: 5px 10px;
+  font-size: 11.5px;
+  text-align: center;
   box-shadow: 0 4px 0 rgba(0,0,0,0.45);
   z-index: 16;
   pointer-events: none;
@@ -329,20 +340,26 @@ html, body {
 /* 상용 게임 상단 리소스 헤더 바 */
 .page-top-bar {
   height: 54px;
-  padding: 0 12px;
+  padding: 0 9px;
   background: linear-gradient(180deg, #283963 0%, #1a2644 100%);
   border-bottom: 3px solid var(--ink);
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 6px;
   flex-shrink: 0;
   box-shadow: 0 4px 0 rgba(0, 0, 0, 0.3);
 }
 
 .page-top-title {
-  font-size: 16px;
+  font-size: 14px;
   color: #fde047;
   white-space: nowrap;
+}
+.page-top-bar .habby-pill {
+  padding: 2px 6px;
+  font-size: 11px;
+  gap: 3px;
 }
 
 #page-body {
@@ -775,19 +792,247 @@ html, body {
   background: url('./assets/kit_8.png') center/contain no-repeat;
 }
 
-/* 포획 모달 & 스테이지 클리어 모달 */
-#capture-overlay, #stage-clear-overlay {
+/* 포획 모달 & 스테이지 클리어 모달 & 전술 드래프트 모달 & 패배 부활 모달 */
+#capture-overlay, #stage-clear-overlay, #tactic-draft-overlay, #defeat-overlay {
   position: absolute;
   inset: 0;
-  background: rgba(10, 14, 26, 0.82);
+  background: rgba(10, 14, 26, 0.84);
   backdrop-filter: blur(5px);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: 14px;
   z-index: 30;
 }
-#capture-overlay.hidden, #stage-clear-overlay.hidden { display: none; }
+#capture-overlay.hidden, #stage-clear-overlay.hidden, #tactic-draft-overlay.hidden, #defeat-overlay.hidden {
+  display: none;
+}
+
+/* [v6.0] 보스 / 현상금 엘리트 상단 네임드 스프라이트 체력바 HUD */
+#boss-hud-bar {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(90deg, rgba(45, 11, 24, 0.92) 0%, rgba(18, 24, 42, 0.90) 100%);
+  border: 2.5px solid #f43f5e;
+  outline: 2px solid var(--ink);
+  border-radius: 16px;
+  padding: 4px 9px 5px 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
+}
+#boss-hud-bar.hidden { display: none; }
+
+.boss-portrait-ring {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: radial-gradient(circle, #be123c 0%, #31102f 85%);
+  border: 2px solid #fde047;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.boss-portrait-ring #boss-hud-ico {
+  width: 31px;
+  height: 31px;
+  object-fit: contain;
+}
+.boss-crown-tag {
+  position: absolute;
+  top: -7px;
+  left: -6px;
+  width: 19px;
+  height: 19px;
+  object-fit: contain;
+}
+.boss-bar-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.boss-title-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: #fecdd3;
+}
+.sprite-hp-wrap {
+  position: relative;
+  width: 100%;
+  height: 15px;
+}
+.sprite-hp-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+.sprite-hp-clip {
+  position: absolute;
+  left: 3%;
+  top: 15%;
+  height: 70%;
+  width: 94%;
+  overflow: hidden;
+  transition: width 0.14s ease;
+}
+.sprite-hp-fg {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  display: block;
+}
+
+/* [v6.0] 좌측 상단 상용 퀵허브 & 콤보 / 극한회피 배지 */
+.clickable-pill {
+  cursor: pointer;
+  transition: transform 0.08s ease;
+}
+.clickable-pill:active { transform: scale(0.94); }
+
+#left-quick-hub {
+  position: absolute;
+  top: 94px;
+  left: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  z-index: 14;
+  transition: top 0.18s ease, opacity 0.15s ease;
+}
+.quick-hub-btn {
+  position: relative;
+  padding: 5px 9px !important;
+  font-size: 11.5px !important;
+}
+.combo-pill {
+  background: linear-gradient(90deg, #dc2626 0%, #ea580c 100%);
+  border: 2px solid #fde047;
+  outline: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 11.5px;
+  color: #fff;
+  box-shadow: 0 3px 0 rgba(0,0,0,0.48);
+  animation: comboPulse 0.45s ease-in-out infinite alternate;
+}
+.combo-pill.hidden, .pdodge-pill.hidden { display: none; }
+
+@keyframes comboPulse {
+  0% { transform: scale(1); }
+  100% { transform: scale(1.05); }
+}
+
+.pdodge-pill {
+  background: linear-gradient(90deg, #0284c7 0%, #2563eb 100%);
+  border: 2px solid #67e8f9;
+  outline: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 11px;
+  color: #e0f2fe;
+}
+
+/* [v6.0] 3택 1 로그라이트 전술 & 초월 돌파 드래프트 카드 */
+.draft-modal-card {
+  max-width: 382px !important;
+  padding: 13px 12px !important;
+}
+.picked-cards-tray {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 6px 0 8px;
+  min-height: 22px;
+}
+.picked-mini-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: #11182b;
+  border: 1.5px solid #475569;
+  border-radius: 999px;
+  padding: 1px 7px;
+  font-size: 10px;
+  color: #e2e8f0;
+}
+.draft-cards-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tactic-card-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  padding: 9px 11px;
+  border-radius: 18px;
+  border: 3px solid #38bdf8;
+  outline: 2.5px solid var(--ink);
+  color: #fff;
+  font-family: 'Jua', sans-serif;
+  cursor: pointer;
+  transition: transform 0.08s ease;
+}
+.tactic-card-btn:active { transform: scale(0.97); }
+.tactic-card-btn.rar-0 {
+  border-color: #38bdf8;
+  background: linear-gradient(180deg, #1e3a8a 0%, #172554 100%);
+  box-shadow: 0 4px 0 #0f172a, inset 0 2px 0 rgba(255,255,255,0.25);
+}
+.tactic-card-btn.rar-1 {
+  border-color: #c084fc;
+  background: linear-gradient(180deg, #6b21a8 0%, #3b0764 100%);
+  box-shadow: 0 4px 0 #1e1b4b, inset 0 2px 0 rgba(255,255,255,0.3);
+}
+.tactic-card-btn.rar-2 {
+  border-color: #fde047;
+  background: linear-gradient(180deg, #b45309 0%, #78350f 100%);
+  box-shadow: 0 4px 0 #451a03, 0 0 14px rgba(250, 204, 21, 0.45), inset 0 2px 0 rgba(255,255,255,0.4);
+}
+.tactic-card-btn.rar-3 {
+  border-color: #f472b6;
+  background: linear-gradient(135deg, #be185d 0%, #6d28d9 52%, #1d4ed8 100%);
+  box-shadow: 0 4px 0 #31102f, 0 0 18px rgba(244, 114, 182, 0.72), inset 0 2px 0 rgba(255,255,255,0.5);
+}
+.tactic-ico-box {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: rgba(10, 15, 28, 0.65);
+  border: 2px solid rgba(255,255,255,0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.tactic-ico-box img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+}
+
+/* [v6.0] 데스크탑 스튜디오 접기/펼치기 토글 */
+#btn-toggle-studio {
+  position: fixed;
+  top: 14px;
+  right: 18px;
+  z-index: 60;
+}
+body.studio-collapsed #dev-monitor-panel {
+  display: none !important;
+}
 
 /* 캠페인 조닝 섬 무대 & 20스테이지 노드 그리드 */
 .campaign-island-banner {
@@ -993,5 +1238,5 @@ html, body {
 @media (max-width: 960px) {
   #workbench { padding: 0; }
   #mobile-device { width: 100vw; height: 100dvh; border: none; border-radius: 0; }
-  #dev-monitor-panel { display: none; }
+  #dev-monitor-panel, #btn-toggle-studio { display: none; }
 }

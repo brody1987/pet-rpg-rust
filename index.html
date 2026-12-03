@@ -3,12 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>몬스터=펫 & DNA 서바이버 v5.0 — 3프레임 모션 · 직업 시그니처 · 5단 인런 빌드업</title>
-  <link rel="stylesheet" href="./styles.css?v=5" />
+  <title>몬스터=펫 & DNA 서바이버 v6.0 — 상용화 마스터 에디션</title>
+  <link rel="stylesheet" href="./styles.css?v=6" />
 </head>
 <body>
+  <button id="btn-toggle-studio" class="juicy-btn slate sm game-stroke" title="개발자 스튜디오 패널 접기/펼치기">
+    스튜디오 접기
+  </button>
   <div id="workbench">
-    <!-- 1. 모바일 전용 9:16 뷰포트 (코딩 그래픽 0% · 독립 풀사이즈 페이지 · 90초 5단 인런 도파민) -->
+    <!-- 1. 모바일 전용 9:16 뷰포트 (코딩 그래픽 0% · 독립 풀사이즈 페이지 · 상용화 마스터 v6.0) -->
     <section id="mobile-device">
       <!-- [A] 전투 전용 풀페이지 (#battle-page) -->
       <main id="battle-page">
@@ -17,7 +20,7 @@
             <div id="exp-bar-fill"></div>
             <div id="exp-lv-label" class="game-stroke">Lv.1 · 1단계 각성기</div>
           </div>
-          <!-- 인런(In-Run) 5단계 각성 도파민 게이지 바 (맵마다 1단 -> 5단 일회성 쾌속 성장!) -->
+          <!-- 인런(In-Run) 5단계 각성 도파민 게이지 바 (100% 도달 시 3택1 로그라이트 전술 카드 오픈!) -->
           <div id="inrun-surge-strip">
             <div class="surge-bar-track">
               <div id="surge-bar-fill"></div>
@@ -40,13 +43,53 @@
                 <span id="txt-kills">1/5페이즈 · 보스 75s</span>
               </span>
             </div>
-            <div style="display:flex;gap:4px;">
-              <span class="habby-pill game-stroke"><img class="ico-inline" src="./assets/ui_5.png" alt="" /><span id="txt-gold">15K</span></span>
-              <span class="habby-pill game-stroke"><img class="ico-inline" src="./assets/ui_6.png" alt="" /><span id="txt-gems">1.5K</span></span>
+            <div style="display:flex;gap:4px;pointer-events:auto;">
+              <span id="pill-open-shop-gold" class="habby-pill clickable-pill game-stroke" title="상점 열기"><img class="ico-inline" src="./assets/ui_5.png" alt="" /><span id="txt-gold">15K</span></span>
+              <span id="pill-open-shop-gem" class="habby-pill clickable-pill game-stroke" title="상점 열기"><img class="ico-inline" src="./assets/ui_6.png" alt="" /><span id="txt-gems">1.5K</span></span>
               <span class="habby-pill game-stroke"><img class="ico-inline" src="./assets/ui_7.png" alt="" /><span id="txt-stones">12</span></span>
             </div>
           </div>
+
+          <!-- 보스 / 현상금 엘리트 출현 시 상단 전용 네임드 체력바 HUD (kit_4/kit_6 스프라이트 게이지) -->
+          <div id="boss-hud-bar" class="hidden">
+            <div class="boss-portrait-ring">
+              <img id="boss-hud-ico" src="./assets/pet_0.png" alt="" />
+              <img class="boss-crown-tag" src="./assets/shop_3.png" alt="" />
+            </div>
+            <div class="boss-bar-col">
+              <div class="boss-title-line">
+                <span id="boss-hud-name" class="game-stroke">[보스] 수호 군주</span>
+                <span id="boss-hud-hp" class="game-stroke" style="color:#fde047;font-size:11px;">100%</span>
+              </div>
+              <div class="sprite-hp-wrap">
+                <img class="sprite-hp-bg" src="./assets/kit_4.png" alt="" />
+                <div id="boss-hud-fill-clip" class="sprite-hp-clip">
+                  <img class="sprite-hp-fg" src="./assets/kit_6.png" alt="" />
+                </div>
+              </div>
+            </div>
+          </div>
         </header>
+
+        <!-- 좌측 상단 상용 퀵허브 (상점·패스·일일미션 진입 & 실시간 콤보·극한회피 배지!) -->
+        <div id="left-quick-hub">
+          <button id="btn-open-shop" class="juicy-btn gem sm quick-hub-btn">
+            <img class="ico-inline" src="./assets/shop_5.png" alt="" /> 상점·패스
+            <span id="dot-shop" class="red-dot" style="display:none;"></span>
+          </button>
+          <button id="btn-open-missions" class="juicy-btn gold sm quick-hub-btn">
+            <img class="ico-inline" src="./assets/shop_12.png" alt="" /> 일일미션
+            <span id="dot-mission" class="red-dot" style="display:none;"></span>
+          </button>
+          <div id="combo-badge" class="combo-pill game-stroke hidden">
+            <img class="ico-inline" src="./assets/shop_9.png" alt="" />
+            <span id="txt-combo">12 COMBO · 골드+12%</span>
+          </div>
+          <div id="perfect-dodge-badge" class="pdodge-pill game-stroke hidden">
+            <img class="ico-inline" src="./assets/shop_8.png" alt="" />
+            <span>극한회피! 치명+50%</span>
+          </div>
+        </div>
 
         <div id="milestone-toast" class="game-stroke hidden"></div>
 
@@ -76,6 +119,9 @@
           <button id="btn-zoom" class="juicy-btn slate sm">광각시야</button>
           <button id="btn-sfx" class="juicy-btn slate sm">
             <img class="ico-inline" src="./assets/kit_3.png" alt="" /> <span id="lbl-sfx">효과음 ON</span>
+          </button>
+          <button id="btn-bgm" class="juicy-btn slate sm">
+            <img class="ico-inline" src="./assets/shop_15.png" alt="" /> <span id="lbl-bgm">BGM OFF</span>
           </button>
           <button id="btn-quick-boss" class="juicy-btn red sm">
             <img class="ico-inline" src="./assets/zone_8.png" alt="" /> 보스호출
@@ -145,6 +191,46 @@
             </button>
           </div>
         </div>
+
+        <!-- [v6.0] 인런 각성 3택 1 로그라이트 전술 & 초월 돌파 드래프트 모달 -->
+        <div id="tactic-draft-overlay" class="hidden">
+          <div class="habby-modal-card draft-modal-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span id="draft-tier-badge" class="habby-pill surge-pill game-stroke">인런 2/5단계 돌파!</span>
+              <button id="btn-auto-draft" class="juicy-btn slate sm" style="padding:3px 9px;font-size:11px;">자동선택 OFF</button>
+            </div>
+            <div class="game-stroke" style="font-size:18px;color:#fde047;margin-top:5px;">전술 각성 카드를 선택하세요!</div>
+            <div style="font-size:11.5px;color:#bae6fd;font-family:'Pretendard',sans-serif;margin-top:2px;">
+              이번 스테이지 동안 영웅과 3펫의 탄막·원소 폭발을 증폭합니다
+            </div>
+            <div id="draft-picked-tray" class="picked-cards-tray"></div>
+            <div id="draft-cards-box" class="draft-cards-col"></div>
+          </div>
+        </div>
+
+        <!-- [v6.0] 전투 불능 -> 판당 1회 무료 긴급 부활 / 크리스탈 부활 / 전리품 보존 후퇴 모달 -->
+        <div id="defeat-overlay" class="hidden">
+          <div class="habby-modal-card">
+            <div class="game-stroke" style="font-size:20px;color:#fb7185;">전투 불능! 작전 선택</div>
+            <div style="font-size:12px;color:#cbd5e1;font-family:'Pretendard',sans-serif;margin-top:3px;">
+              지금까지 획득한 골드·경험치·전리품은 100% 안전하게 보존됩니다!
+            </div>
+            <div style="margin:10px auto;width:96px;height:96px;display:flex;align-items:center;justify-content:center;">
+              <img src="./assets/shop_11.png" style="width:92px;height:92px;object-fit:contain;filter:drop-shadow(0 6px 12px rgba(244,114,182,0.55));" alt="" />
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <button id="btn-revive-now" class="juicy-btn green" style="width:100%;font-size:14.5px;">
+                <img class="ico-md" src="./assets/shop_11.png" alt="" /> <span id="lbl-revive-btn">무료 긴급 부활 (1회 · 체력 100% + 방벽)</span>
+              </button>
+              <button id="btn-defeat-gear" class="juicy-btn blue sm" style="width:100%;">
+                <img class="ico-inline" src="./assets/ui_3.png" alt="" /> 장비 합성 · 펫 강화하러 이동
+              </button>
+              <button id="btn-defeat-retreat" class="juicy-btn gold sm" style="width:100%;">
+                <img class="ico-inline" src="./assets/zone_0.png" alt="" /> 전리품 챙기고 캠페인 로비로 귀환
+              </button>
+            </div>
+          </div>
+        </div>
       </main>
 
       <!-- [B] 독립 풀사이즈 전용 메뉴 페이지 (#full-page-container: 영웅 / 펫·DNA / 맵·로비 / 장비 / 도감100) -->
@@ -154,7 +240,8 @@
             <img id="page-top-ico" class="ico-md" src="./assets/ui_0.png" alt="" />
             <span id="page-title" class="page-top-title game-stroke">맵 · 캠페인</span>
           </div>
-          <div style="display:flex;gap:4px;">
+          <div id="page-top-res" style="display:flex;gap:4px;">
+            <span id="pg-pill-shop" class="habby-pill clickable-pill game-stroke" title="상점·패스 열기"><img class="ico-inline" src="./assets/shop_5.png" alt="" />상점</span>
             <span class="habby-pill game-stroke"><img class="ico-inline" src="./assets/ui_5.png" alt="" /><span id="pg-gold">15K</span></span>
             <span class="habby-pill game-stroke"><img class="ico-inline" src="./assets/ui_6.png" alt="" /><span id="pg-gems">1.5K</span></span>
             <span class="habby-pill game-stroke"><img class="ico-inline" src="./assets/ui_7.png" alt="" /><span id="pg-stones">12</span></span>
@@ -200,12 +287,12 @@
     <aside id="dev-monitor-panel">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <div>
-          <div class="game-stroke" style="font-size:18px;color:#fde047;">Rust 실시간 모니터링 & 90초 5단 빌드업 스튜디오</div>
+          <div class="game-stroke" style="font-size:18px;color:#fde047;">Rust 실시간 모니터링 & 상용화 마스터 스튜디오</div>
           <div style="font-size:12px;color:#94a3b8;font-family:'Pretendard',sans-serif;">
-            3프레임 전투 모션 · 직업 시그니처 키캡 미사일 & 모니터 컷인 · 75s 5단 각성 + 15s 보스전
+            7대 바이옴 · 예고 패턴 & 극한 회피 · 3택1 전술 드래프트 · 천장 가챠 · 시즌패스 · 영구 세이브
           </div>
         </div>
-        <span class="habby-pill stage game-stroke">v5.0 · WASM</span>
+        <span class="habby-pill stage game-stroke">v6.0 · MASTER</span>
       </div>
 
       <div class="kpi-row">
@@ -311,7 +398,7 @@
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;">
           <button id="dev-spawn-40" class="juicy-btn green sm">+40마리 스폰</button>
-          <button id="dev-spawn-100" class="juicy-btn red sm">+100마리 극한양학</button>
+          <button id="dev-spawn-elite" class="juicy-btn gold sm">현상금 엘리트 호출</button>
           <button id="dev-force-duel" class="juicy-btn blue sm">보스결투 즉시진입</button>
           <button id="dev-force-wb" class="juicy-btn gold sm">월드보스 출격</button>
           <button id="dev-add-res" class="juicy-btn gem sm">개발자 재화보급</button>
@@ -326,7 +413,8 @@
           <div>• <b>S~SSR DNA 초기화(BM)</b>: <b id="bm-reset-val" style="color:#f472b6;">0 크리스탈</b></div>
           <div>• <b>펫 전용 스킨(BM)</b>: <b id="bm-skin-val" style="color:#f472b6;">0 크리스탈</b></div>
           <div>• <b>펫 커스텀 작명(BM)</b>: <b id="bm-rename-val" style="color:#f472b6;">0 크리스탈</b></div>
-          <div style="grid-column:span 2;">• 마스터 봉인구 거래가능 펫 판매 환급: <b id="bm-market-val" style="color:#4ade80;">+0 크리스탈</b></div>
+          <div>• <b>상점·패스·부활 소비(BM)</b>: <b id="bm-shop-val" style="color:#38bdf8;">0 크리스탈</b></div>
+          <div>• 밀봉 펫 판매 환급: <b id="bm-market-val" style="color:#4ade80;">+0 크리스탈</b></div>
         </div>
       </div>
 
@@ -337,6 +425,6 @@
     </aside>
   </div>
 
-  <script type="module" src="./app.js?v=5"></script>
+  <script type="module" src="./app.js?v=6"></script>
 </body>
 </html>

@@ -103,47 +103,129 @@ const MILESTONES = [
 
 const PAGE_HEADERS = {
   classes: { title: '영웅 · 스탯 성장', icon: './assets/ui_0.png' },
-  pets:    { title: '3펫 · DNA 트리', icon: './assets/ui_1.png' },
+  pets:    { title: '3펫 · DNA · 5성교배', icon: './assets/ui_1.png' },
   map:     { title: '캠페인 · 맵 해금', icon: './assets/zone_0.png' },
-  gear:    { title: '장비 · 합성소', icon: './assets/ui_3.png' },
-  pokedex: { title: '100종 도감 · 거래', icon: './assets/ui_4.png' },
+  gear:    { title: '장비 · 장착 · 합성소', icon: './assets/ui_3.png' },
+  pokedex: { title: '100종 도감 · 유저거래', icon: './assets/ui_4.png' },
+  shop:    { title: '상점 · 패스 · 미션', icon: './assets/shop_5.png' },
 };
 
-// ===== WebAudio 경량 효과음 합성기 (외부 파일 의존성 0) =====
+// ===== WebAudio 상용 도파민 효과음 & 신스 칩튠 BGM 엔진 (외부 파일 의존성 0) =====
 let sfxEnabled = true;
+let bgmEnabled = false;
+let bgmTimer = null;
+let bgmStep = 0;
 let audioCtx = null;
+let lastHitSfxAt = 0;
+let gemStreak = 0;
+let lastGemChimeAt = 0;
+
+const GEM_PENTATONIC_HZ = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51];
+const BGM_BASS_NOTES = [130.81, 130.81, 164.81, 196.00, 174.61, 174.61, 146.83, 196.00];
+const BGM_LEAD_NOTES = [523.25, 659.25, 783.99, 659.25, 698.46, 880.00, 783.99, 587.33];
+
+function ensureAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+function playGemChime() {
+  if (!sfxEnabled) return;
+  try {
+    const ac = ensureAudioCtx();
+    const nowMs = performance.now();
+    if (nowMs - lastGemChimeAt < 42) return;
+    if (nowMs - lastGemChimeAt < 650) {
+      gemStreak = Math.min(GEM_PENTATONIC_HZ.length - 1, gemStreak + 1);
+    } else {
+      gemStreak = 0;
+    }
+    lastGemChimeAt = nowMs;
+    const hz = GEM_PENTATONIC_HZ[gemStreak];
+    const now = ac.currentTime;
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(hz, now);
+    osc.frequency.exponentialRampToValueAtTime(hz * 1.12, now + 0.07);
+    gain.gain.setValueAtTime(0.055, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+    osc.connect(gain);
+    gain.connect(ac.destination);
+    osc.start(now);
+    osc.stop(now + 0.085);
+  } catch (_) {}
+}
 
 function playSfx(kind) {
   if (!sfxEnabled) return;
   try {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    const now = audioCtx.currentTime;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
+    const ac = ensureAudioCtx();
+    const now = ac.currentTime;
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
     osc.connect(gain);
-    gain.connect(audioCtx.destination);
+    gain.connect(ac.destination);
     if (kind === 'ult') {
       osc.type = 'sawtooth';
       osc.frequency.setValueAtTime(190, now);
-      osc.frequency.exponentialRampToValueAtTime(640, now + 0.18);
-      gain.gain.setValueAtTime(0.09, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+      osc.frequency.exponentialRampToValueAtTime(680, now + 0.22);
+      gain.gain.setValueAtTime(0.095, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
       osc.start(now);
-      osc.stop(now + 0.22);
-    } else if (kind === 'merge' || kind === 'levelup') {
-      osc.type = 'triangle';
+      osc.stop(now + 0.25);
+    } else if (kind === 'dodge') {
+      osc.type = 'sine';
       osc.frequency.setValueAtTime(420, now);
-      osc.frequency.exponentialRampToValueAtTime(840, now + 0.14);
+      osc.frequency.exponentialRampToValueAtTime(1180, now + 0.14);
       gain.gain.setValueAtTime(0.08, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
       osc.start(now);
       osc.stop(now + 0.16);
+    } else if (kind === 'boss_warn') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(145, now);
+      osc.frequency.linearRampToValueAtTime(290, now + 0.16);
+      osc.frequency.linearRampToValueAtTime(135, now + 0.34);
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+      osc.start(now);
+      osc.stop(now + 0.36);
+    } else if (kind === 'draft' || kind === 'capture_win') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(523.25, now);
+      osc.frequency.setValueAtTime(659.25, now + 0.06);
+      osc.frequency.setValueAtTime(783.99, now + 0.12);
+      osc.frequency.setValueAtTime(1046.5, now + 0.18);
+      gain.gain.setValueAtTime(0.085, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+      osc.start(now);
+      osc.stop(now + 0.28);
+    } else if (kind === 'hit' || kind === 'crit') {
+      const nowMs = performance.now();
+      if (nowMs - lastHitSfxAt < 85) return;
+      lastHitSfxAt = nowMs;
+      osc.type = kind === 'crit' ? 'square' : 'triangle';
+      osc.frequency.setValueAtTime(kind === 'crit' ? 280 : 195, now);
+      osc.frequency.exponentialRampToValueAtTime(75, now + 0.045);
+      gain.gain.setValueAtTime(kind === 'crit' ? 0.045 : 0.028, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+      osc.start(now);
+      osc.stop(now + 0.05);
+    } else if (kind === 'merge' || kind === 'levelup') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(440, now);
+      osc.frequency.exponentialRampToValueAtTime(880, now + 0.15);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+      osc.start(now);
+      osc.stop(now + 0.17);
     } else {
       osc.type = 'sine';
       osc.frequency.setValueAtTime(520, now);
       osc.frequency.exponentialRampToValueAtTime(680, now + 0.05);
-      gain.gain.setValueAtTime(0.05, now);
+      gain.gain.setValueAtTime(0.048, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
       osc.start(now);
       osc.stop(now + 0.06);
@@ -151,7 +233,50 @@ function playSfx(kind) {
   } catch (_) {}
 }
 
-// ===== 93종 실제작 2D 스프라이트 프리로드 (코딩 도형 0%) =====
+function updateBgmLoop() {
+  if (bgmTimer) {
+    clearInterval(bgmTimer);
+    bgmTimer = null;
+  }
+  const lbl = document.getElementById('lbl-bgm');
+  const btn = document.getElementById('btn-bgm');
+  if (lbl) lbl.textContent = bgmEnabled ? 'BGM ON' : 'BGM OFF';
+  if (btn) btn.className = `juicy-btn ${bgmEnabled ? 'gem' : 'slate'} sm`;
+  if (!bgmEnabled) return;
+
+  bgmTimer = setInterval(() => {
+    if (!bgmEnabled || currentTab !== 'battle') return;
+    try {
+      const ac = ensureAudioCtx();
+      const now = ac.currentTime;
+      const idx = bgmStep % BGM_LEAD_NOTES.length;
+      bgmStep++;
+      const bOsc = ac.createOscillator();
+      const bGain = ac.createGain();
+      bOsc.type = 'triangle';
+      bOsc.frequency.setValueAtTime(BGM_BASS_NOTES[idx], now);
+      bGain.gain.setValueAtTime(0.032, now);
+      bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+      bOsc.connect(bGain);
+      bGain.connect(ac.destination);
+      bOsc.start(now);
+      bOsc.stop(now + 0.19);
+
+      const lOsc = ac.createOscillator();
+      const lGain = ac.createGain();
+      lOsc.type = 'sine';
+      lOsc.frequency.setValueAtTime(BGM_LEAD_NOTES[idx], now);
+      lGain.gain.setValueAtTime(0.022, now);
+      lGain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      lOsc.connect(lGain);
+      lGain.connect(ac.destination);
+      lOsc.start(now);
+      lOsc.stop(now + 0.14);
+    } catch (_) {}
+  }, 220);
+}
+
+// ===== 270+종 실제작 2D 스프라이트 & 8종 조닝 바이옴 타일 프리로드 (코딩 도형 0%) =====
 function loadImg(src) {
   const im = new Image();
   im.src = src;
@@ -168,6 +293,21 @@ tileImg.onload = () => {
   tilePattern = off;
 };
 
+const biomeCanvases = Array(8).fill(null);
+const biomeCtxPatterns = Array(8).fill(null);
+const biomeImages = Array.from({ length: 8 }, (_, i) => {
+  const im = loadImg(`./assets/biome_${i}.jpg`);
+  im.onload = () => {
+    const off = document.createElement('canvas');
+    off.width = 256;
+    off.height = 256;
+    off.getContext('2d').drawImage(im, 0, 0, 256, 256);
+    biomeCanvases[i] = off;
+    biomeCtxPatterns[i] = null;
+  };
+  return im;
+});
+const shopImages      = Array.from({ length: 16 }, (_, i) => loadImg(`./assets/shop_${i}.png`));
 const classImages     = Array.from({ length: 5 }, (_, i) => loadImg(`./assets/class_${i}.png`));
 const heroAnimImages  = Array.from({ length: 5 }, (_, c) => Array.from({ length: 16 }, (__, f) => loadImg(`./assets/hero_${c}_${f}.png`)));
 const classProjImages = Array.from({ length: 16 }, (_, i) => loadImg(`./assets/cproj_${i}.png`));
@@ -183,20 +323,30 @@ const uiImages        = Array.from({ length: 16 }, (_, i) => loadImg(`./assets/u
 const kitImages       = Array.from({ length: 9 }, (_, i) => loadImg(`./assets/kit_${i}.png`));
 
 // ===== 전역 UI 상태 =====
-const SAVE_KEY = 'pet_rpg_v5_save';
+const SAVE_KEY = 'pet_rpg_v6_save';
 let wasm = null;
 let uiState = null;
 let lastUltSeq = 0;
+let lastGemSeq = 0;
+let lastHitSeq = 0;
+let lastDodgeSeq = 0;
+let lastBossSpecies = -1;
+let lastSimMode = 0;
+let lastDraftSig = '';
+let autoSaveAcc = 0;
+let studioCollapsed = false;
 let cutinRemainSec = 0;
 let currentTab = 'battle';
 let petSubTab = 'tree';      // 'tree' | 'custom'
 let pokedexSubTab = 'dex';   // 'dex' | 'market'
+let shopSubTab = 'supply';   // 'supply' | 'pass' | 'mission'
 let dexGradeFilter = 'ALL';  // 'ALL' | 'D' | 'C' | 'B' | 'A' | 'S' | 'SR' | 'SSR'
 let mapZoneSel = 0;
 let mapStageSel = 1;
 let selectedPetSlot = 0;
 let inspectedNode = { tier: 'elem', val: 1 };
 let selectedGearSlot = 0;
+let selectedBagIdx = -1;
 let selectedDexId = 0;
 let lastBannerLogged = '';
 let lastToastMsg = '';
@@ -244,16 +394,29 @@ function pushLog(msg) {
 }
 
 function saveProgress() {
-  if (!uiState) return;
+  if (!wasm) return;
   try {
+    let rawSave = '';
+    if (wasm.sim_export_save) {
+      const len = wasm.sim_export_save();
+      if (len > 0) {
+        const ptr = wasm.sim_json_ptr();
+        rawSave = new TextDecoder('utf-8').decode(new Uint8Array(wasm.memory.buffer, ptr, len));
+      }
+    }
     localStorage.setItem(SAVE_KEY, JSON.stringify({
-      lv: uiState.lv,
-      cls: uiState.playerClass,
-      zone: uiState.zone,
-      stage: uiState.stage,
+      rawSave,
       sfx: sfxEnabled,
+      bgm: bgmEnabled,
+      studioCollapsed,
     }));
   } catch (_) {}
+}
+
+function applyStudioCollapseUi() {
+  document.body.classList.toggle('studio-collapsed', studioCollapsed);
+  const btn = document.getElementById('btn-toggle-studio');
+  if (btn) btn.textContent = studioCollapsed ? '스튜디오 펼치기' : '스튜디오 접기';
 }
 
 function restoreProgress() {
@@ -266,10 +429,19 @@ function restoreProgress() {
       const lbl = document.getElementById('lbl-sfx');
       if (lbl) lbl.textContent = sfxEnabled ? '효과음 ON' : '효과음 OFF';
     }
-    if (typeof data.cls === 'number') wasm.sim_set_class(data.cls);
-    if (typeof data.lv === 'number' && data.lv > 1) wasm.sim_dev_jump_level(data.lv);
-    if (typeof data.zone === 'number' && typeof data.stage === 'number') {
-      wasm.sim_set_zone_stage(data.zone, data.stage);
+    if (typeof data.studioCollapsed === 'boolean') {
+      studioCollapsed = data.studioCollapsed;
+      applyStudioCollapseUi();
+    }
+    if (typeof data.bgm === 'boolean') {
+      bgmEnabled = data.bgm;
+      updateBgmLoop();
+    }
+    if (typeof data.rawSave === 'string' && data.rawSave.startsWith('V6_SAVE') && wasm.sim_import_save) {
+      const bytes = new TextEncoder().encode(data.rawSave);
+      const ptr = wasm.sim_utf8_buf_ptr();
+      new Uint8Array(wasm.memory.buffer, ptr, bytes.length).set(bytes);
+      wasm.sim_import_save(bytes.length);
     }
   } catch (_) {}
 }
@@ -288,11 +460,12 @@ function showUltCutin(clsId) {
   if (badgeEl) badgeEl.textContent = `${meta.name} 스페셜`;
   if (titleEl) titleEl.textContent = meta.ult;
   banner.classList.remove('hidden');
+  battlePageEl?.classList.add('cutin-showing');
   cutinRemainSec = 2.6;
 }
 
 async function loadWasmEngine() {
-  const resp = await fetch('./pet_rpg_rust.wasm?v=5');
+  const resp = await fetch('./pet_rpg_rust.wasm?v=6');
   const bytes = await resp.arrayBuffer();
   const { instance } = await WebAssembly.instantiate(bytes, {});
   wasm = instance.exports;
@@ -301,6 +474,12 @@ async function loadWasmEngine() {
   syncUiSnapshot();
   prevLv = uiState?.lv || 1;
   lastUltSeq = uiState?.ultSeq || 0;
+  lastGemSeq = uiState?.gemSeq || 0;
+  lastHitSeq = uiState?.hitSeq || 0;
+  lastDodgeSeq = uiState?.dodgeSeq || 0;
+  lastSimMode = uiState?.mode || 0;
+  mapZoneSel = uiState?.zone || 0;
+  mapStageSel = uiState?.stage || 1;
 }
 
 function syncUiSnapshot() {
@@ -315,6 +494,40 @@ function syncUiSnapshot() {
     }
     lastUltSeq = uiState.ultSeq;
   }
+  if (typeof uiState.gemSeq === 'number') {
+    if (uiState.gemSeq > lastGemSeq) {
+      playGemChime();
+    }
+    lastGemSeq = uiState.gemSeq;
+  }
+  if (typeof uiState.dodgeSeq === 'number') {
+    if (uiState.dodgeSeq > lastDodgeSeq) {
+      playSfx('dodge');
+      shakeMag = Math.max(shakeMag, 3.5);
+    }
+    lastDodgeSeq = uiState.dodgeSeq;
+  }
+  if (typeof uiState.hitSeq === 'number') {
+    if (uiState.hitSeq > lastHitSeq) {
+      const diff = uiState.hitSeq - lastHitSeq;
+      playSfx(diff >= 2 ? 'crit' : 'hit');
+    }
+    lastHitSeq = uiState.hitSeq;
+  }
+  if (uiState.mode !== lastSimMode) {
+    if (uiState.mode === 6) playSfx('draft');
+    else if (uiState.mode === 2 || uiState.mode === 4) {
+      playSfx('capture_win');
+      saveProgress();
+    }
+    lastSimMode = uiState.mode;
+  }
+  const curBossSid = uiState.bossHud ? uiState.bossHud.species : -1;
+  if (curBossSid >= 0 && curBossSid !== lastBossSpecies) {
+    playSfx('boss_warn');
+  }
+  lastBossSpecies = curBossSid;
+
   if (uiState.lv > prevLv) {
     playSfx('levelup');
     prevLv = uiState.lv;
@@ -332,7 +545,14 @@ let pointerOrigin = null;
 let joyVec = { x: 0, y: 0 };
 
 battlePageEl.addEventListener('pointerdown', (e) => {
-  if (e.target.closest('button') || e.target.closest('#capture-overlay')) return;
+  if (
+    e.target.closest('button') ||
+    e.target.closest('.clickable-pill') ||
+    e.target.closest('#capture-overlay') ||
+    e.target.closest('#stage-clear-overlay') ||
+    e.target.closest('#tactic-draft-overlay') ||
+    e.target.closest('#defeat-overlay')
+  ) return;
   const rect = battlePageEl.getBoundingClientRect();
   pointerOrigin = { id: e.pointerId, x: e.clientX - rect.left, y: e.clientY - rect.top, rect };
   dynJoy.style.left = `${pointerOrigin.x}px`;
@@ -422,7 +642,7 @@ document.querySelectorAll('#habby-bottom-dock .dock-btn').forEach((btn) => {
   btn.addEventListener('click', () => switchTab(btn.dataset.tab));
 });
 
-// ===== 인게임 전술 컨트롤 & 스튜디오 바인딩 =====
+// ===== 인게임 전술 컨트롤 & 상점/모달/스튜디오 바인딩 =====
 const speeds = [1.0, 2.0, 3.0];
 let speedIdx = 0;
 
@@ -434,6 +654,74 @@ const zoomPresets = [
 let zoomIdx = 0;
 let targetViewW = 680;
 let smoothViewW = 680;
+
+document.getElementById('btn-toggle-studio')?.addEventListener('click', () => {
+  studioCollapsed = !studioCollapsed;
+  applyStudioCollapseUi();
+  playSfx('click');
+  saveProgress();
+});
+
+document.getElementById('btn-open-shop')?.addEventListener('click', () => {
+  shopSubTab = 'supply';
+  switchTab('shop');
+});
+document.getElementById('btn-open-missions')?.addEventListener('click', () => {
+  shopSubTab = 'mission';
+  switchTab('shop');
+});
+document.getElementById('pill-open-shop-gold')?.addEventListener('click', () => {
+  shopSubTab = 'supply';
+  switchTab('shop');
+});
+document.getElementById('pill-open-shop-gem')?.addEventListener('click', () => {
+  shopSubTab = 'supply';
+  switchTab('shop');
+});
+document.getElementById('pg-pill-shop')?.addEventListener('click', () => {
+  shopSubTab = 'supply';
+  switchTab('shop');
+});
+
+document.getElementById('btn-bgm')?.addEventListener('click', () => {
+  bgmEnabled = !bgmEnabled;
+  updateBgmLoop();
+  if (bgmEnabled) playSfx('merge');
+  saveProgress();
+});
+
+document.getElementById('btn-auto-draft')?.addEventListener('click', () => {
+  if (!wasm || !uiState) return;
+  wasm.sim_set_auto_draft?.(uiState.autoDraft ? 0 : 1);
+  playSfx('click');
+  syncUiSnapshot();
+  saveProgress();
+  updateHudAndMonitor(curFps, avgStepMs);
+});
+
+document.getElementById('btn-revive-now')?.addEventListener('click', () => {
+  if (!wasm) return;
+  wasm.sim_revive_player?.();
+  playSfx('ult');
+  shakeMag = 6;
+  syncUiSnapshot();
+  saveProgress();
+  updateHudAndMonitor(curFps, avgStepMs);
+});
+document.getElementById('btn-defeat-gear')?.addEventListener('click', () => {
+  if (!wasm) return;
+  wasm.sim_retreat_defeat?.();
+  syncUiSnapshot();
+  saveProgress();
+  switchTab('gear');
+});
+document.getElementById('btn-defeat-retreat')?.addEventListener('click', () => {
+  if (!wasm) return;
+  wasm.sim_retreat_defeat?.();
+  syncUiSnapshot();
+  saveProgress();
+  switchTab('map');
+});
 
 document.getElementById('btn-zoom')?.addEventListener('click', () => {
   zoomIdx = (zoomIdx + 1) % zoomPresets.length;
@@ -611,6 +899,7 @@ document.querySelectorAll('.preset-btn').forEach((btn) => {
       camInitialized = false;
       syncUiSnapshot();
     }
+    saveProgress();
     switchTab('battle');
     playSfx('ult');
     shakeMag = 7;
@@ -623,9 +912,10 @@ document.getElementById('dev-spawn-40')?.addEventListener('click', () => {
   wasm?.sim_spawn_stress_wave(40);
   syncUiSnapshot();
 });
-document.getElementById('dev-spawn-100')?.addEventListener('click', () => {
+document.getElementById('dev-spawn-elite')?.addEventListener('click', () => {
   switchTab('battle');
-  wasm?.sim_spawn_stress_wave(100);
+  wasm?.sim_dev_spawn_elite?.(1);
+  playSfx('boss_warn');
   syncUiSnapshot();
 });
 document.getElementById('dev-force-duel')?.addEventListener('click', () => {
@@ -646,6 +936,7 @@ document.getElementById('dev-add-res')?.addEventListener('click', () => {
   wasm?.sim_dev_add_resources();
   playSfx('merge');
   syncUiSnapshot();
+  saveProgress();
   updateHudAndMonitor(curFps, avgStepMs);
   if (currentTab !== 'battle') renderFullPage();
 });
@@ -654,11 +945,18 @@ document.getElementById('dev-reset-save')?.addEventListener('click', () => {
   wasm?.sim_init(20261203);
   prevLv = 1;
   lastUltSeq = 0;
+  lastGemSeq = 0;
+  lastHitSeq = 0;
+  lastDodgeSeq = 0;
+  lastBossSpecies = -1;
+  lastSimMode = 0;
+  lastDraftSig = '';
   cutinRemainSec = 0;
   document.getElementById('ult-cutin-banner')?.classList.add('hidden');
   mapZoneSel = 0;
   mapStageSel = 1;
   selectedPetSlot = 0;
+  selectedBagIdx = -1;
   camInitialized = false;
   playSfx('click');
   syncUiSnapshot();
@@ -666,7 +964,7 @@ document.getElementById('dev-reset-save')?.addEventListener('click', () => {
   if (currentTab !== 'battle') renderFullPage();
 });
 
-// ===== 독립 풀사이즈 5대 메뉴 페이지 렌더러 =====
+// ===== 독립 풀사이즈 6대 메뉴 페이지 렌더러 (영웅 · 펫DNA · 맵로비 · 장비 · 도감거래 · 상점패스미션) =====
 function renderFullPage() {
   if (!uiState || currentTab === 'battle') return;
   const hdr = PAGE_HEADERS[currentTab] || PAGE_HEADERS.classes;
@@ -682,6 +980,7 @@ function renderFullPage() {
   else if (currentTab === 'map') renderCampaignMapPage(body);
   else if (currentTab === 'gear') renderPaperDollGearPage(body);
   else if (currentTab === 'pokedex') renderPokedexWorldPage(body);
+  else if (currentTab === 'shop') renderShopPage(body);
 }
 
 // 1) [영웅] 풀사이즈 페이지: 단상 무대 + 5직업 타일 + Lv.1~200 마일스톤 + 3대 스탯 성장
@@ -773,6 +1072,7 @@ function renderHeroPage(body) {
       wasm.sim_set_class(Number(el.dataset.cls));
       cutinRemainSec = 0;
       document.getElementById('ult-cutin-banner')?.classList.add('hidden');
+      battlePageEl?.classList.remove('cutin-showing');
       playSfx('click');
       syncUiSnapshot();
       saveProgress();
@@ -786,6 +1086,7 @@ function renderHeroPage(body) {
       wasm.sim_allocate_stat(Number(btn.dataset.kind), Number(btn.dataset.amt));
       playSfx('merge');
       syncUiSnapshot();
+      saveProgress();
       updateHudAndMonitor(curFps, avgStepMs);
       renderFullPage();
     });
@@ -937,6 +1238,7 @@ function renderPetsDnaPage(body) {
       wasm.sim_set_pet_dna(selectedPetSlot, next.elem, next.morph, next.trig);
       playSfx('merge');
       syncUiSnapshot();
+      saveProgress();
       updateHudAndMonitor(curFps, avgStepMs);
       renderFullPage();
     });
@@ -945,25 +1247,41 @@ function renderPetsDnaPage(body) {
       wasm.sim_reset_pet_dna(selectedPetSlot);
       playSfx('click');
       syncUiSnapshot();
+      saveProgress();
       updateHudAndMonitor(curFps, avgStepMs);
       renderFullPage();
     });
   } else {
-    // 진화 · 전용 스킨(BM #2) · 커스텀 작명(BM #3)
+    // 1~5성 진화 · 보관함 중복/동급 펫 영혼 교배 · 전용 스킨(BM #2) · 커스텀 작명(BM #3)
+    const gradeOrder = { D: 0, C: 1, B: 2, A: 3, S: 4, SR: 5, SSR: 6 };
+    const actG = gradeOrder[activePet.grade] ?? 0;
+    const fuseCandidates = (uiState.storagePets || []).filter(
+      (sp) => activePet.stage < 5 && (sp.species === activePet.species || (gradeOrder[sp.grade] ?? 0) >= actG)
+    );
     body.innerHTML = `
       ${topSlotsHtml}
-      <div class="paperdoll-stage" style="grid-template-columns:118px 1fr;padding:12px;">
-        <div class="pd-center-hero" style="height:142px;">
-          <img class="pd-pedestal-img" src="./assets/kit_0.png" style="width:118px;height:56px;" alt="" />
-          <img class="pd-hero-img" src="./assets/pet_${activePet.species}.png" style="width:92px;height:92px;bottom:24px;" alt="" />
+      <div class="paperdoll-stage" style="grid-template-columns:114px 1fr;padding:11px;">
+        <div class="pd-center-hero" style="height:136px;">
+          <img class="pd-pedestal-img" src="./assets/kit_0.png" style="width:114px;height:54px;" alt="" />
+          <img class="pd-hero-img" src="./assets/pet_${activePet.species}.png" style="width:88px;height:88px;bottom:22px;" alt="" />
         </div>
-        <div style="display:flex;flex-direction:column;gap:6px;">
-          <div class="game-stroke" style="font-size:17px;color:#fde047;">[${activePet.grade}] ${escHtml(activePet.name)} (${activePet.stage}성)</div>
-          <div style="font-size:11.5px;color:#cbd5e1;font-family:'Pretendard',sans-serif;">역할: ${escHtml(activePet.role)} · 고유기: ${escHtml(activePet.skillName)}</div>
-          <button id="btn-evo-pet" class="juicy-btn ${activePet.stage >= 3 ? 'slate' : 'green'} sm">
+        <div style="display:flex;flex-direction:column;gap:5px;">
+          <div class="game-stroke" style="font-size:16.5px;color:#fde047;">[${activePet.grade}] ${escHtml(activePet.name)} (${activePet.stage}/5성)</div>
+          <div style="font-size:11px;color:#cbd5e1;font-family:'Pretendard',sans-serif;">역할: ${escHtml(activePet.role)} · 고유기: ${escHtml(activePet.skillName)}</div>
+          <button id="btn-evo-pet" class="juicy-btn ${activePet.stage >= 5 ? 'slate' : 'green'} sm">
             <img class="ico-inline" src="./assets/ui_7.png" alt="" />
-            ${activePet.stage >= 3 ? '최종 3단계 진화 완료' : `단계 진화 (진화의 돌 ${activePet.evoCost}개)`}
+            ${activePet.stage >= 5 ? '최종 5성 신화 각성 완료' : `${activePet.stage + 1}성 단계 진화 (진화의 돌 ${activePet.evoCost}개)`}
           </button>
+          ${fuseCandidates.length > 0 ? `
+            <button id="btn-fuse-first" class="juicy-btn blue sm" data-st-idx="${fuseCandidates[0].idx}">
+              <img class="ico-inline" src="./assets/pet_${fuseCandidates[0].species}.png" alt="" />
+              영혼 교배 +1성 (${escHtml(fuseCandidates[0].name)} 흡수)
+            </button>
+          ` : `
+            <div style="font-size:10px;color:#93c5fd;font-family:'Pretendard',sans-serif;">
+              보관함에 동일 종 또는 [${activePet.grade}등급+] 보유 시 즉시 교배 승급 가능!
+            </div>
+          `}
         </div>
       </div>
 
@@ -1000,6 +1318,16 @@ function renderPetsDnaPage(body) {
       wasm.sim_evolve_pet(selectedPetSlot);
       playSfx('levelup');
       syncUiSnapshot();
+      saveProgress();
+      updateHudAndMonitor(curFps, avgStepMs);
+      renderFullPage();
+    });
+    body.querySelector('#btn-fuse-first')?.addEventListener('click', (e) => {
+      const sIdx = Number(e.currentTarget.dataset.stIdx);
+      wasm.sim_fuse_pet?.(sIdx, selectedPetSlot);
+      playSfx('levelup');
+      syncUiSnapshot();
+      saveProgress();
       updateHudAndMonitor(curFps, avgStepMs);
       renderFullPage();
     });
@@ -1008,6 +1336,7 @@ function renderPetsDnaPage(body) {
         wasm.sim_apply_pet_skin(selectedPetSlot, Number(el.dataset.skin));
         playSfx('merge');
         syncUiSnapshot();
+        saveProgress();
         updateHudAndMonitor(curFps, avgStepMs);
         renderFullPage();
       });
@@ -1021,6 +1350,7 @@ function renderPetsDnaPage(body) {
       wasm.sim_rename_pet(selectedPetSlot, bytes.length);
       playSfx('merge');
       syncUiSnapshot();
+      saveProgress();
       updateHudAndMonitor(curFps, avgStepMs);
       renderFullPage();
     });
@@ -1044,12 +1374,15 @@ function bindPetTopBar(body) {
   });
 }
 
-// 3) [장비] 풀사이즈 페이지: 탕탕특공대 Paper-Doll 무대 + 6열 정사각 가방 그리드 + 일괄 합성
+// 3) [장비] 풀사이즈 페이지: Paper-Doll 무대 + 6열 정사각 가방 그리드(클릭 비교·장착·분해) + 실물 2개 합성
 function renderPaperDollGearPage(body) {
+  const bagList = uiState.bagItems || [];
+  if (selectedBagIdx >= bagList.length) selectedBagIdx = bagList.length > 0 ? 0 : -1;
+
   const renderEquipSlot = (sIdx) => {
     const meta = GEAR_SLOTS[sIdx];
     const g = uiState.gears[sIdx];
-    const sel = selectedGearSlot === sIdx;
+    const sel = selectedBagIdx < 0 && selectedGearSlot === sIdx;
     return `
       <div class="sq-slot ${g ? `rar-${g.tier}` : 'empty'} ${sel ? 'selected' : ''}" data-eq-slot="${sIdx}">
         <span class="slot-tier-tag">${g ? (g.mythic ? `${g.tier}+` : g.tier) : meta.name}</span>
@@ -1060,11 +1393,12 @@ function renderPaperDollGearPage(body) {
   };
 
   const bagCells = Array.from({ length: 18 }, (_, i) => {
-    const item = uiState.bagItems?.[i];
+    const item = bagList[i];
     if (!item) return '<div class="sq-slot empty"></div>';
     const meta = GEAR_SLOTS[item.slot] || GEAR_SLOTS[0];
+    const isSel = selectedBagIdx === i;
     return `
-      <div class="sq-slot rar-${item.tier}">
+      <div class="sq-slot rar-${item.tier} ${isSel ? 'selected' : ''}" data-bag-idx="${i}">
         <span class="slot-tier-tag">${item.mythic ? `${item.tier}!` : item.tier}</span>
         <img class="slot-art" src="./assets/${meta.icon}" alt="" />
         <span class="slot-bot-lvl game-stroke">+${Math.round(item.atk)}</span>
@@ -1072,8 +1406,10 @@ function renderPaperDollGearPage(body) {
     `;
   }).join('');
 
-  const selMeta = GEAR_SLOTS[selectedGearSlot] || GEAR_SLOTS[0];
-  const selGear = uiState.gears[selectedGearSlot];
+  const pickedBag = selectedBagIdx >= 0 ? bagList[selectedBagIdx] : null;
+  const activeSlotIdx = pickedBag ? pickedBag.slot : selectedGearSlot;
+  const selMeta = GEAR_SLOTS[activeSlotIdx] || GEAR_SLOTS[0];
+  const selGear = uiState.gears[activeSlotIdx];
 
   body.innerHTML = `
     <div class="paperdoll-stage">
@@ -1092,49 +1428,102 @@ function renderPaperDollGearPage(body) {
       <div class="pd-side-col">
         ${renderEquipSlot(1)}
         ${renderEquipSlot(4)}
-        <div class="sq-slot rar-SSR" style="cursor:default;">
-          <span class="slot-tier-tag">봉인구</span>
-          <img class="slot-art" src="./assets/ui_10.png" alt="" />
-          <span class="slot-bot-lvl game-stroke">x${uiState.balls[2]}</span>
+        <div id="slot-go-shop-chest" class="sq-slot rar-SSR" title="신화 보급 상자 열기">
+          <span class="slot-tier-tag">보급상자</span>
+          <img class="slot-art" src="./assets/shop_5.png" alt="" />
+          <span class="slot-bot-lvl game-stroke">${uiState.shop?.pity || 0}/10</span>
         </div>
       </div>
     </div>
 
     <div style="display:flex;justify-content:space-between;align-items:center;padding:0 2px;">
-      <span class="game-stroke" style="font-size:13.5px;">전리품 보관 가방 (${uiState.bagCount}개 보유)</span>
-      <span style="font-size:11px;color:#93c5fd;font-family:'Pretendard',sans-serif;">2개 합성 시 상위등급 · 대성공 +2등급</span>
+      <span class="game-stroke" style="font-size:13.5px;">전리품 보관 가방 (${uiState.bagCount}개 · 클릭하여 비교/장착)</span>
+      <span style="font-size:11px;color:#93c5fd;font-family:'Pretendard',sans-serif;">실물 2개 소모 합성 · 대성공 +2등급</span>
     </div>
 
     <div class="bag-grid-6">${bagCells}</div>
 
     <div class="bottom-inspector">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
-        <span class="game-stroke" style="font-size:14px;color:#fde047;">
-          [${selMeta.name}] ${selGear ? escHtml(selGear.title) : '장착 장비 없음'}
-        </span>
-        ${selGear ? `<span style="font-size:11.5px;color:#4ade80;">ATK +${Math.round(selGear.atk)} · 펫 +${Math.round(selGear.petPct)}%</span>` : ''}
-      </div>
-      <div style="font-size:11.5px;color:#cbd5e1;font-family:'Pretendard',sans-serif;margin-bottom:8px;">
-        ${escHtml(uiState.gambleMsg)}
-      </div>
-      <button id="btn-merge-gear" class="juicy-btn gold" style="width:100%;">
-        <img class="ico-md" src="./assets/ui_3.png" alt="" /> 장비 일괄 합성 (+2등급 대성공 · 신화 변이 도전!)
+      ${pickedBag ? `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <span class="game-stroke" style="font-size:13.5px;color:#67e8f9;">
+            [가방 선택 · ${selMeta.name}] ${escHtml(pickedBag.title)}
+          </span>
+          <span style="font-size:11px;color:#4ade80;">ATK +${Math.round(pickedBag.atk)} · 펫 +${Math.round(pickedBag.petPct)}%</span>
+        </div>
+        <div style="font-size:11px;color:#cbd5e1;font-family:'Pretendard',sans-serif;margin-bottom:7px;">
+          현재 장착 비교: ${selGear ? `${escHtml(selGear.title)} (ATK +${Math.round(selGear.atk)})` : '비어있음 (즉시 장착 추천!)'}
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
+          <button id="btn-equip-bag" class="juicy-btn green sm">선택 장비 장착</button>
+          <button id="btn-dismantle-bag" class="juicy-btn red sm">장비 분해 (+골드)</button>
+        </div>
+      ` : `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+          <span class="game-stroke" style="font-size:14px;color:#fde047;">
+            [장착 중 · ${selMeta.name}] ${selGear ? escHtml(selGear.title) : '장착 장비 없음'}
+          </span>
+          ${selGear ? `<span style="font-size:11.5px;color:#4ade80;">ATK +${Math.round(selGear.atk)} · 펫 +${Math.round(selGear.petPct)}%</span>` : ''}
+        </div>
+        <div style="font-size:11.5px;color:#cbd5e1;font-family:'Pretendard',sans-serif;margin-bottom:8px;">
+          ${escHtml(uiState.gambleMsg)}
+        </div>
+      `}
+      <button id="btn-merge-gear" class="juicy-btn ${uiState.bagCount >= 2 ? 'gold' : 'slate'} sm" style="width:100%;">
+        <img class="ico-inline" src="./assets/ui_3.png" alt="" />
+        ${uiState.bagCount >= 2 ? `가방 장비 2개 합성 (보유 ${uiState.bagCount}개 · 신화 변이 도전!)` : `합성 재료 부족 (${uiState.bagCount}/2개 — 전투 드랍 또는 보급상자 이용)`}
       </button>
     </div>
   `;
 
+  body.querySelector('#slot-go-shop-chest')?.addEventListener('click', () => {
+    shopSubTab = 'supply';
+    switchTab('shop');
+  });
+
   body.querySelectorAll('[data-eq-slot]').forEach((el) => {
     el.addEventListener('click', () => {
+      selectedBagIdx = -1;
       selectedGearSlot = Number(el.dataset.eqSlot);
       playSfx('click');
       renderFullPage();
     });
   });
 
+  body.querySelectorAll('[data-bag-idx]').forEach((el) => {
+    el.addEventListener('click', () => {
+      selectedBagIdx = Number(el.dataset.bagIdx);
+      playSfx('click');
+      renderFullPage();
+    });
+  });
+
+  body.querySelector('#btn-equip-bag')?.addEventListener('click', () => {
+    if (!pickedBag) return;
+    wasm.sim_equip_bag_gear?.(pickedBag.idx);
+    selectedBagIdx = -1;
+    playSfx('merge');
+    syncUiSnapshot();
+    saveProgress();
+    updateHudAndMonitor(curFps, avgStepMs);
+    renderFullPage();
+  });
+
+  body.querySelector('#btn-dismantle-bag')?.addEventListener('click', () => {
+    if (!pickedBag) return;
+    wasm.sim_dismantle_bag_gear?.(pickedBag.idx);
+    playSfx('click');
+    syncUiSnapshot();
+    saveProgress();
+    updateHudAndMonitor(curFps, avgStepMs);
+    renderFullPage();
+  });
+
   body.querySelector('#btn-merge-gear')?.addEventListener('click', () => {
     wasm.sim_gamble_gear();
     playSfx('merge');
     syncUiSnapshot();
+    saveProgress();
     updateHudAndMonitor(curFps, avgStepMs);
     renderFullPage();
   });
@@ -1269,13 +1658,13 @@ function renderCampaignMapPage(body) {
   });
 }
 
-// 4) [도감100·거래] 풀사이즈 페이지: 100종 마스터 도감(등급 필터) + 보관함·거래소·월드보스
+// 4) [도감100·유저거래] 풀사이즈 페이지: 컬렉션 업적 + 100종 도감(치트 제거·서식지 안내) + 유저 거래소·월드보스
 function renderPokedexWorldPage(body) {
   if (pokedexSubTab === 'zones') pokedexSubTab = 'dex';
   const segHtml = `
     <div class="seg-bar" style="grid-template-columns:1fr 1fr;">
-      <button class="juicy-btn ${pokedexSubTab === 'dex' ? 'gold' : 'slate'} sm" data-dex-sub="dex">100종 마스터 도감 (${uiState.pokedexCount}/100)</button>
-      <button class="juicy-btn ${pokedexSubTab === 'market' ? 'gold' : 'slate'} sm" data-dex-sub="market">보관함 · 거래소 · 월드보스</button>
+      <button class="juicy-btn ${pokedexSubTab === 'dex' ? 'gold' : 'slate'} sm" data-dex-sub="dex">100종 도감·업적 (${uiState.pokedexCount}/100)</button>
+      <button class="juicy-btn ${pokedexSubTab === 'market' ? 'gold' : 'slate'} sm" data-dex-sub="market">유저 거래소 · 보관함 · 보스</button>
     </div>
   `;
 
@@ -1286,8 +1675,30 @@ function renderPokedexWorldPage(body) {
       : uiState.catalog.filter((c) => c.grade === dexGradeFilter);
     const sp = uiState.catalog[selectedDexId] || filtered[0] || uiState.catalog[0];
 
+    const colls = uiState.shop?.collections || [];
+    const nextColl = colls.find((c) => !c.claimed) || colls[colls.length - 1];
+    const collReady = nextColl && !nextColl.claimed && nextColl.cur >= nextColl.req;
+
+    const ownedInStorage = (uiState.storagePets || []).find((p) => p.species === sp.id);
+    const habitatZoneIdx = Math.max(0, ZONE_META.findIndex((zm) => zm.pool.includes(sp.id)));
+    const habitatMeta = ZONE_META[habitatZoneIdx] || ZONE_META[0];
+
     body.innerHTML = `
       ${segHtml}
+      ${nextColl ? `
+        <div class="stat-up-row" style="padding:6px 10px;background:rgba(30,41,72,0.9);">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <img src="./assets/shop_13.png" style="width:28px;height:28px;object-fit:contain;" alt="" />
+            <div style="min-width:0;">
+              <div class="game-stroke" style="font-size:12px;color:#fde047;">${escHtml(nextColl.title)} (${nextColl.cur}/${nextColl.req}종)</div>
+              <div style="font-size:10px;color:#93c5fd;font-family:'Pretendard',sans-serif;">영구 공+${nextColl.atkPct}% · 포획+${nextColl.capPct}% · +${nextColl.gems} 크리스탈</div>
+            </div>
+          </div>
+          <button id="btn-claim-coll" class="juicy-btn ${collReady ? 'green' : 'slate'} sm" data-cidx="${nextColl.idx}" style="white-space:nowrap;">
+            ${nextColl.claimed ? '전구간 달성' : (collReady ? '보상 수령!' : '수집 중')}
+          </button>
+        </div>
+      ` : ''}
       <div style="display:grid;grid-template-columns:repeat(8,1fr);gap:4px;flex-shrink:0;">
         ${grades.map((g) => `
           <button class="juicy-btn ${dexGradeFilter === g ? 'blue' : 'slate'} sm dex-flt-btn" data-g="${g}" style="padding:4px 2px;font-size:11px;">
@@ -1306,30 +1717,45 @@ function renderPokedexWorldPage(body) {
       </div>
       <div class="bottom-inspector">
         <div style="display:flex;gap:10px;align-items:center;">
-          <div class="sq-slot rar-${sp.grade}" style="width:56px;height:56px;flex-shrink:0;cursor:default;">
+          <div class="sq-slot rar-${sp.grade}" style="width:54px;height:54px;flex-shrink:0;cursor:default;">
             <img class="slot-art" src="./assets/pet_${sp.id}.png" alt="" />
           </div>
           <div style="flex:1;min-width:0;">
-            <div style="font-size:10.5px;color:#67e8f9;font-family:'Pretendard',sans-serif;">[${sp.grade}등급] ${escHtml(sp.role)} · ${escHtml(sp.elem)} 속성</div>
-            <div class="game-stroke" style="font-size:15px;color:#fde047;">#${String(sp.id + 1).padStart(3, '0')} ${escHtml(sp.name)} — ${escHtml(sp.skill)}</div>
+            <div style="font-size:10.5px;color:#67e8f9;font-family:'Pretendard',sans-serif;">[${sp.grade}등급] ${escHtml(sp.role)} · ${escHtml(sp.elem)} · 출현: ${habitatMeta.code}존</div>
+            <div class="game-stroke" style="font-size:14.5px;color:#fde047;">#${String(sp.id + 1).padStart(3, '0')} ${escHtml(sp.name)} — ${escHtml(sp.skill)}</div>
             <div style="font-size:11px;color:#e2e8f0;font-family:'Pretendard',sans-serif;line-height:1.3;">${escHtml(sp.desc)}</div>
           </div>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;">
-          ${[0, 1, 2].map((slot) => {
-            const unlocked = uiState.slotUnlocked[slot];
-            const req = slot === 1 ? 10 : 20;
-            return `
-              <button class="juicy-btn ${unlocked ? 'blue' : 'slate'} sm dex-grant-btn" data-slot="${slot}">
-                ${unlocked ? `슬롯 ${slot + 1} 즉시배치` : `슬롯 ${slot + 1} (Lv.${req})`}
+        ${uiState.sandboxUnlock ? `
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;">
+            ${[0, 1, 2].map((slot) => `
+              <button class="juicy-btn gem sm dex-grant-btn" data-slot="${slot}">
+                [샌드박스] 슬롯${slot + 1} 배치
               </button>
-            `;
-          }).join('')}
-        </div>
+            `).join('')}
+          </div>
+        ` : ownedInStorage ? `
+          <button id="btn-dex-equip-owned" class="juicy-btn green sm" data-st-idx="${ownedInStorage.idx}" style="width:100%;margin-top:8px;">
+            보관함 보유 개체 -> 슬롯 ${selectedPetSlot + 1} 즉시 장착
+          </button>
+        ` : `
+          <button id="btn-dex-go-habitat" class="juicy-btn blue sm" data-hz="${habitatZoneIdx}" style="width:100%;margin-top:8px;">
+            <img class="ico-inline" src="./assets/zone_${habitatZoneIdx}.png" alt="" />
+            서식지 [${habitatMeta.title}] 캠페인으로 포획 출격
+          </button>
+        `}
       </div>
     `;
 
     bindDexSubBar(body);
+    body.querySelector('#btn-claim-coll')?.addEventListener('click', (e) => {
+      wasm.sim_claim_collection?.(Number(e.currentTarget.dataset.cidx));
+      playSfx('levelup');
+      syncUiSnapshot();
+      saveProgress();
+      updateHudAndMonitor(curFps, avgStepMs);
+      renderFullPage();
+    });
     body.querySelectorAll('.dex-flt-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         dexGradeFilter = btn.dataset.g;
@@ -1351,64 +1777,115 @@ function renderPokedexWorldPage(body) {
         wasm.sim_dev_grant_pet(selectedDexId, 0, Number(btn.dataset.slot));
         playSfx('merge');
         syncUiSnapshot();
+        saveProgress();
         updateHudAndMonitor(curFps, avgStepMs);
         renderFullPage();
       });
     });
+    body.querySelector('#btn-dex-equip-owned')?.addEventListener('click', (e) => {
+      wasm.sim_equip_storage_pet(Number(e.currentTarget.dataset.stIdx), selectedPetSlot);
+      playSfx('merge');
+      syncUiSnapshot();
+      saveProgress();
+      updateHudAndMonitor(curFps, avgStepMs);
+      renderFullPage();
+    });
+    body.querySelector('#btn-dex-go-habitat')?.addEventListener('click', (e) => {
+      mapZoneSel = Number(e.currentTarget.dataset.hz);
+      mapStageSel = 1;
+      switchTab('map');
+    });
   } else {
     const wbUnlocked = uiState.sandboxUnlock || uiState.lv >= 30;
     const list = uiState.storagePets || [];
+    const marketList = uiState.shop?.market || [];
     body.innerHTML = `
       ${segHtml}
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <span class="game-stroke" style="font-size:13.5px;">펫 보관함 & 마스터 봉인구 거래소 (${list.length}마리)</span>
-        <button id="btn-mint-trade-pet" class="juicy-btn gem sm">+거래가능 신화 샘플</button>
+      <div style="background:rgba(15,23,42,0.84);border:2.5px solid var(--ink);border-radius:16px;padding:8px 10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span class="game-stroke" style="font-size:13px;color:#fde047;">
+            <img class="ico-inline" src="./assets/shop_14.png" alt="" /> 실시간 조련사 밀봉 펫 거래소
+          </span>
+          <span style="font-size:10.5px;color:#93c5fd;">마스터 봉인구 개체 직거래</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+          ${marketList.map((m) => `
+            <div style="background:#11192d;border:2px solid var(--ink);border-radius:12px;padding:6px 7px;display:flex;flex-direction:column;gap:4px;">
+              <div style="display:flex;align-items:center;gap:6px;">
+                <img src="./assets/pet_${m.species}.png" style="width:32px;height:32px;object-fit:contain;" alt="" />
+                <div style="min-width:0;">
+                  <div class="game-stroke" style="font-size:11.5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">[${m.grade}] ${escHtml(m.name)} ${m.stage}성</div>
+                  <div style="font-size:9.5px;color:#94a3b8;">판매자: ${escHtml(m.seller)}</div>
+                </div>
+              </div>
+              <button class="juicy-btn ${m.sold ? 'slate' : 'gem'} sm mkt-buy-btn" data-midx="${m.idx}" style="padding:4px 6px;font-size:11px;">
+                ${m.sold ? '판매 완료' : `<img class="ico-inline" src="./assets/ui_6.png" alt="" /> ${m.price} 낙찰구입`}
+              </button>
+            </div>
+          `).join('')}
+        </div>
       </div>
-      <div style="display:flex;flex-direction:column;gap:7px;max-height:330px;overflow-y:auto;">
+
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="game-stroke" style="font-size:13px;">내 펫 보관함 (${list.length}마리 · 수수료 10% 정산)</span>
+        ${uiState.sandboxUnlock ? '<button id="btn-mint-trade-pet" class="juicy-btn gem sm">[샌드박스] 밀봉 샘플</button>' : ''}
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;max-height:190px;overflow-y:auto;">
         ${list.length === 0 ? `
-          <div class="stat-up-row" style="justify-content:center;padding:18px;color:#94a3b8;font-size:12px;">
-            보관 중인 펫이 없습니다. 보스 결투에서 [마스터 봉인구]로 포획하면 거래소에 판매할 수 있습니다!
+          <div class="stat-up-row" style="justify-content:center;padding:14px;color:#94a3b8;font-size:11.5px;">
+            보관 중인 펫이 없습니다. 보스전에서 [마스터 봉인구]로 포획해 거래소에 매각해 보세요!
           </div>
         ` : list.map((p) => `
-          <div class="stat-up-row">
+          <div class="stat-up-row" style="padding:6px 9px;">
             <div style="display:flex;align-items:center;gap:8px;">
-              <div class="sq-slot rar-${p.grade}" style="width:48px;height:48px;cursor:default;">
-                <img class="slot-art" src="./assets/pet_${p.species}.png" style="width:36px;height:36px;" alt="" />
+              <div class="sq-slot rar-${p.grade}" style="width:44px;height:44px;cursor:default;">
+                <img class="slot-art" src="./assets/pet_${p.species}.png" style="width:34px;height:34px;" alt="" />
               </div>
               <div>
-                <div class="game-stroke" style="font-size:13px;">[${p.grade}] ${escHtml(p.name)} ${p.stage}성</div>
-                <div style="font-size:10.5px;color:${p.tradeable ? '#4ade80' : '#94a3b8'};font-family:'Pretendard',sans-serif;">
-                  ${p.tradeable ? '마스터 봉인구 [거래가능 개체]' : '일반 포획 [귀속 개체]'}
+                <div class="game-stroke" style="font-size:12.5px;">[${p.grade}] ${escHtml(p.name)} ${p.stage}성</div>
+                <div style="font-size:10px;color:${p.tradeable ? '#4ade80' : '#94a3b8'};font-family:'Pretendard',sans-serif;">
+                  ${p.tradeable ? '마스터 봉인구 [거래가능]' : '일반 포획 [귀속]'}
                 </div>
               </div>
             </div>
             <div style="display:flex;gap:4px;">
               <button class="juicy-btn blue sm st-equip-btn" data-idx="${p.idx}">슬롯${selectedPetSlot + 1} 장착</button>
-              ${p.tradeable ? `<button class="juicy-btn gem sm st-sell-btn" data-idx="${p.idx}">+${p.marketGems} 판매</button>` : ''}
+              ${p.tradeable ? `<button class="juicy-btn gem sm st-sell-btn" data-idx="${p.idx}">+${Math.round(p.marketGems * 0.9)} 매각</button>` : ''}
             </div>
           </div>
         `).join('')}
       </div>
       <div class="bottom-inspector">
         <div style="display:flex;align-items:center;gap:10px;">
-          <img src="./assets/pet_98.png" style="width:52px;height:52px;object-fit:contain;" alt="" />
+          <img src="./assets/pet_98.png" style="width:48px;height:48px;object-fit:contain;" alt="" />
           <div style="flex:1;">
-            <div class="game-stroke" style="font-size:14.5px;color:#fde047;">월드 보스 레이드: 일식의 마룡왕 바하무트</div>
-            <div style="font-size:11px;color:#cbd5e1;font-family:'Pretendard',sans-serif;">최고 누적 피해: ${Number(uiState.bestWbDmg).toLocaleString()} · 진화의 돌 대량 획득</div>
+            <div class="game-stroke" style="font-size:14px;color:#fde047;">월드 보스 레이드: 일식의 마룡왕 바하무트</div>
+            <div style="font-size:11px;color:#cbd5e1;font-family:'Pretendard',sans-serif;">최고 누적 피해: ${Number(uiState.bestWbDmg).toLocaleString()} · 5성 진화의 돌 대량 획득</div>
           </div>
         </div>
-        <button id="btn-go-wb" class="juicy-btn ${wbUnlocked ? 'red' : 'slate'} sm" style="width:100%;margin-top:8px;">
+        <button id="btn-go-wb" class="juicy-btn ${wbUnlocked ? 'red' : 'slate'} sm" style="width:100%;margin-top:7px;">
           <img class="ico-inline" src="./assets/${wbUnlocked ? 'zone_8.png' : 'kit_1.png'}" alt="" />
-          ${wbUnlocked ? '월드 보스 레이드 즉시 출격!' : 'Lv.30 달성 시 월드 보스 해금'}
+          ${wbUnlocked ? '월드 보스 콜로세움 즉시 출격!' : 'Lv.30 달성 시 월드 보스 해금'}
         </button>
       </div>
     `;
 
     bindDexSubBar(body);
+    body.querySelectorAll('.mkt-buy-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        wasm.sim_buy_market?.(Number(btn.dataset.midx));
+        playSfx('merge');
+        syncUiSnapshot();
+        saveProgress();
+        updateHudAndMonitor(curFps, avgStepMs);
+        renderFullPage();
+      });
+    });
     body.querySelector('#btn-mint-trade-pet')?.addEventListener('click', () => {
       wasm.sim_dev_grant_pet(99, 1, 255);
       playSfx('merge');
       syncUiSnapshot();
+      saveProgress();
       updateHudAndMonitor(curFps, avgStepMs);
       renderFullPage();
     });
@@ -1417,6 +1894,7 @@ function renderPokedexWorldPage(body) {
         wasm.sim_equip_storage_pet(Number(btn.dataset.idx), selectedPetSlot);
         playSfx('click');
         syncUiSnapshot();
+        saveProgress();
         updateHudAndMonitor(curFps, avgStepMs);
         renderFullPage();
       });
@@ -1426,6 +1904,7 @@ function renderPokedexWorldPage(body) {
         wasm.sim_sell_tradeable_pet(Number(btn.dataset.idx));
         playSfx('merge');
         syncUiSnapshot();
+        saveProgress();
         updateHudAndMonitor(curFps, avgStepMs);
         renderFullPage();
       });
@@ -1441,6 +1920,235 @@ function renderPokedexWorldPage(body) {
       }
     });
   }
+}
+
+// 5) [상점 · 시즌패스 · 일일미션] 전용 상용화 BM & 리텐션 풀페이지
+function renderShopPage(body) {
+  const sh = uiState.shop || { pity: 0, dailyFree: false, passExp: 0, passTier: 1, passPrem: false, passClaimable: false, missions: [] };
+  const segHtml = `
+    <div class="seg-bar" style="grid-template-columns:repeat(3,1fr);">
+      <button class="juicy-btn ${shopSubTab === 'supply' ? 'gold' : 'slate'} sm" data-shop-sub="supply">보급 · 천장상자</button>
+      <button class="juicy-btn ${shopSubTab === 'pass' ? 'gold' : 'slate'} sm" data-shop-sub="pass">서바이버 패스</button>
+      <button class="juicy-btn ${shopSubTab === 'mission' ? 'gold' : 'slate'} sm" data-shop-sub="mission">일일미션 5종</button>
+    </div>
+  `;
+
+  if (shopSubTab === 'supply') {
+    const pityPct = Math.min(100, Math.round((sh.pity / 10) * 100));
+    body.innerHTML = `
+      ${segHtml}
+      <div class="stat-up-row" style="background:linear-gradient(90deg,rgba(190,24,93,0.45),rgba(30,41,72,0.9));border-color:#fde047;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <img src="./assets/shop_6.png" style="width:44px;height:44px;object-fit:contain;" alt="" />
+          <div>
+            <div class="game-stroke" style="font-size:14.5px;color:#fde047;">오늘의 무료 조련사 보급품</div>
+            <div style="font-size:11px;color:#e2e8f0;font-family:'Pretendard',sans-serif;">+150 크리스탈 · +5,000 골드 · 상급 포획구 +3개</div>
+          </div>
+        </div>
+        <button id="btn-daily-free" class="juicy-btn ${sh.dailyFree ? 'green' : 'slate'} sm">
+          ${sh.dailyFree ? '무료 수령!' : '수령 완료'}
+        </button>
+      </div>
+
+      <div style="background:rgba(15,23,42,0.88);border:2.5px solid var(--ink);border-radius:18px;padding:10px 11px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+          <span class="game-stroke" style="font-size:13.5px;color:#f472b6;">신화 변이 장비 & 마스터 봉인구 천장 보급</span>
+          <span class="habby-pill stage game-stroke" style="font-size:11px;">확정 천장 ${sh.pity} / 10회</span>
+        </div>
+        <div class="exp-bar-shell" style="height:20px;margin-bottom:9px;">
+          <div style="height:100%;width:${Math.max(8, pityPct)}%;background:linear-gradient(90deg,#2563eb,#9333ea,#db2777);border-radius:999px;"></div>
+          <div class="game-stroke" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fde047;">
+            10회마다 [신화 변이 장비 + 마스터 봉인구] 확정!
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;">
+          <div style="background:#131d35;border:2px solid #64748b;border-radius:15px;padding:8px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px;">
+            <img src="./assets/shop_4.png" style="width:52px;height:52px;object-fit:contain;" alt="" />
+            <div class="game-stroke" style="font-size:12px;">일반 전리품 상자</div>
+            <div style="font-size:10px;color:#cbd5e1;">현재존 장비 + 포획구2</div>
+            <button class="juicy-btn gold sm open-chest-btn" data-ck="0" style="width:100%;font-size:11px;">3,500 G</button>
+          </div>
+          <div style="background:#1e1b4b;border:2px solid #c084fc;border-radius:15px;padding:8px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px;">
+            <img src="./assets/shop_5.png" style="width:52px;height:52px;object-fit:contain;" alt="" />
+            <div class="game-stroke" style="font-size:12px;color:#e9d5ff;">신화 보급 1회</div>
+            <div style="font-size:10px;color:#cbd5e1;">상위존 장비 · 천장+1</div>
+            <button class="juicy-btn blue sm open-chest-btn" data-ck="1" style="width:100%;font-size:11px;">120 크리스탈</button>
+          </div>
+          <div style="background:linear-gradient(180deg,#581c87,#1e1b4b);border:2.5px solid #fde047;border-radius:15px;padding:8px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px;">
+            <img src="./assets/shop_5.png" style="width:52px;height:52px;object-fit:contain;filter:drop-shadow(0 0 8px rgba(250,204,21,0.7));" alt="" />
+            <div class="game-stroke" style="font-size:12px;color:#fde047;">신화 10연차 특가</div>
+            <div style="font-size:10px;color:#fde68a;">10%할인 · 천장 확정!</div>
+            <button class="juicy-btn gem sm open-chest-btn" data-ck="2" style="width:100%;font-size:11px;">1,080 크리스탈</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom-inspector">
+        <div class="game-stroke" style="font-size:13.5px;color:#67e8f9;margin-bottom:7px;">몬스터 포획구 직영 패키지</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+          <button class="juicy-btn slate sm buy-ball-btn" data-bt="0" style="display:flex;flex-direction:column;align-items:center;gap:3px;">
+            <img src="./assets/ui_8.png" style="width:26px;height:26px;object-fit:contain;" alt="" />
+            <span>일반구 x5</span>
+            <span style="color:#fde047;font-size:10.5px;">1,800 G</span>
+          </button>
+          <button class="juicy-btn blue sm buy-ball-btn" data-bt="1" style="display:flex;flex-direction:column;align-items:center;gap:3px;">
+            <img src="./assets/ui_9.png" style="width:26px;height:26px;object-fit:contain;" alt="" />
+            <span>상급구 x3</span>
+            <span style="color:#fde047;font-size:10.5px;">4,800 G</span>
+          </button>
+          <button class="juicy-btn gem sm buy-ball-btn" data-bt="2" style="display:flex;flex-direction:column;align-items:center;gap:3px;">
+            <img src="./assets/ui_10.png" style="width:26px;height:26px;object-fit:contain;" alt="" />
+            <span>마스터봉인 x3</span>
+            <span style="color:#fde047;font-size:10.5px;">260 크리스탈</span>
+          </button>
+        </div>
+      </div>
+    `;
+
+    bindShopSubBar(body);
+    body.querySelector('#btn-daily-free')?.addEventListener('click', () => {
+      wasm.sim_claim_daily_free?.();
+      playSfx('capture_win');
+      syncUiSnapshot();
+      saveProgress();
+      updateHudAndMonitor(curFps, avgStepMs);
+      renderFullPage();
+    });
+    body.querySelectorAll('.open-chest-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        wasm.sim_open_chest?.(Number(btn.dataset.ck));
+        playSfx('draft');
+        syncUiSnapshot();
+        saveProgress();
+        updateHudAndMonitor(curFps, avgStepMs);
+        renderFullPage();
+      });
+    });
+    body.querySelectorAll('.buy-ball-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        wasm.sim_buy_balls?.(Number(btn.dataset.bt));
+        playSfx('merge');
+        syncUiSnapshot();
+        saveProgress();
+        updateHudAndMonitor(curFps, avgStepMs);
+        renderFullPage();
+      });
+    });
+  } else if (shopSubTab === 'pass') {
+    const expInTier = sh.passExp % 100;
+    const freeMask = sh.freeMask || 0;
+    const premMask = sh.premMask || 0;
+    body.innerHTML = `
+      ${segHtml}
+      <div class="paperdoll-stage" style="grid-template-columns:82px 1fr;padding:10px 12px;">
+        <img src="./assets/shop_7.png" style="width:74px;height:74px;object-fit:contain;" alt="" />
+        <div style="display:flex;flex-direction:column;gap:5px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="game-stroke" style="font-size:16px;color:#fde047;">서바이버 시즌 패스 Lv.${sh.passTier}/20</span>
+            <span class="habby-pill stage game-stroke" style="font-size:10.5px;">EXP ${expInTier}/100</span>
+          </div>
+          <div style="font-size:11px;color:#cbd5e1;font-family:'Pretendard',sans-serif;">
+            몬스터 처치·보스 클리어마다 패스 경험치가 자동 누적됩니다!
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <button id="btn-unlock-pass" class="juicy-btn ${sh.passPrem ? 'slate' : 'gem'} sm" style="font-size:11px;">
+              ${sh.passPrem ? '프리미엄 활성화됨' : '프리미엄 개방 (980젬)'}
+            </button>
+            <button id="btn-claim-pass" class="juicy-btn ${sh.passClaimable ? 'green' : 'slate'} sm" style="font-size:11px;">
+              ${sh.passClaimable ? '달성 보상 일괄수령!' : '수령 완료'}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:6px;flex:1;overflow-y:auto;padding-right:2px;">
+        ${Array.from({ length: 12 }, (_, i) => {
+          const t = i + 1;
+          const reached = sh.passTier >= t;
+          const fDone = (freeMask & (1 << (t - 1))) !== 0;
+          const pDone = (premMask & (1 << (t - 1))) !== 0;
+          return `
+            <div class="stat-up-row" style="padding:7px 10px;border-color:${reached ? '#fde047' : 'var(--ink)'};">
+              <span class="habby-pill ${reached ? 'stage' : ''} game-stroke" style="font-size:11px;">Tier ${t}</span>
+              <div style="font-size:11px;color:${fDone ? '#4ade80' : '#e2e8f0'};">
+                무료: ${(t * 1200).toLocaleString()}G + 돌${2 + Math.floor(t / 3)} ${fDone ? '(수령됨)' : ''}
+              </div>
+              <div style="font-size:11px;color:${pDone ? '#4ade80' : '#f472b6'};">
+                프리미엄: +${t % 5 === 0 ? 180 : 65}젬${t % 4 === 0 ? '+봉인구' : ''} ${pDone ? '(수령됨)' : ''}
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+
+    bindShopSubBar(body);
+    body.querySelector('#btn-unlock-pass')?.addEventListener('click', () => {
+      wasm.sim_unlock_pass?.();
+      playSfx('draft');
+      syncUiSnapshot();
+      saveProgress();
+      updateHudAndMonitor(curFps, avgStepMs);
+      renderFullPage();
+    });
+    body.querySelector('#btn-claim-pass')?.addEventListener('click', () => {
+      wasm.sim_claim_pass?.();
+      playSfx('capture_win');
+      syncUiSnapshot();
+      saveProgress();
+      updateHudAndMonitor(curFps, avgStepMs);
+      renderFullPage();
+    });
+  } else {
+    const missions = sh.missions || [];
+    body.innerHTML = `
+      ${segHtml}
+      <div style="display:flex;align-items:center;gap:8px;padding:2px 4px;">
+        <img src="./assets/shop_12.png" style="width:28px;height:28px;object-fit:contain;" alt="" />
+        <span class="game-stroke" style="font-size:14px;color:#fde047;">일일 조련사 작전 지령 (크리스탈 & 진화의 돌 수급)</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        ${missions.map((m) => {
+          const done = m.prog >= m.target;
+          return `
+            <div class="stat-up-row" style="padding:9px 11px;">
+              <div style="flex:1;min-width:0;">
+                <div class="game-stroke" style="font-size:13px;color:#fff;">${escHtml(m.title)} (${Math.min(m.prog, m.target)}/${m.target})</div>
+                <div style="font-size:11px;color:#93c5fd;font-family:'Pretendard',sans-serif;margin-top:2px;">
+                  보상: +${m.gems} 크리스탈 · 진화의 돌 +${m.stones}개 · 포획구 보너스
+                </div>
+              </div>
+              <button class="juicy-btn ${m.claimed ? 'slate' : (done ? 'green' : 'slate')} sm claim-msn-btn" data-midx="${m.idx}">
+                ${m.claimed ? '수령됨' : (done ? '보상 수령!' : '진행 중')}
+              </button>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+
+    bindShopSubBar(body);
+    body.querySelectorAll('.claim-msn-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        wasm.sim_claim_mission?.(Number(btn.dataset.midx));
+        playSfx('capture_win');
+        syncUiSnapshot();
+        saveProgress();
+        updateHudAndMonitor(curFps, avgStepMs);
+        renderFullPage();
+      });
+    });
+  }
+}
+
+function bindShopSubBar(body) {
+  body.querySelectorAll('[data-shop-sub]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      shopSubTab = btn.dataset.shopSub;
+      playSfx('click');
+      renderFullPage();
+    });
+  });
 }
 
 function bindDexSubBar(body) {
@@ -1497,12 +2205,137 @@ function updateHudAndMonitor(fps, stepMs) {
     dodgeLbl.textContent = (uiState.dodgeCd || 0) > 0.05 ? `${uiState.dodgeCd.toFixed(1)}s` : '회피';
   }
 
+  // 상점·패스·미션 레드닷 & 인게임 콤보/극한회피/보스체력바 HUD
   const curSerial = uiState.zone * 20 + uiState.stage;
   document.getElementById('dot-hero').style.display = uiState.statPts > 0 ? 'block' : 'none';
   document.getElementById('dot-pets').style.display = uiState.evoStones >= 5 ? 'block' : 'none';
   document.getElementById('dot-gear').style.display = uiState.bagCount >= 2 ? 'block' : 'none';
   const dotMap = document.getElementById('dot-map');
   if (dotMap) dotMap.style.display = (uiState.clearedSerial || 0) >= curSerial ? 'block' : 'none';
+
+  const sh = uiState.shop;
+  const anyMissionReady = (sh?.missions || []).some((m) => !m.claimed && m.prog >= m.target);
+  const dotShop = document.getElementById('dot-shop');
+  if (dotShop) dotShop.style.display = (sh?.dailyFree || sh?.passClaimable) ? 'block' : 'none';
+  const dotMsn = document.getElementById('dot-mission');
+  if (dotMsn) dotMsn.style.display = anyMissionReady ? 'block' : 'none';
+
+  // 실시간 콤보 카운터 & 극한 회피 버프 배지
+  const comboEl = document.getElementById('combo-badge');
+  if (comboEl) {
+    if ((uiState.combo || 0) >= 3) {
+      comboEl.classList.remove('hidden');
+      const bonusPct = Math.min(50, uiState.combo);
+      document.getElementById('txt-combo').textContent = `${uiState.combo} COMBO · 골드+${bonusPct}%`;
+    } else {
+      comboEl.classList.add('hidden');
+    }
+  }
+  const pdEl = document.getElementById('perfect-dodge-badge');
+  if (pdEl) {
+    pdEl.classList.toggle('hidden', (uiState.perfectDodge || 0) <= 0.05);
+  }
+
+  // 상단 보스 / 현상금 엘리트 네임드 체력바 HUD
+  const bossHudEl = document.getElementById('boss-hud-bar');
+  if (bossHudEl) {
+    const bh = uiState.bossHud;
+    if (bh && (uiState.mode === 0 || uiState.mode === 1 || uiState.mode === 3)) {
+      bossHudEl.classList.remove('hidden');
+      battlePageEl?.classList.add('has-boss-hud');
+      document.getElementById('boss-hud-ico').src = `./assets/pet_${bh.species}.png`;
+      const crownEl = bossHudEl.querySelector('.boss-crown-tag');
+      if (crownEl) crownEl.src = `./assets/shop_${bh.elite === 2 ? 4 : 3}.png`;
+      const prefix = bh.isBoss ? `[${bh.grade}보스]` : (bh.elite === 2 ? '[보물 고블린]' : '[현상금 엘리트]');
+      document.getElementById('boss-hud-name').textContent = `${prefix} ${bh.name}`;
+      const hpRatio = Math.max(0, Math.min(1, bh.hp / Math.max(1, bh.maxHp)));
+      document.getElementById('boss-hud-fill-clip').style.width = `${Math.max(2, Math.round(hpRatio * 94))}%`;
+      document.getElementById('boss-hud-hp').textContent = `${fmtCompact(bh.hp)} / ${fmtCompact(bh.maxHp)}`;
+    } else {
+      bossHudEl.classList.add('hidden');
+      battlePageEl?.classList.remove('has-boss-hud');
+    }
+  }
+
+  // 인런 3택 1 로그라이트 전술 카드 드래프트 모달 (mode === 6)
+  const draftModal = document.getElementById('tactic-draft-overlay');
+  if (draftModal) {
+    const autoDraftBtn = document.getElementById('btn-auto-draft');
+    if (autoDraftBtn) {
+      autoDraftBtn.textContent = uiState.autoDraft ? '자동선택 ON' : '자동선택 OFF';
+      autoDraftBtn.className = `juicy-btn ${uiState.autoDraft ? 'green' : 'slate'} sm`;
+    }
+    if (uiState.mode === 6) {
+      draftModal.classList.remove('hidden');
+      document.getElementById('draft-tier-badge').textContent = `인런 ${uiState.runTier}/5단계 각성 돌파!`;
+      const cards = uiState.draftCards || [];
+      const sig = `${uiState.runTier}:${cards.map((c) => c.id).join(',')}:${(uiState.pickedCards || []).length}`;
+      if (sig !== lastDraftSig) {
+        lastDraftSig = sig;
+        const tray = document.getElementById('draft-picked-tray');
+        if (tray) {
+          const picked = uiState.pickedCards || [];
+          tray.innerHTML = picked.length === 0
+            ? '<span style="font-size:10.5px;color:#94a3b8;">첫 전술 각인을 선택해 빌드를 완성하세요!</span>'
+            : picked.map((pc) => `
+                <span class="picked-mini-chip">
+                  <img src="./assets/shop_${pc.ico}.png" style="width:13px;height:13px;object-fit:contain;" alt="" />
+                  ${escHtml(pc.name)}
+                </span>
+              `).join('');
+        }
+        const rarNames = ['일반 전술', '희귀 전술', '전설 전술', '초월 돌파'];
+        const box = document.getElementById('draft-cards-box');
+        if (box) {
+          box.innerHTML = cards.map((c, cIdx) => `
+            <button class="tactic-card-btn rar-${c.rar}" data-draft-slot="${cIdx}">
+              <div class="tactic-ico-box">
+                <img src="./assets/shop_${c.ico}.png" alt="" />
+              </div>
+              <div style="flex:1;min-width:0;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;">
+                  <span style="font-size:10.5px;color:#fde047;">[${rarNames[c.rar] || '전술'} · ${escHtml(c.badge)}]</span>
+                </div>
+                <div class="game-stroke" style="font-size:15px;color:#fff;">${escHtml(c.name)}</div>
+                <div style="font-size:11px;color:#e2e8f0;font-family:'Pretendard',sans-serif;line-height:1.3;margin-top:2px;">${escHtml(c.desc)}</div>
+              </div>
+            </button>
+          `).join('');
+          box.querySelectorAll('[data-draft-slot]').forEach((b) => {
+            b.addEventListener('click', () => {
+              wasm.sim_pick_tactic?.(Number(b.dataset.draftSlot));
+              lastDraftSig = '';
+              playSfx('ult');
+              shakeMag = 4.5;
+              syncUiSnapshot();
+              saveProgress();
+              updateHudAndMonitor(curFps, avgStepMs);
+            });
+          });
+        }
+      }
+    } else {
+      draftModal.classList.add('hidden');
+    }
+  }
+
+  // 전투 불능 -> 판당 1회 무료 부활 / 패배 정산 모달 (mode === 5)
+  const defeatModal = document.getElementById('defeat-overlay');
+  if (defeatModal) {
+    if (uiState.mode === 5) {
+      defeatModal.classList.remove('hidden');
+      const revBtn = document.getElementById('btn-revive-now');
+      const revLbl = document.getElementById('lbl-revive-btn');
+      if (revBtn && revLbl) {
+        revBtn.className = `juicy-btn ${uiState.reviveUsed ? 'gem' : 'green'}`;
+        revLbl.textContent = uiState.reviveUsed
+          ? '크리스탈 긴급 부활 (50 크리스탈 · 체력 100%)'
+          : '무료 긴급 부활 (판당 1회 · 체력 100% + 방벽)';
+      }
+    } else {
+      defeatModal.classList.add('hidden');
+    }
+  }
 
   const capModal = document.getElementById('capture-overlay');
   if (uiState.mode === 2) {
@@ -1578,6 +2411,8 @@ function updateHudAndMonitor(fps, stepMs) {
     document.getElementById('bm-reset-val').textContent = `${uiState.bmGemsReset.toLocaleString()} 크리스탈`;
     document.getElementById('bm-skin-val').textContent = `${uiState.bmGemsSkin.toLocaleString()} 크리스탈`;
     document.getElementById('bm-rename-val').textContent = `${uiState.bmGemsRename.toLocaleString()} 크리스탈`;
+    const bmShopEl = document.getElementById('bm-shop-val');
+    if (bmShopEl) bmShopEl.textContent = `${Number(uiState.shop?.bmShopGems || 0).toLocaleString()} 크리스탈`;
     document.getElementById('bm-market-val').textContent = `+${uiState.bmMarketGems.toLocaleString()} 크리스탈`;
   }
 }
@@ -1614,6 +2449,7 @@ function renderBattlefield(tSec, dt) {
     canvas.width = Math.round(cw * dpr);
     canvas.height = Math.round(ch * dpr);
     cachedCtxPattern = null;
+    biomeCtxPatterns.fill(null);
   }
   if (!cachedCtxPattern && tilePattern) {
     cachedCtxPattern = ctx.createPattern(tilePattern, 'repeat');
@@ -1671,8 +2507,14 @@ function renderBattlefield(tSec, dt) {
   ctx.scale(canvas.width / viewW, canvas.height / viewH);
   ctx.translate(-leftW, -topW);
 
-  if (cachedCtxPattern) {
-    ctx.fillStyle = cachedCtxPattern;
+  // 7대 조닝 + 월드보스 콜로세움 전용 심리스 바닥 바이옴 렌더링!
+  const bIdx = mode === 3 ? 7 : Math.min(6, Math.max(0, curZone));
+  if (!biomeCtxPatterns[bIdx] && biomeCanvases[bIdx]) {
+    biomeCtxPatterns[bIdx] = ctx.createPattern(biomeCanvases[bIdx], 'repeat');
+  }
+  const activeFloorPattern = biomeCtxPatterns[bIdx] || cachedCtxPattern;
+  if (activeFloorPattern) {
+    ctx.fillStyle = activeFloorPattern;
     ctx.fillRect(leftW, topW, viewW, viewH);
   }
 
@@ -1685,13 +2527,25 @@ function renderBattlefield(tSec, dt) {
     ctx.restore();
   }
 
-  const zones = [], gems = [], actors = [], projs = [], vfxs = [], popups = [];
+  const zones = [], telegraphs = [], gems = [], actors = [], projs = [], vfxs = [], popups = [];
   let idx = 8;
   while (idx < len) {
     const rt = buf[idx];
     if (rt === 1.0) {
       zones.push({ x: buf[idx + 1], y: buf[idx + 2], r: buf[idx + 3], kind: buf[idx + 4] | 0, ttl: buf[idx + 5] });
       idx += 6;
+    } else if (rt === 8.0) {
+      telegraphs.push({
+        kind: buf[idx + 1] | 0,
+        x: buf[idx + 2],
+        y: buf[idx + 3],
+        dx: buf[idx + 4],
+        dy: buf[idx + 5],
+        r: buf[idx + 6],
+        len: buf[idx + 7],
+        prog: buf[idx + 8],
+      });
+      idx += 9;
     } else if (rt === 7.0) {
       gems.push({ x: buf[idx + 1], y: buf[idx + 2], kind: buf[idx + 3] | 0 });
       idx += 4;
@@ -1740,6 +2594,42 @@ function renderBattlefield(tSec, dt) {
     }
   }
 
+  // [v6.0] 보스 & 현상금 엘리트 위험 예고 패턴 렌더링 (100% shop_0 / shop_1 스프라이트 데칼!)
+  for (const tg of telegraphs) {
+    if (tg.kind === 0) {
+      const ringImg = shopImages[0];
+      if (ringImg?.complete && ringImg.naturalWidth > 0) {
+        const dOuter = tg.r * 2.12;
+        const dInner = dOuter * (0.28 + tg.prog * 0.72);
+        ctx.save();
+        ctx.translate(tg.x, tg.y);
+        ctx.globalAlpha = 0.50;
+        ctx.drawImage(ringImg, -dOuter * 0.5, -dOuter * 0.5, dOuter, dOuter);
+        ctx.rotate(tSec * 2.4);
+        ctx.globalAlpha = Math.min(0.95, 0.42 + tg.prog * 0.55);
+        ctx.drawImage(ringImg, -dInner * 0.5, -dInner * 0.5, dInner, dInner);
+        ctx.restore();
+      }
+    } else {
+      const laneImg = shopImages[1];
+      if (laneImg?.complete && laneImg.naturalWidth > 0) {
+        const ang = Math.atan2(tg.dy, tg.dx);
+        const h = tg.r * 1.95;
+        const step = 54;
+        const count = Math.max(2, Math.ceil(tg.len / step));
+        ctx.save();
+        ctx.translate(tg.x, tg.y);
+        ctx.rotate(ang);
+        for (let k = 0; k < count; k++) {
+          const wave = ((tSec * 4.0 - k * 0.25) % 1 + 1) % 1;
+          ctx.globalAlpha = Math.min(0.96, 0.45 + tg.prog * 0.35 + wave * 0.2);
+          ctx.drawImage(laneImg, k * step, -h * 0.5, step * 1.15, h);
+        }
+        ctx.restore();
+      }
+    }
+  }
+
   for (const gm of gems) {
     const gImg = fieldImages[6 + (gm.kind % 3)];
     if (gImg?.complete) {
@@ -1762,16 +2652,19 @@ function renderBattlefield(tSec, dt) {
       const hitFlash = (act.bf % 10) >= 1;
       const isBoss = (Math.floor(act.bf / 10) % 10) >= 1;
       const faceLeft = (Math.floor(act.bf / 100) % 10) >= 1;
-      const eAnimCode = Math.floor(act.bf / 1000);
+      const eliteKind = Math.floor(act.bf / 100000);
+      const eAnimCode = Math.floor((act.bf % 100000) / 1000);
       const eState = Math.floor(eAnimCode / 10); // 0:보행, 1:공격3f, 2:크리티컬3f, 3:회피3f, 4:피격3f, 5:사망3f
       const eFrame = Math.min(2, eAnimCode % 10);
       const dir = faceLeft ? -1 : 1;
-      const sz = isBoss ? 126 : 56;
+      const sz = isBoss ? 126 : (eliteKind === 1 ? 82 : (eliteKind === 2 ? 72 : 56));
 
-      if (isBoss && fieldImages[5]?.complete && eState !== 5) {
+      if ((isBoss || eliteKind > 0) && fieldImages[5]?.complete && eState !== 5) {
         ctx.save();
-        ctx.globalAlpha = 0.55;
-        ctx.drawImage(fieldImages[5], act.x - 52, act.y + 8, 104, 42);
+        ctx.globalAlpha = isBoss ? 0.55 : 0.42;
+        const ringW = isBoss ? 104 : 74;
+        const ringH = isBoss ? 42 : 30;
+        ctx.drawImage(fieldImages[5], act.x - ringW * 0.5, act.y + 8, ringW, ringH);
         ctx.restore();
       }
 
@@ -1861,8 +2754,16 @@ function renderBattlefield(tSec, dt) {
         }
       }
 
-      if (eState !== 5 && (isBoss || act.hpR < 0.99)) {
-        drawSpriteHpBar(act.x, act.y - sz * 0.52, isBoss ? 96 : 44, isBoss ? 14 : 9, act.hpR, false);
+      if (eState !== 5 && (isBoss || eliteKind > 0 || act.hpR < 0.99)) {
+        const barW = isBoss ? 96 : (eliteKind > 0 ? 64 : 44);
+        const barH = isBoss ? 14 : (eliteKind > 0 ? 11 : 9);
+        drawSpriteHpBar(act.x, act.y - sz * 0.52, barW, barH, act.hpR, false);
+      }
+      if (eState !== 5 && eliteKind > 0) {
+        const badgeImg = shopImages[eliteKind === 2 ? 4 : 3];
+        if (badgeImg?.complete && badgeImg.naturalWidth > 0) {
+          ctx.drawImage(badgeImg, act.x - 13, act.y - sz * 0.52 - 26, 26, 26);
+        }
       }
 
       if (eState !== 5 && act.smask !== 0) {
@@ -2021,6 +2922,22 @@ function renderBattlefield(tSec, dt) {
   for (const pr of projs) {
     if (Math.abs(pr.x - camX) > viewW * 0.72 || Math.abs(pr.y - camY) > viewH * 0.72) continue;
     const ca = Math.cos(pr.ang), sa = Math.sin(pr.ang);
+
+    if (pr.spriteId === 200) {
+      // 적 원거리 탄환 (shop_2.png 가시 돋친 진홍 화염구!)
+      const eOrb = shopImages[2];
+      if (eOrb?.complete && eOrb.naturalWidth > 0) {
+        const sz = Math.max(30, pr.r * 2.9);
+        ctx.save();
+        ctx.translate(pr.x, pr.y);
+        ctx.rotate(pr.ang);
+        ctx.filter = 'drop-shadow(0 0 6px rgba(244,63,94,0.85))';
+        ctx.drawImage(eOrb, -sz * 0.5, -sz * 0.5, sz, sz);
+        ctx.filter = 'none';
+        ctx.restore();
+        continue;
+      }
+    }
 
     if (pr.spriteId >= 100 && pr.spriteId <= 115) {
       const cIdx = pr.spriteId - 100;
@@ -2215,17 +3132,17 @@ function renderBattlefield(tSec, dt) {
 
   for (const pop of popups) {
     ctx.save();
-    const sc = pop.ttl > 0.4 ? 1.28 : 1.0;
+    const sc = pop.kind === 3 ? 1.32 : (pop.ttl > 0.4 ? 1.28 : 1.0);
     ctx.translate(pop.x, pop.y);
     ctx.scale(sc, sc);
     ctx.globalAlpha = Math.min(1, pop.ttl * 2.4);
-    ctx.font = pop.kind === 2 ? "16px 'Jua', sans-serif" : pop.kind === 1 ? "15px 'Jua', sans-serif" : "12.5px 'Jua', sans-serif";
+    ctx.font = pop.kind === 3 ? "17px 'Jua', sans-serif" : pop.kind === 2 ? "16px 'Jua', sans-serif" : pop.kind === 1 ? "15px 'Jua', sans-serif" : "12.5px 'Jua', sans-serif";
     ctx.textAlign = 'center';
     ctx.lineWidth = 3.8;
     ctx.lineJoin = 'round';
     ctx.strokeStyle = '#111522';
-    ctx.fillStyle = pop.kind === 2 ? '#f472b6' : pop.kind === 1 ? '#fde047' : '#ffffff';
-    const txt = pop.kind === 2 ? `${Math.round(pop.val)}!!` : pop.kind === 1 ? `${Math.round(pop.val)}!` : `${Math.round(pop.val)}`;
+    ctx.fillStyle = pop.kind === 3 ? '#67e8f9' : pop.kind === 2 ? '#f472b6' : pop.kind === 1 ? '#fde047' : '#ffffff';
+    const txt = pop.kind === 3 ? '극한 회피!!' : pop.kind === 2 ? `${Math.round(pop.val)}!!` : pop.kind === 1 ? `${Math.round(pop.val)}!` : `${Math.round(pop.val)}`;
     ctx.strokeText(txt, 0, 0);
     ctx.fillText(txt, 0, 0);
     ctx.restore();
@@ -2258,6 +3175,7 @@ function mainLoop(now) {
       cutinRemainSec = Math.max(0, cutinRemainSec - dt);
       if (cutinRemainSec <= 0) {
         document.getElementById('ult-cutin-banner')?.classList.add('hidden');
+        battlePageEl?.classList.remove('cutin-showing');
       }
     }
 
@@ -2275,10 +3193,30 @@ function mainLoop(now) {
       syncUiSnapshot();
       updateHudAndMonitor(curFps, avgStepMs);
     }
+
+    autoSaveAcc += dt;
+    if (autoSaveAcc >= 4.0) {
+      autoSaveAcc = 0;
+      saveProgress();
+    }
   }
   requestAnimationFrame(mainLoop);
 }
 
 await loadWasmEngine();
 updateHudAndMonitor(60, 0.05);
+window.__petRpgDebug = {
+  getUi: () => uiState,
+  wasm: () => wasm,
+  getRenderBuf: () => {
+    if (!wasm) return [];
+    const ptr = wasm.sim_render_buf_ptr();
+    const len = wasm.sim_render_buf_len();
+    return Array.from(new Float32Array(wasm.memory.buffer, ptr, len));
+  },
+  sync: () => {
+    syncUiSnapshot();
+    updateHudAndMonitor(curFps, avgStepMs);
+  },
+};
 requestAnimationFrame(mainLoop);
