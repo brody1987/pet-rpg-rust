@@ -128,7 +128,139 @@ html, body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-top: 6px;
+  margin-top: 5px;
+}
+
+/* 인런(In-Run) 5단계 각성 도파민 게이지 바 */
+#inrun-surge-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 5px;
+}
+
+.surge-bar-track {
+  position: relative;
+  flex: 1;
+  height: 19px;
+  background: #101729;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  overflow: hidden;
+  box-shadow: 0 2.5px 0 rgba(0, 0, 0, 0.45);
+}
+
+#surge-bar-fill {
+  height: 100%;
+  width: 20%;
+  background: linear-gradient(90deg, #38bdf8 0%, #a855f7 52%, #f472b6 78%, #fde047 100%);
+  border-radius: 999px;
+  transition: width 0.16s ease;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45);
+}
+
+.surge-step-ticks {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: center;
+  text-align: center;
+  font-size: 10px;
+}
+
+.surge-pip {
+  color: rgba(203, 213, 225, 0.55);
+  border-right: 1.5px solid rgba(18, 22, 36, 0.65);
+  text-shadow: -1px -1px 0 var(--ink), 1px -1px 0 var(--ink), -1px 1px 0 var(--ink), 1px 1px 0 var(--ink);
+}
+.surge-pip:last-child { border-right: none; }
+.surge-pip.active {
+  color: #fde047;
+  font-weight: 800;
+}
+
+.habby-pill.surge-pill {
+  background: linear-gradient(180deg, #a21caf, #6b21a8);
+  padding: 2px 8px;
+  font-size: 11px;
+}
+
+/* 직업별 필살기 스페셜 화면 컷인 (게이머 RGB 게이밍 모니터 마우스 컨트롤 등!) */
+#ult-cutin-banner {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 122px;
+  z-index: 24;
+  pointer-events: none;
+  animation: cutinSlam 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+#ult-cutin-banner.hidden {
+  display: none;
+}
+
+@keyframes cutinSlam {
+  0% { transform: scale(0.84) translateY(-18px) skewX(-6deg); opacity: 0; }
+  100% { transform: scale(1) translateY(0) skewX(0deg); opacity: 1; }
+}
+
+.cutin-monitor-frame {
+  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+  border: 3.5px solid #fde047;
+  outline: 2.5px solid var(--ink);
+  border-radius: 18px;
+  padding: 5px 6px 7px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.85), 0 0 22px rgba(250, 204, 21, 0.65);
+}
+
+#ult-cutin-banner.gamer-monitor .cutin-monitor-frame {
+  border-color: #22d3ee;
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.88),
+    0 0 20px rgba(34, 211, 238, 0.8),
+    0 0 36px rgba(236, 72, 153, 0.65);
+}
+
+.cutin-top-bezel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1px 8px 4px;
+  font-size: 10.5px;
+  color: #67e8f9;
+  letter-spacing: 0.4px;
+}
+
+.cutin-screen-wrap {
+  position: relative;
+  width: 100%;
+  height: 136px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2.5px solid var(--ink);
+  background: #090d16;
+}
+
+#cutin-art-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cutin-caption-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 5px 8px;
+  background: linear-gradient(180deg, rgba(9, 13, 22, 0.0) 0%, rgba(9, 13, 22, 0.88) 55%, rgba(9, 13, 22, 0.96) 100%);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  color: #fde047;
 }
 
 .habby-pill {
@@ -151,18 +283,18 @@ html, body {
 
 #floating-toggles {
   position: absolute;
-  top: 68px;
+  top: 94px;
   right: 10px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
   z-index: 14;
 }
 
 /* 레벨업 / 해금 토스트 알림 (짧게 떴다가 사라짐) */
 #milestone-toast {
   position: absolute;
-  top: 72px;
+  top: 96px;
   left: 12px;
   right: 92px;
   background: linear-gradient(90deg, rgba(245, 158, 11, 0.95), rgba(234, 88, 12, 0.92));
@@ -580,7 +712,28 @@ html, body {
   user-select: text;
 }
 
-/* 우측 하단 원형 궁극기 버튼 & 조이스틱 */
+/* 우측 하단 원형 궁극기 & 3프레임 회피 버튼 & 조이스틱 */
+#dodge-circle-btn {
+  position: absolute;
+  right: 98px;
+  bottom: 20px;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 3px solid var(--ink);
+  background: radial-gradient(circle at 35% 28%, #67e8f9, #0284c7 65%, #1e3a8a 100%);
+  box-shadow: 0 5px 0 #0f172a, 0 8px 16px rgba(0,0,0,0.5), inset 0 2.5px 0 rgba(255,255,255,0.5);
+  color: #fff;
+  font-family: 'Jua', sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 15;
+}
+#dodge-circle-btn:active { transform: translateY(2px); }
+
 #ult-circle-btn {
   position: absolute;
   right: 14px;

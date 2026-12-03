@@ -1,9 +1,34 @@
 const CLASS_META = [
-  { id: 0, name: '낚시꾼', badge: '포획·물원소', rar: 'B', desc: '거대 낚시바늘 견인 & [젖음] 부여 · 포획률 +8% · 물 펫 피해 +30%', ult: '대물 낚기: 심해 해일' },
-  { id: 1, name: '음유시인', badge: '3펫 가속·공명', rar: 'A', desc: '3회 도탄 음표 탄환 · 동행 3펫 공속 +35% & 상태이상 지속 +40%', ult: '피날레: 앰프 과부하' },
-  { id: 2, name: '무도사', badge: '1:1 결투 최강', rar: 'S', desc: '초고속 기공권 연타 & 충격파 · 1:1 포획 결투 최종 피해 +45%', ult: '오의: 천지파쇄권' },
-  { id: 3, name: '요리사', badge: '기름기폭·회복', rar: 'SR', desc: '식칼 부메랑 & 가연성 기름 장판 · 회복 고기 드랍 · 화염·독 +30%', ult: '지옥의 웍 플람베' },
-  { id: 4, name: '게이머', badge: '치명타·합성운', rar: 'SSR', desc: '8비트 유도 레이저 2연발 · 치명타 +20% & 장비 합성 대성공 보너스', ult: '치트코드: 탄막 지옥' },
+  {
+    id: 0, name: '낚시꾼', badge: '포획·물원소', rar: 'B',
+    desc: '황금 낚시바늘·찌 어뢰 & 삼지창 작살 · 포획률 +8% · 물 펫 피해 +30%',
+    ult: '대물 낚기: 심해 해일',
+    cutinBezel: 'DEEP SEA SONAR // LEVIATHAN HOOK',
+  },
+  {
+    id: 1, name: '음유시인', badge: '3펫 가속·공명', rar: 'A',
+    desc: '8분음표 칼날·네온 LP판 & 기타피크 수리검 · 3펫 공속 +35%',
+    ult: '피날레: 앰프 과부하',
+    cutinBezel: 'LIVE CONCERT AMP // SONIC OVERDRIVE',
+  },
+  {
+    id: 2, name: '무도사', badge: '1:1 결투 최강', rar: 'S',
+    desc: '황금 기공권·태극 팔괘륜 & 백호 투기파 · 1:1 결투 최종 피해 +45%',
+    ult: '오의: 천지파쇄권',
+    cutinBezel: 'SUPREME MARTIAL CHI // DRAGON FIST',
+  },
+  {
+    id: 3, name: '요리사', badge: '기름기폭·회복', rar: 'SR',
+    desc: '화염 중식도·무쇠 프라이팬 & 홍고추 로켓 · 기름 기폭 & 회복 고기 드랍',
+    ult: '지옥의 웍 플람베',
+    cutinBezel: 'INFERNO MASTER WOK // DRAGON FLAMBE',
+  },
+  {
+    id: 4, name: '게이머', badge: '키캡미사일·합성운', rar: 'SSR',
+    desc: "기계식 키보드 'W·A·ENTER' 키캡 미사일 & RGB 마우스 로켓 · 치명타 +20%",
+    ult: '치트코드: 마우스 광속 컨트롤 & 키캡 폭격',
+    cutinBezel: 'RGB GAMING MONITOR // APM 999 · MOUSE OVERDRIVE',
+  },
 ];
 
 const DNA_TREE_NODES = {
@@ -143,20 +168,26 @@ tileImg.onload = () => {
   tilePattern = off;
 };
 
-const classImages = Array.from({ length: 5 }, (_, i) => loadImg(`./assets/class_${i}.png`));
-const petImages   = Array.from({ length: 100 }, (_, i) => loadImg(`./assets/pet_${i}.png`));
-const fieldImages = Array.from({ length: 10 }, (_, i) => loadImg(`./assets/field_${i}.png`));
-const vfxImages   = Array.from({ length: 12 }, (_, i) => loadImg(`./assets/vfx_${i}.png`));
-const hdVfxImages = Array.from({ length: 16 }, (_, i) => loadImg(`./assets/hd_vfx_${i}.png`));
-const zoneImages  = Array.from({ length: 9 }, (_, i) => loadImg(`./assets/zone_${i}.png`));
-const dnaImages   = Array.from({ length: 20 }, (_, i) => loadImg(`./assets/dna_${i}.png`));
-const uiImages    = Array.from({ length: 16 }, (_, i) => loadImg(`./assets/ui_${i}.png`));
-const kitImages   = Array.from({ length: 9 }, (_, i) => loadImg(`./assets/kit_${i}.png`));
+const classImages     = Array.from({ length: 5 }, (_, i) => loadImg(`./assets/class_${i}.png`));
+const heroAnimImages  = Array.from({ length: 5 }, (_, c) => Array.from({ length: 16 }, (__, f) => loadImg(`./assets/hero_${c}_${f}.png`)));
+const classProjImages = Array.from({ length: 16 }, (_, i) => loadImg(`./assets/cproj_${i}.png`));
+const mobFxImages     = Array.from({ length: 16 }, (_, i) => loadImg(`./assets/mobfx_${i}.png`));
+const cutinImages     = Array.from({ length: 5 }, (_, i) => loadImg(`./assets/cutin_${i}.jpg`));
+const petImages       = Array.from({ length: 100 }, (_, i) => loadImg(`./assets/pet_${i}.png`));
+const fieldImages     = Array.from({ length: 10 }, (_, i) => loadImg(`./assets/field_${i}.png`));
+const vfxImages       = Array.from({ length: 12 }, (_, i) => loadImg(`./assets/vfx_${i}.png`));
+const hdVfxImages     = Array.from({ length: 16 }, (_, i) => loadImg(`./assets/hd_vfx_${i}.png`));
+const zoneImages      = Array.from({ length: 9 }, (_, i) => loadImg(`./assets/zone_${i}.png`));
+const dnaImages       = Array.from({ length: 20 }, (_, i) => loadImg(`./assets/dna_${i}.png`));
+const uiImages        = Array.from({ length: 16 }, (_, i) => loadImg(`./assets/ui_${i}.png`));
+const kitImages       = Array.from({ length: 9 }, (_, i) => loadImg(`./assets/kit_${i}.png`));
 
 // ===== 전역 UI 상태 =====
-const SAVE_KEY = 'pet_rpg_v4_save';
+const SAVE_KEY = 'pet_rpg_v5_save';
 let wasm = null;
 let uiState = null;
+let lastUltSeq = 0;
+let cutinRemainSec = 0;
 let currentTab = 'battle';
 let petSubTab = 'tree';      // 'tree' | 'custom'
 let pokedexSubTab = 'dex';   // 'dex' | 'market'
@@ -243,8 +274,25 @@ function restoreProgress() {
   } catch (_) {}
 }
 
+function showUltCutin(clsId) {
+  const banner = document.getElementById('ult-cutin-banner');
+  if (!banner) return;
+  const meta = CLASS_META[clsId] || CLASS_META[0];
+  banner.classList.toggle('gamer-monitor', clsId === 4);
+  const bezelEl = document.getElementById('cutin-top-bezel');
+  const imgEl = document.getElementById('cutin-art-img');
+  const badgeEl = document.getElementById('cutin-cls-badge');
+  const titleEl = document.getElementById('cutin-ult-title');
+  if (bezelEl) bezelEl.textContent = meta.cutinBezel;
+  if (imgEl) imgEl.src = `./assets/cutin_${clsId}.jpg`;
+  if (badgeEl) badgeEl.textContent = `${meta.name} 스페셜`;
+  if (titleEl) titleEl.textContent = meta.ult;
+  banner.classList.remove('hidden');
+  cutinRemainSec = 2.6;
+}
+
 async function loadWasmEngine() {
-  const resp = await fetch('./pet_rpg_rust.wasm?v=4');
+  const resp = await fetch('./pet_rpg_rust.wasm?v=5');
   const bytes = await resp.arrayBuffer();
   const { instance } = await WebAssembly.instantiate(bytes, {});
   wasm = instance.exports;
@@ -252,6 +300,7 @@ async function loadWasmEngine() {
   restoreProgress();
   syncUiSnapshot();
   prevLv = uiState?.lv || 1;
+  lastUltSeq = uiState?.ultSeq || 0;
 }
 
 function syncUiSnapshot() {
@@ -260,6 +309,12 @@ function syncUiSnapshot() {
   const ptr = wasm.sim_json_ptr();
   const raw = new Uint8Array(wasm.memory.buffer, ptr, len);
   uiState = JSON.parse(new TextDecoder('utf-8').decode(raw));
+  if (typeof uiState.ultSeq === 'number') {
+    if (uiState.ultSeq > lastUltSeq) {
+      showUltCutin(uiState.playerClass);
+    }
+    lastUltSeq = uiState.ultSeq;
+  }
   if (uiState.lv > prevLv) {
     playSfx('levelup');
     prevLv = uiState.lv;
@@ -319,7 +374,14 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'Space' && currentTab === 'battle') {
     wasm?.sim_trigger_ult();
     playSfx('ult');
-    shakeMag = 7;
+    shakeMag = uiState?.zone >= 2 ? 7 : 2;
+    syncUiSnapshot();
+    updateHudAndMonitor(curFps, avgStepMs);
+  } else if ((e.code === 'ShiftLeft' || e.code === 'ShiftRight') && currentTab === 'battle') {
+    wasm?.sim_trigger_dodge?.();
+    playSfx('click');
+    syncUiSnapshot();
+    updateHudAndMonitor(curFps, avgStepMs);
   }
 });
 window.addEventListener('keyup', (e) => keys.delete(e.code));
@@ -425,12 +487,31 @@ document.getElementById('btn-quick-boss')?.addEventListener('click', () => {
   updateHudAndMonitor(curFps, avgStepMs);
 });
 
+document.getElementById('dodge-circle-btn')?.addEventListener('click', () => {
+  wasm?.sim_trigger_dodge?.();
+  playSfx('click');
+  syncUiSnapshot();
+  updateHudAndMonitor(curFps, avgStepMs);
+});
+
 document.getElementById('ult-circle-btn')?.addEventListener('click', () => {
   wasm?.sim_trigger_ult();
   playSfx('ult');
-  shakeMag = 8;
+  shakeMag = uiState?.zone >= 2 ? 8 : 2.5;
   syncUiSnapshot();
   updateHudAndMonitor(curFps, avgStepMs);
+});
+
+document.querySelectorAll('.inrun-tier-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    if (!wasm) return;
+    const t = Number(btn.dataset.inrun || 1);
+    switchTab('battle');
+    wasm.sim_dev_set_inrun_tier?.(t);
+    playSfx('levelup');
+    syncUiSnapshot();
+    updateHudAndMonitor(curFps, avgStepMs);
+  });
 });
 
 document.querySelectorAll('.cap-ball-btn').forEach((btn) => {
@@ -572,6 +653,9 @@ document.getElementById('dev-reset-save')?.addEventListener('click', () => {
   try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
   wasm?.sim_init(20261203);
   prevLv = 1;
+  lastUltSeq = 0;
+  cutinRemainSec = 0;
+  document.getElementById('ult-cutin-banner')?.classList.add('hidden');
   mapZoneSel = 0;
   mapStageSel = 1;
   selectedPetSlot = 0;
@@ -687,6 +771,8 @@ function renderHeroPage(body) {
   body.querySelectorAll('[data-cls]').forEach((el) => {
     el.addEventListener('click', () => {
       wasm.sim_set_class(Number(el.dataset.cls));
+      cutinRemainSec = 0;
+      document.getElementById('ult-cutin-banner')?.classList.add('hidden');
       playSfx('click');
       syncUiSnapshot();
       saveProgress();
@@ -1374,10 +1460,27 @@ function updateHudAndMonitor(fps, stepMs) {
   document.getElementById('exp-lv-label').textContent = `Lv.${uiState.lv} · ${uiState.phaseTitle}`;
   document.getElementById('txt-zone').textContent = `${uiState.zoneCode}-${uiState.stage}`;
 
+  // 인런 1~5단계 도파민 각성 게이지 & 페이즈/보스 타이머
+  const rTier = uiState.runTier || 1;
+  const rGauge = uiState.runGauge || 0;
+  const surgePct = rTier >= 5 ? 100 : Math.max(8, Math.round(((rTier - 1 + rGauge) / 4) * 100));
+  const surgeFill = document.getElementById('surge-bar-fill');
+  if (surgeFill) surgeFill.style.width = `${surgePct}%`;
+  const surgeLbl = document.getElementById('txt-surge-label');
+  if (surgeLbl) surgeLbl.textContent = rTier >= 5 ? '인런 5/5단 MAX' : `인런 ${rTier}/5단`;
+  document.querySelectorAll('#inrun-surge-strip .surge-pip').forEach((pip) => {
+    pip.classList.toggle('active', Number(pip.dataset.step) <= rTier);
+  });
+
   const killEl = document.getElementById('txt-kills');
-  if (uiState.mode === 1) killEl.textContent = `보스결투 ${uiState.duelTimer.toFixed(1)}s`;
-  else if (uiState.mode === 3) killEl.textContent = `월드보스 ${uiState.wbTimer.toFixed(1)}s`;
-  else killEl.textContent = `웨이브 ${uiState.waveKills}/${uiState.waveTarget}`;
+  if (uiState.mode === 1) {
+    killEl.textContent = `보스결투 ${uiState.duelTimer.toFixed(1)}s`;
+  } else if (uiState.mode === 3) {
+    killEl.textContent = `월드보스 ${uiState.wbTimer.toFixed(1)}s`;
+  } else {
+    const remSec = Math.max(0, Math.ceil(75 - (uiState.stageElapsed || 0)));
+    killEl.textContent = `${uiState.wavePhase || 1}/5페이즈 · 보스 ${remSec}s`;
+  }
 
   document.getElementById('txt-gold').textContent = fmtCompact(uiState.gold);
   document.getElementById('txt-gems').textContent = fmtCompact(uiState.gems);
@@ -1387,11 +1490,12 @@ function updateHudAndMonitor(fps, stepMs) {
   autoBtn.textContent = uiState.autoHunt ? 'AUTO ON' : '수동조작';
   autoBtn.className = `juicy-btn ${uiState.autoHunt ? 'green' : 'slate'} sm`;
 
-  const ultLocked = !uiState.sandboxUnlock && uiState.lv < 5;
-  document.getElementById('ult-ico').src = ultLocked ? './assets/kit_1.png' : './assets/ui_11.png';
-  document.getElementById('ult-lbl').textContent = ultLocked
-    ? 'Lv.5 해금'
-    : (uiState.ultCd > 0.05 ? `${uiState.ultCd.toFixed(1)}s` : '필살기!');
+  document.getElementById('ult-ico').src = './assets/ui_11.png';
+  document.getElementById('ult-lbl').textContent = uiState.ultCd > 0.05 ? `${uiState.ultCd.toFixed(1)}s` : '필살기!';
+  const dodgeLbl = document.getElementById('dodge-lbl');
+  if (dodgeLbl) {
+    dodgeLbl.textContent = (uiState.dodgeCd || 0) > 0.05 ? `${uiState.dodgeCd.toFixed(1)}s` : '회피';
+  }
 
   const curSerial = uiState.zone * 20 + uiState.stage;
   document.getElementById('dot-hero').style.display = uiState.statPts > 0 ? 'block' : 'none';
@@ -1520,11 +1624,24 @@ function renderBattlefield(tSec, dt) {
   if (len < 8) return;
   const buf = new Float32Array(wasm.memory.buffer, ptr, len);
 
-  const arenaW = buf[0], arenaH = buf[1], mode = buf[2];
+  const arenaW = buf[0], arenaH = buf[1];
+  const modeRaw = Math.round(buf[2]);
+  const mode = modeRaw % 10;
+  const curZone = Math.floor(modeRaw / 10) % 10;
+  const runTier = Math.max(1, Math.floor(modeRaw / 100));
+  const isHumbleZone = curZone === 0;
+  const isHighSpectacleZone = curZone >= 3;
+
   const px = buf[3], py = buf[4];
-  const clsAndFace = buf[5] | 0;
-  const pClass = clsAndFace % 10;
-  const pFace = clsAndFace >= 10 ? -1 : 1;
+  const pRaw = Math.round(buf[5]);
+  const pClass = pRaw % 10;
+  const pTens = Math.floor(pRaw / 10) % 10;
+  const pFace = (pTens % 2) === 1 ? -1 : 1;
+  const pMoving = pTens >= 2;
+  const pAnimCode = Math.floor(pRaw / 100);
+  const pAnimState = Math.floor(pAnimCode / 10);
+  const pAnimFrame = Math.min(2, pAnimCode % 10);
+
   const pHpRatio = buf[6];
   const rawSh = buf[7];
   const pUltActive = rawSh >= 10.0;
@@ -1579,13 +1696,18 @@ function renderBattlefield(tSec, dt) {
       gems.push({ x: buf[idx + 1], y: buf[idx + 2], kind: buf[idx + 3] | 0 });
       idx += 4;
     } else if (rt === 2.0) {
-      actors.push({ kind: 'enemy', x: buf[idx + 1], y: buf[idx + 2], r: buf[idx + 3], sid: buf[idx + 4] | 0, hpR: buf[idx + 5], smask: buf[idx + 6] | 0, bf: buf[idx + 7] | 0 });
+      actors.push({ kind: 'enemy', x: buf[idx + 1], y: buf[idx + 2], r: buf[idx + 3], sid: buf[idx + 4] | 0, hpR: buf[idx + 5], smask: buf[idx + 6] | 0, bf: Math.round(buf[idx + 7]) });
       idx += 8;
     } else if (rt === 3.0) {
-      actors.push({ kind: 'pet', slot: buf[idx + 1] | 0, x: buf[idx + 2], y: buf[idx + 3], sid: buf[idx + 4] | 0, stage: buf[idx + 5] | 0, skin: buf[idx + 6] | 0 });
+      const esRaw = buf[idx + 7];
+      const esInt = Math.floor(esRaw + 0.0001);
+      const syncTier = Math.max(1, Math.floor(esInt / 10));
+      const syncGauge = Math.min(1, Math.max(0, (esRaw - esInt) / 0.98));
+      actors.push({ kind: 'pet', slot: buf[idx + 1] | 0, x: buf[idx + 2], y: buf[idx + 3], sid: buf[idx + 4] | 0, stage: buf[idx + 5] | 0, skin: buf[idx + 6] | 0, syncTier, syncGauge });
       idx += 8;
     } else if (rt === 4.0) {
-      projs.push({ x: buf[idx + 1], y: buf[idx + 2], r: buf[idx + 3], elem: buf[idx + 4] | 0, ang: buf[idx + 5] });
+      const peRaw = Math.round(buf[idx + 4]);
+      projs.push({ x: buf[idx + 1], y: buf[idx + 2], r: buf[idx + 3], elem: peRaw % 10, spriteId: Math.floor(peRaw / 10), ang: buf[idx + 5] });
       idx += 6;
     } else if (rt === 5.0) {
       vfxs.push({ kind: buf[idx + 1] | 0, x1: buf[idx + 2], y1: buf[idx + 3], x2: buf[idx + 4], y2: buf[idx + 5], r: buf[idx + 6], ea: buf[idx + 7] });
@@ -1608,7 +1730,7 @@ function renderBattlefield(tSec, dt) {
       const fImg = fieldImages[z.kind] || fieldImages[0];
       if (fImg?.complete) {
         ctx.save();
-        ctx.globalAlpha = Math.min(0.84, 0.35 + z.ttl * 0.25);
+        ctx.globalAlpha = Math.min(isHumbleZone ? 0.62 : 0.84, 0.32 + z.ttl * 0.24);
         ctx.translate(z.x, z.y);
         if (z.kind === 0 || z.kind === 4 || z.kind === 5) ctx.rotate(tSec * (z.kind === 4 ? -1.8 : 0.7));
         const d = z.r * 2.05;
@@ -1637,38 +1759,113 @@ function renderBattlefield(tSec, dt) {
   for (const act of actors) {
     if (act.kind === 'enemy') {
       if (Math.abs(act.x - camX) > viewW * 0.72 || Math.abs(act.y - camY) > viewH * 0.72) continue;
-      const faceLeft = act.bf >= 100;
-      const rem = act.bf % 100;
-      const isBoss = rem >= 10;
-      const hitFlash = (rem % 10) === 1;
-      const walk = Math.sin(tSec * 10.5 + act.x * 0.03 + act.sid);
-      const hop = Math.abs(walk) * (isBoss ? 4.5 : 3.5);
+      const hitFlash = (act.bf % 10) >= 1;
+      const isBoss = (Math.floor(act.bf / 10) % 10) >= 1;
+      const faceLeft = (Math.floor(act.bf / 100) % 10) >= 1;
+      const eAnimCode = Math.floor(act.bf / 1000);
+      const eState = Math.floor(eAnimCode / 10); // 0:보행, 1:공격3f, 2:크리티컬3f, 3:회피3f, 4:피격3f, 5:사망3f
+      const eFrame = Math.min(2, eAnimCode % 10);
+      const dir = faceLeft ? -1 : 1;
       const sz = isBoss ? 126 : 56;
 
-      if (isBoss && fieldImages[5]?.complete) {
+      if (isBoss && fieldImages[5]?.complete && eState !== 5) {
         ctx.save();
         ctx.globalAlpha = 0.55;
         ctx.drawImage(fieldImages[5], act.x - 52, act.y + 8, 104, 42);
         ctx.restore();
       }
 
+      // 몬스터 3프레임 이산(Discrete) 액션 변환 계산!
+      let offX = 0, offY = 0, rot = 0, scX = 1, scY = 1, alpha = 1, fxIdx = -1;
+      if (eState === 0) {
+        // 3프레임 보행 모션
+        const wStep = Math.floor(tSec * 7.5 + act.sid) % 3;
+        offY = [0, -5.5, -2][wStep] * (isBoss ? 1.25 : 1.0);
+        rot = [-0.08, 0.0, 0.08][wStep];
+        scX = [1.04, 0.96, 1.02][wStep];
+        scY = [0.96, 1.05, 0.98][wStep];
+      } else if (eState === 1) {
+        // 3프레임 기본 공격 (준비 -> 발톱 돌진 -> 이빨 물어뜯기)
+        offX = [-7, 13, 5][eFrame] * dir;
+        offY = [-2, -6, 0][eFrame];
+        rot = [-0.16, 0.18, 0.06][eFrame] * dir;
+        scX = [0.92, 1.18, 1.06][eFrame];
+        scY = [1.08, 0.92, 0.96][eFrame];
+        fxIdx = [0, 1, 2][eFrame];
+      } else if (eState === 2) {
+        // 3프레임 크리티컬 강타!
+        offX = [-9, 17, 7][eFrame] * dir;
+        offY = [-10, -4, 0][eFrame];
+        rot = [-0.24, 0.25, 0.08][eFrame] * dir;
+        scX = [1.08, 1.28, 1.10][eFrame];
+        scY = [1.12, 0.88, 0.95][eFrame];
+        fxIdx = [0, 3, 1][eFrame];
+      } else if (eState === 3) {
+        // 3프레임 민첩 회피 (웅크림 -> 연기 잔상 대시 -> 착지)
+        offX = [0, -10, -4][eFrame] * dir;
+        offY = [3, -8, 0][eFrame];
+        rot = [0.0, -0.22, -0.06][eFrame] * dir;
+        scX = [1.14, 0.90, 1.02][eFrame];
+        scY = [0.84, 1.12, 0.98][eFrame];
+        alpha = [0.92, 0.56, 0.88][eFrame];
+        fxIdx = [8, 9, 11][eFrame];
+      } else if (eState === 4) {
+        // 3프레임 피격 경직 (뒤로 젖혀짐 -> 찌그러짐 -> 부들거림)
+        offX = [-9, -5, -2][eFrame] * dir;
+        offY = [-3, 3, 0][eFrame];
+        rot = [-0.22, 0.14, -0.06][eFrame] * dir;
+        scX = [0.90, 1.18, 1.04][eFrame];
+        scY = [1.12, 0.80, 0.96][eFrame];
+        fxIdx = [4, 5, 6][eFrame];
+      } else if (eState === 5) {
+        // 3프레임 사망 모션 (기절 별 -> 90도 전도 & 해골연기 -> 영혼 승천!)
+        offX = [-6, -12, -14][eFrame] * dir;
+        offY = [-2, 8, 14][eFrame];
+        rot = [-0.35, -1.32, -1.55][eFrame] * dir;
+        scX = [1.05, 1.0, 1.12][eFrame];
+        scY = [0.95, 0.85, 0.58][eFrame];
+        alpha = [0.95, 0.78, 0.38][eFrame];
+        fxIdx = [12, 13, 14][eFrame];
+      }
+
+      if (eState === 3 && eFrame === 1 && mobFxImages[10]?.complete) {
+        ctx.save();
+        ctx.globalAlpha = 0.55;
+        ctx.drawImage(mobFxImages[10], act.x + 12 * dir - sz * 0.45, act.y - sz * 0.45, sz * 0.9, sz * 0.9);
+        ctx.restore();
+      }
+
       ctx.save();
-      ctx.translate(act.x, act.y - hop);
-      ctx.rotate(walk * 0.075);
-      ctx.scale((faceLeft ? -1 : 1) * (1 + walk * 0.04) * (hitFlash ? 1.14 : 1), (1 - Math.abs(walk) * 0.04) * (hitFlash ? 0.88 : 1));
+      ctx.globalAlpha = alpha;
+      ctx.translate(act.x + offX, act.y + offY);
+      ctx.rotate(rot);
+      ctx.scale(dir * scX, scY);
       const spImg = petImages[act.sid];
       if (spImg?.complete) {
-        ctx.filter = hitFlash ? 'brightness(2.5) contrast(1.2)' : 'drop-shadow(0 6px 4px rgba(0,0,0,0.48))';
+        ctx.filter = (hitFlash || (eState === 4 && eFrame === 0))
+          ? 'brightness(2.35) contrast(1.2)'
+          : 'drop-shadow(0 6px 4px rgba(0,0,0,0.48))';
         ctx.drawImage(spImg, -sz * 0.5, -sz * 0.5, sz, sz);
         ctx.filter = 'none';
       }
       ctx.restore();
 
-      if (isBoss || act.hpR < 0.99) {
+      // 몬스터 3프레임 전투 오버레이 스프라이트 (발톱/크리티컬/회피연기/피격별/승천영혼!)
+      if (fxIdx >= 0 && mobFxImages[fxIdx]?.complete) {
+        const fxSz = isBoss ? 72 : 44;
+        const fxY = eState === 5 && eFrame === 2 ? act.y - sz * 0.65 - 12 : act.y - sz * 0.36;
+        const fxX = (eState === 1 || eState === 2) ? act.x + 18 * dir : act.x;
+        ctx.drawImage(mobFxImages[fxIdx], fxX - fxSz * 0.5, fxY - fxSz * 0.5, fxSz, fxSz);
+        if (isBoss && eState === 5 && mobFxImages[15]?.complete) {
+          ctx.drawImage(mobFxImages[15], act.x - 28, act.y - sz * 0.72, 56, 56);
+        }
+      }
+
+      if (eState !== 5 && (isBoss || act.hpR < 0.99)) {
         drawSpriteHpBar(act.x, act.y - sz * 0.52, isBoss ? 96 : 44, isBoss ? 14 : 9, act.hpR, false);
       }
 
-      if (act.smask !== 0) {
+      if (eState !== 5 && act.smask !== 0) {
         let sxOff = act.x - 9;
         for (const [bit, sImg] of statusIconMap) {
           if ((act.smask & bit) && sImg?.complete) {
@@ -1682,12 +1879,13 @@ function renderBattlefield(tSec, dt) {
       const distP = Math.hypot(dxP, dyP);
       const rx = distP > 1 && distP < 88 ? px + (dxP / distP) * 88 : act.x;
       const ry = distP > 1 && distP < 88 ? py + (dyP / distP) * 88 : act.y;
-      const bounce = Math.abs(Math.sin(tSec * 8 + act.slot * 2.1)) * 5.5;
-      const sz = 54 + act.stage * 2.5;
+      const petStep = Math.floor(tSec * 8.5 + act.slot * 1.7) % 3;
+      const bounce = [0, 6, 2.5][petStep];
+      const sz = 48 + act.stage * 2.2 + (act.syncTier - 1) * (isHumbleZone ? 1.2 : 2.5);
 
-      if (act.skin > 0 && fieldImages[5]?.complete) {
+      if ((act.skin > 0 || (!isHumbleZone && act.syncTier >= 4)) && fieldImages[5]?.complete) {
         ctx.save();
-        ctx.globalAlpha = 0.72;
+        ctx.globalAlpha = isHumbleZone ? 0.35 : 0.68;
         ctx.drawImage(fieldImages[5], rx - 26, ry + 5, 52, 22);
         ctx.restore();
       }
@@ -1707,33 +1905,73 @@ function renderBattlefield(tSec, dt) {
         ctx.drawImage(dnaImages[17], rx - 11, ry - sz * 0.5 - bounce - 10, 22, 22);
       }
 
+      // 동행 펫 인런 각성 게이지 바 (kit_4/kit_5 스프라이트 게이지 + 1~5단 표시!)
+      const gaugeFill = act.syncTier >= 5 ? 1.0 : act.syncGauge;
+      drawSpriteHpBar(rx, ry + 20, 38, 7, gaugeFill, true);
+
       const petObj = uiState?.activePets?.[act.slot];
       const specName = uiState?.catalog?.[act.sid]?.name;
       if (petObj) {
         ctx.save();
-        ctx.font = "11.5px 'Jua', sans-serif";
+        ctx.font = "10.5px 'Jua', sans-serif";
         ctx.textAlign = 'center';
-        ctx.lineWidth = 3.2;
+        ctx.lineWidth = 3.0;
         ctx.strokeStyle = '#111522';
         const isRenamed = specName && petObj.name !== specName;
-        ctx.fillStyle = isRenamed || act.skin > 0 ? '#fde047' : '#e0f2fe';
-        const lbl = isRenamed ? petObj.name : `${act.stage}성`;
-        ctx.strokeText(lbl, rx, ry + 30);
-        ctx.fillText(lbl, rx, ry + 30);
+        ctx.fillStyle = act.syncTier >= 5 ? '#fde047' : (isRenamed ? '#f472b6' : '#bae6fd');
+        const lbl = isRenamed ? `${petObj.name}·${act.syncTier}단` : `각성${act.syncTier}단`;
+        ctx.strokeText(lbl, rx, ry + 36);
+        ctx.fillText(lbl, rx, ry + 36);
         ctx.restore();
       }
     } else if (act.kind === 'hero') {
-      const waddle = Math.sin(tSec * 11);
-      const hop = Math.abs(waddle) * 4;
-      const hSize = 80;
+      const hSize = 84;
+      let poseImg = classImages[pClass];
+      let hHop = 0;
+      let hRot = 0;
+      let hOverlayFx = -1;
+
+      if (pAnimState === 1) {
+        // 3프레임 기본 공격 (1, 2, 3)
+        poseImg = heroAnimImages[pClass]?.[1 + pAnimFrame] || poseImg;
+        hHop = [0, 3, 1][pAnimFrame];
+      } else if (pAnimState === 2) {
+        // 3프레임 크리티컬 / 필살기 공격 (4, 5, 6)
+        poseImg = heroAnimImages[pClass]?.[4 + pAnimFrame] || poseImg;
+        hHop = [3, 8, 2][pAnimFrame];
+        if (pAnimFrame === 1) hOverlayFx = 3;
+      } else if (pAnimState === 3) {
+        // 3프레임 회피 (7, 8, 9)
+        poseImg = heroAnimImages[pClass]?.[7 + pAnimFrame] || poseImg;
+        hHop = [1, 7, 2][pAnimFrame];
+        hOverlayFx = 8 + pAnimFrame;
+      } else if (pAnimState === 4) {
+        // 3프레임 피격 (10, 11, 12)
+        poseImg = heroAnimImages[pClass]?.[10 + pAnimFrame] || poseImg;
+        hOverlayFx = 4 + pAnimFrame;
+      } else if (pAnimState === 5) {
+        // 3프레임 사망/다운 (13, 14, 15)
+        poseImg = heroAnimImages[pClass]?.[13 + pAnimFrame] || poseImg;
+        hOverlayFx = 12 + pAnimFrame;
+      } else if (pMoving) {
+        // 3프레임 질주 스텝
+        const runStep = Math.floor(tSec * 9.0) % 3;
+        poseImg = runStep === 1 ? classImages[pClass] : (heroAnimImages[pClass]?.[0] || classImages[pClass]);
+        hHop = [1, 6, 2][runStep];
+        hRot = [-0.06, 0.0, 0.06][runStep] * pFace;
+      } else {
+        // 대기 호흡
+        hHop = Math.sin(tSec * 4.5) * 1.5;
+      }
 
       if (pUltActive && hdVfxImages[15]?.complete) {
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = 0.78 + Math.sin(tSec * 16) * 0.18;
-        ctx.drawImage(hdVfxImages[15], px - 64, py - 76, 128, 128);
-        if (hdVfxImages[14]?.complete) {
-          const pulse = 92 + Math.sin(tSec * 12) * 14;
+        const auraSz = isHumbleZone ? 96 : 132;
+        ctx.globalAlpha = (isHumbleZone ? 0.52 : 0.80) + Math.sin(tSec * 16) * 0.14;
+        ctx.drawImage(hdVfxImages[15], px - auraSz * 0.5, py - auraSz * 0.58, auraSz, auraSz);
+        if (!isHumbleZone && hdVfxImages[14]?.complete) {
+          const pulse = 94 + Math.sin(tSec * 12) * 14;
           ctx.globalAlpha = 0.45;
           ctx.drawImage(hdVfxImages[14], px - pulse * 0.5, py - pulse * 0.32, pulse, pulse * 0.64);
         }
@@ -1742,48 +1980,103 @@ function renderBattlefield(tSec, dt) {
 
       if (pShieldRatio > 0.03 && vfxImages[7]?.complete) {
         ctx.save();
-        ctx.globalAlpha = 0.35 + pShieldRatio * 0.45;
-        ctx.drawImage(vfxImages[7], px - 46, py - 48, 92, 92);
+        ctx.globalAlpha = 0.30 + pShieldRatio * 0.40;
+        ctx.drawImage(vfxImages[7], px - 44, py - 46, 88, 88);
+        ctx.restore();
+      }
+
+      if (pAnimState === 3 && mobFxImages[10]?.complete) {
+        ctx.save();
+        ctx.globalAlpha = 0.52;
+        ctx.drawImage(mobFxImages[10], px - pFace * 22 - 34, py - 38, 68, 68);
         ctx.restore();
       }
 
       ctx.save();
-      ctx.translate(px, py - hop);
-      ctx.rotate(waddle * 0.045);
+      ctx.translate(px, py - hHop);
+      ctx.rotate(hRot);
       ctx.scale(pFace, 1);
-      const heroImg = classImages[pClass];
-      if (heroImg?.complete) {
-        ctx.filter = 'drop-shadow(0 7px 5px rgba(0,0,0,0.55))';
-        ctx.drawImage(heroImg, -hSize * 0.5, -hSize * 0.5, hSize, hSize);
+      if (poseImg?.complete && poseImg.naturalWidth > 0) {
+        ctx.filter = (pAnimState === 4 && pAnimFrame === 0)
+          ? 'brightness(1.85) drop-shadow(0 7px 5px rgba(0,0,0,0.55))'
+          : 'drop-shadow(0 7px 5px rgba(0,0,0,0.55))';
+        ctx.drawImage(poseImg, -hSize * 0.5, -hSize * 0.5, hSize, hSize);
         ctx.filter = 'none';
+      } else if (classImages[pClass]?.complete) {
+        ctx.drawImage(classImages[pClass], -hSize * 0.5, -hSize * 0.5, hSize, hSize);
       }
       ctx.restore();
 
-      drawSpriteHpBar(px, py + 33, 58, 12, pHpRatio, true);
+      if (hOverlayFx >= 0 && mobFxImages[hOverlayFx]?.complete) {
+        ctx.drawImage(mobFxImages[hOverlayFx], px - 24, py - hSize * 0.56, 48, 48);
+      }
+
+      drawSpriteHpBar(px, py + 34, 58, 12, pHpRatio, true);
     }
   }
 
-  // AAA 다중 레이어 가산혼합(Additive) 스킬 & 투사체 잔상 VFX 렌더링!
-  ctx.save();
-  ctx.globalCompositeOperation = 'lighter';
+  // ===== 직업별 고유 시그니처 투사체(cproj_0..15) & 동행 펫 투사체 렌더링 =====
+  // D존(저난이도)은 5단 강화여도 잔상·광휘가 소박하며, 상위 조닝으로 갈수록 압도적으로 화려해짐!
+  const trailSteps = isHumbleZone ? (runTier >= 4 ? 1 : 0) : (isHighSpectacleZone ? 3 : 2);
   for (const pr of projs) {
     if (Math.abs(pr.x - camX) > viewW * 0.72 || Math.abs(pr.y - camY) > viewH * 0.72) continue;
+    const ca = Math.cos(pr.ang), sa = Math.sin(pr.ang);
+
+    if (pr.spriteId >= 100 && pr.spriteId <= 115) {
+      const cIdx = pr.spriteId - 100;
+      const cSprite = classProjImages[cIdx];
+      if (cSprite?.complete && cSprite.naturalWidth > 0) {
+        const sz = Math.max(isHumbleZone ? 26 : 34, pr.r * 3.15);
+        const isSpinProj = cIdx === 4 || cIdx === 8 || cIdx === 9; // 바이닐LP, 팔괘륜, 중식도 회전!
+
+        if (isHighSpectacleZone && hdVfxImages[14]?.complete) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = 0.34;
+          ctx.drawImage(hdVfxImages[14], pr.x - sz * 0.62, pr.y - sz * 0.62, sz * 1.24, sz * 1.24);
+          ctx.restore();
+        }
+
+        for (let tr = trailSteps; tr >= 1; tr--) {
+          const distBack = tr * 13;
+          const sc = 1 - tr * 0.20;
+          ctx.save();
+          ctx.globalAlpha = (isHumbleZone ? 0.24 : 0.42) - tr * 0.10;
+          ctx.translate(pr.x - ca * distBack, pr.y - sa * distBack);
+          ctx.rotate(isSpinProj ? tSec * 14 - tr * 0.5 : pr.ang);
+          if (!isSpinProj && ca < 0) ctx.scale(1, -1);
+          ctx.drawImage(cSprite, -sz * 0.5 * sc, -sz * 0.5 * sc, sz * sc, sz * sc);
+          ctx.restore();
+        }
+
+        ctx.save();
+        ctx.translate(pr.x, pr.y);
+        ctx.rotate(isSpinProj ? tSec * 14 : pr.ang);
+        if (!isSpinProj && ca < 0) ctx.scale(1, -1);
+        ctx.filter = 'drop-shadow(0 3px 3px rgba(0,0,0,0.45))';
+        ctx.drawImage(cSprite, -sz * 0.5, -sz * 0.5, sz, sz);
+        ctx.filter = 'none';
+        ctx.restore();
+        continue;
+      }
+    }
+
+    // 동행 펫 원소 탄환 (가산혼합)
     const pSprite = vfxImages[pr.elem % 7] || vfxImages[1];
     if (pSprite?.complete) {
-      const sz = Math.max(32, pr.r * 3.1);
-      const ca = Math.cos(pr.ang), sa = Math.sin(pr.ang);
-      // 2단 모션 트레일 잔상
-      for (let tr = 2; tr >= 1; tr--) {
-        const distBack = tr * 13;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const sz = Math.max(isHumbleZone ? 22 : 30, pr.r * 3.0);
+      for (let tr = trailSteps; tr >= 1; tr--) {
+        const distBack = tr * 12;
         const sc = 1 - tr * 0.22;
         ctx.save();
-        ctx.globalAlpha = 0.48 - tr * 0.16;
+        ctx.globalAlpha = (isHumbleZone ? 0.28 : 0.48) - tr * 0.14;
         ctx.translate(pr.x - ca * distBack, pr.y - sa * distBack);
         ctx.rotate(pr.ang);
         ctx.drawImage(pSprite, -sz * 0.55 * sc, -sz * 0.5 * sc, sz * 1.1 * sc, sz * sc);
         ctx.restore();
       }
-      ctx.save();
       ctx.translate(pr.x, pr.y);
       ctx.rotate(pr.ang);
       ctx.drawImage(pSprite, -sz * 0.58, -sz * 0.52, sz * 1.16, sz * 1.04);
@@ -1791,33 +2084,34 @@ function renderBattlefield(tSec, dt) {
     }
   }
 
-  const haloImg = hdVfxImages[14];
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const haloImg = isHumbleZone ? null : hdVfxImages[14];
   const sparkImg = hdVfxImages[13];
 
   for (const fx of vfxs) {
-    const alpha = Math.min(1, (fx.ea % 10) + 0.15);
+    const alpha = Math.min(1, (fx.ea % 10) + (isHumbleZone ? 0.02 : 0.15)) * (isHumbleZone ? 0.78 : 1.0);
     const prog = 1.0 - Math.min(1, fx.ea % 10);
     ctx.save();
     ctx.globalAlpha = alpha;
 
     if (fx.kind === 0) {
-      // 분기형 초전도 체인 라이트닝 (hd_vfx_12) + 타격점 스파크 (hd_vfx_13)
       const bolt = hdVfxImages[12] || vfxImages[8];
       if (bolt?.complete) {
         const dx = fx.x2 - fx.x1, dy = fx.y2 - fx.y1;
-        const lenBolt = Math.max(28, Math.hypot(dx, dy));
+        const lenBolt = Math.max(24, Math.hypot(dx, dy));
+        const bh = isHumbleZone ? 38 : 66;
         ctx.save();
         ctx.translate(fx.x1, fx.y1);
         ctx.rotate(Math.atan2(dy, dx));
-        ctx.drawImage(bolt, 0, -34, lenBolt, 68);
+        ctx.drawImage(bolt, 0, -bh * 0.5, lenBolt, bh);
         ctx.restore();
-        if (sparkImg?.complete) {
-          ctx.drawImage(sparkImg, fx.x2 - 28, fx.y2 - 28, 56, 56);
+        if (!isHumbleZone && sparkImg?.complete) {
+          ctx.drawImage(sparkImg, fx.x2 - 26, fx.y2 - 26, 52, 52);
         }
       }
     } else if (fx.kind === 1) {
-      // 초신성 화염 폭발 (hd_vfx_2 회전 코어 + hd_vfx_14 확장 충격파 링)
-      if (alpha > 0.82) shakeMag = Math.max(shakeMag, 5.5);
+      if (!isHumbleZone && alpha > 0.82) shakeMag = Math.max(shakeMag, 5.0);
       const d = fx.r * (1.55 + prog * 0.75);
       if (haloImg?.complete) {
         const hd = d * 1.28;
@@ -1830,34 +2124,33 @@ function renderBattlefield(tSec, dt) {
         ctx.drawImage(fireCore, -d * 0.5, -d * 0.5, d, d);
       }
     } else if (fx.kind === 2) {
-      // 기가 플라즈마 레이저 브레스 (외곽 광휘 + 고밀도 코어 2중 레이어 + 머즐 스파크!)
       const beam = hdVfxImages[8] || vfxImages[10];
       if (beam?.complete) {
         const dx = fx.x2 - fx.x1, dy = fx.y2 - fx.y1;
         const dist = Math.max(48, Math.hypot(dx, dy));
-        const bh = Math.max(54, fx.r * 3.4);
+        const bh = Math.max(isHumbleZone ? 32 : 52, fx.r * 3.2);
         ctx.save();
         ctx.translate(fx.x1, fx.y1);
         ctx.rotate(Math.atan2(dy, dx));
-        ctx.globalAlpha = alpha * 0.55;
-        ctx.drawImage(beam, 0, -bh * 0.75, dist, bh * 1.5);
+        if (!isHumbleZone) {
+          ctx.globalAlpha = alpha * 0.55;
+          ctx.drawImage(beam, 0, -bh * 0.75, dist, bh * 1.5);
+        }
         ctx.globalAlpha = alpha;
         ctx.drawImage(beam, 0, -bh * 0.42, dist, bh * 0.84);
         ctx.restore();
-        if (sparkImg?.complete) {
-          ctx.drawImage(sparkImg, fx.x1 - 42, fx.y1 - 42, 84, 84);
+        if (!isHumbleZone && sparkImg?.complete) {
+          ctx.drawImage(sparkImg, fx.x1 - 38, fx.y1 - 38, 76, 76);
         }
       }
     } else if (fx.kind === 3) {
-      // 차원 절단 십자참 (hd_vfx_10 + 확장 링)
       const xSlash = hdVfxImages[10] || vfxImages[11];
       const d = fx.r * (1.9 + prog * 0.45);
       if (haloImg?.complete) ctx.drawImage(haloImg, fx.x1 - d * 0.55, fx.y1 - d * 0.55, d * 1.1, d * 1.1);
       if (xSlash?.complete) ctx.drawImage(xSlash, fx.x1 - d * 0.5, fx.y1 - d * 0.5, d, d);
     } else if (fx.kind === 4) {
-      // 천벌 수직 낙뢰 기둥 (hd_vfx_1 상공 직격 + 지면 충격파 링!)
-      if (alpha > 0.80) shakeMag = Math.max(shakeMag, 6.0);
-      const pw = Math.max(120, fx.r * 1.6);
+      if (!isHumbleZone && alpha > 0.80) shakeMag = Math.max(shakeMag, 5.5);
+      const pw = Math.max(isHumbleZone ? 78 : 120, fx.r * 1.6);
       const ph = pw * 1.85;
       if (haloImg?.complete) {
         const rw = pw * (0.9 + prog * 0.6);
@@ -1867,12 +2160,10 @@ function renderBattlefield(tSec, dt) {
         ctx.drawImage(hdVfxImages[1], fx.x1 - pw * 0.5, fx.y1 - ph * 0.84, pw, ph);
       }
     } else if (fx.kind === 5) {
-      // 절대영도 빙결정 스타버스트 (hd_vfx_3)
       const d = fx.r * (1.75 + prog * 0.55);
       if (haloImg?.complete) ctx.drawImage(haloImg, fx.x1 - d * 0.55, fx.y1 - d * 0.55, d * 1.1, d * 1.1);
       if (hdVfxImages[3]?.complete) ctx.drawImage(hdVfxImages[3], fx.x1 - d * 0.5, fx.y1 - d * 0.5, d, d);
     } else if (fx.kind === 6) {
-      // 맹독 포자 구름 대폭발 (hd_vfx_4)
       const d = fx.r * (1.7 + prog * 0.6);
       if (hdVfxImages[4]?.complete) {
         ctx.translate(fx.x1, fx.y1);
@@ -1880,7 +2171,6 @@ function renderBattlefield(tSec, dt) {
         ctx.drawImage(hdVfxImages[4], -d * 0.5, -d * 0.5, d, d);
       }
     } else if (fx.kind === 7) {
-      // 사건의 지평선 은하 블랙홀 (hd_vfx_5 고속 회전!)
       const d = fx.r * (1.95 - prog * 0.25);
       if (hdVfxImages[5]?.complete) {
         ctx.translate(fx.x1, fx.y1);
@@ -1888,20 +2178,17 @@ function renderBattlefield(tSec, dt) {
         ctx.drawImage(hdVfxImages[5], -d * 0.5, -d * 0.5, d, d);
       }
     } else if (fx.kind === 8) {
-      // 천지파쇄 황금 권풍(hd_vfx_6) 또는 네온 초음파 공명링(hd_vfx_7)
       const d = fx.r * (1.5 + prog * 0.75);
       const sp8 = fx.x2 > 0.5 ? hdVfxImages[7] : hdVfxImages[6];
       if (haloImg?.complete) ctx.drawImage(haloImg, fx.x1 - d * 0.58, fx.y1 - d * 0.58, d * 1.16, d * 1.16);
       if (sp8?.complete) ctx.drawImage(sp8, fx.x1 - d * 0.5, fx.y1 - d * 0.5, d, d);
     } else if (fx.kind === 9) {
-      // 심해 대해일 크레스트 (hd_vfx_0)
       const d = fx.r * (1.65 + prog * 0.55);
       if (haloImg?.complete) ctx.drawImage(haloImg, fx.x1 - d * 0.55, fx.y1 - d * 0.35, d * 1.1, d * 0.7);
       if (hdVfxImages[0]?.complete) ctx.drawImage(hdVfxImages[0], fx.x1 - d * 0.5, fx.y1 - d * 0.55, d, d);
     } else if (fx.kind === 10) {
-      // 성운 유성우 낙하 (hd_vfx_11 상공 대각선 강하 -> 착탄 폭발!)
       const d = fx.r * 1.65;
-      const fallOffset = (1.0 - prog) * 145;
+      const fallOffset = (1.0 - prog) * (isHumbleZone ? 95 : 145);
       if (hdVfxImages[11]?.complete) {
         ctx.drawImage(hdVfxImages[11], fx.x1 - d * 0.5 + fallOffset * 0.65, fx.y1 - d * 0.5 - fallOffset, d, d);
       }
@@ -1910,14 +2197,13 @@ function renderBattlefield(tSec, dt) {
         ctx.drawImage(haloImg, fx.x1 - bd * 0.5, fx.y1 - bd * 0.5, bd, bd);
       }
     } else if (fx.kind === 11) {
-      // 반월 검기 파동(hd_vfx_9) 또는 크리티컬 타격 스파크(hd_vfx_13)
       if (fx.y2 > 0.5 && hdVfxImages[9]?.complete) {
         const d = fx.r * (1.55 + prog * 0.45);
         ctx.translate(fx.x1, fx.y1);
         ctx.rotate(fx.x2);
         ctx.drawImage(hdVfxImages[9], -d * 0.5, -d * 0.5, d, d);
       } else if (sparkImg?.complete) {
-        const d = fx.r * 2.1;
+        const d = fx.r * 2.0;
         ctx.translate(fx.x1, fx.y1);
         ctx.rotate(prog * 2.2);
         ctx.drawImage(sparkImg, -d * 0.5, -d * 0.5, d, d);
@@ -1968,6 +2254,12 @@ function mainLoop(now) {
     avgStepMs = avgStepMs * 0.9 + stepElapsed * 0.1;
 
     renderBattlefield(now * 0.001, dt);
+    if (cutinRemainSec > 0) {
+      cutinRemainSec = Math.max(0, cutinRemainSec - dt);
+      if (cutinRemainSec <= 0) {
+        document.getElementById('ult-cutin-banner')?.classList.add('hidden');
+      }
+    }
 
     frameCnt++;
     fpsTimer += dt;

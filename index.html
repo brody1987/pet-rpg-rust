@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>몬스터=펫 & DNA 서바이버 v4.0 — 100종 도감 & 캠페인 에디션</title>
-  <link rel="stylesheet" href="./styles.css?v=4" />
+  <title>몬스터=펫 & DNA 서바이버 v5.0 — 3프레임 모션 · 직업 시그니처 · 5단 인런 빌드업</title>
+  <link rel="stylesheet" href="./styles.css?v=5" />
 </head>
 <body>
   <div id="workbench">
-    <!-- 1. 모바일 전용 9:16 뷰포트 (코딩 그래픽 0% · 독립 풀사이즈 페이지 · 단계별 맵 해금) -->
+    <!-- 1. 모바일 전용 9:16 뷰포트 (코딩 그래픽 0% · 독립 풀사이즈 페이지 · 90초 5단 인런 도파민) -->
     <section id="mobile-device">
       <!-- [A] 전투 전용 풀페이지 (#battle-page) -->
       <main id="battle-page">
@@ -17,13 +17,27 @@
             <div id="exp-bar-fill"></div>
             <div id="exp-lv-label" class="game-stroke">Lv.1 · 1단계 각성기</div>
           </div>
+          <!-- 인런(In-Run) 5단계 각성 도파민 게이지 바 (맵마다 1단 -> 5단 일회성 쾌속 성장!) -->
+          <div id="inrun-surge-strip">
+            <div class="surge-bar-track">
+              <div id="surge-bar-fill"></div>
+              <div class="surge-step-ticks">
+                <span class="surge-pip active" data-step="1">1단</span>
+                <span class="surge-pip" data-step="2">2단</span>
+                <span class="surge-pip" data-step="3">3단</span>
+                <span class="surge-pip" data-step="4">4단</span>
+                <span class="surge-pip" data-step="5">5단</span>
+              </div>
+            </div>
+            <span id="txt-surge-label" class="habby-pill surge-pill game-stroke">인런 1/5단</span>
+          </div>
           <div class="hud-pills-row">
             <div style="display:flex;gap:4px;">
               <span id="hud-zone-pill" class="habby-pill stage game-stroke">
                 <img class="ico-inline" src="./assets/ui_2.png" alt="" /> <span id="txt-zone">D-1</span>
               </span>
               <span id="hud-kill-pill" class="habby-pill game-stroke">
-                <span id="txt-kills">웨이브 0/35</span>
+                <span id="txt-kills">1/5페이즈 · 보스 75s</span>
               </span>
             </div>
             <div style="display:flex;gap:4px;">
@@ -35,6 +49,20 @@
         </header>
 
         <div id="milestone-toast" class="game-stroke hidden"></div>
+
+        <!-- 직업별 필살기 스페셜 화면 컷인 (게이머 RGB 게이밍 모니터 마우스 광속 컨트롤 등!) -->
+        <div id="ult-cutin-banner" class="hidden">
+          <div class="cutin-monitor-frame">
+            <div id="cutin-top-bezel" class="cutin-top-bezel game-stroke">SPECIAL OVERDRIVE // APM 999</div>
+            <div class="cutin-screen-wrap">
+              <img id="cutin-art-img" src="./assets/cutin_4.jpg" alt="special cutin" />
+              <div class="cutin-caption-bar">
+                <span id="cutin-cls-badge" class="habby-pill stage game-stroke">게이머 필살기</span>
+                <span id="cutin-ult-title" class="game-stroke">치트코드: 키캡 미사일 폭격!</span>
+              </div>
+            </div>
+          </div>
+        </div>
 
         <canvas id="game-canvas"></canvas>
 
@@ -57,6 +85,11 @@
         <div id="dynamic-joy" class="hidden">
           <div id="dynamic-joy-knob"></div>
         </div>
+
+        <button id="dodge-circle-btn" class="game-stroke">
+          <img src="./assets/mobfx_8.png" style="width:28px;height:28px;object-fit:contain;" alt="dodge" />
+          <span id="dodge-lbl" style="font-size:10.5px;margin-top:1px;">회피</span>
+        </button>
 
         <button id="ult-circle-btn" class="game-stroke">
           <img id="ult-ico" src="./assets/ui_11.png" style="width:34px;height:34px;object-fit:contain;" alt="ult" />
@@ -167,12 +200,12 @@
     <aside id="dev-monitor-panel">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <div>
-          <div class="game-stroke" style="font-size:18px;color:#fde047;">Rust 실시간 모니터링 & 100종 펫 · 캠페인 스튜디오</div>
+          <div class="game-stroke" style="font-size:18px;color:#fde047;">Rust 실시간 모니터링 & 90초 5단 빌드업 스튜디오</div>
           <div style="font-size:12px;color:#94a3b8;font-family:'Pretendard',sans-serif;">
-            단계별 맵 해금 로비 · HD 다중 레이어 스킬 VFX · 고유 100종 펫 도감 완료
+            3프레임 전투 모션 · 직업 시그니처 키캡 미사일 & 모니터 컷인 · 75s 5단 각성 + 15s 보스전
           </div>
         </div>
-        <span class="habby-pill stage game-stroke">v4.0 · WASM</span>
+        <span class="habby-pill stage game-stroke">v5.0 · WASM</span>
       </div>
 
       <div class="kpi-row">
@@ -209,7 +242,17 @@
           <button class="juicy-btn gem sm lv-jump-btn" data-lv="200" style="padding:6px 4px;font-size:11.5px;">Lv.200<br/><span style="font-size:9px;color:#fde047;">SSR만렙</span></button>
         </div>
         <div id="mon-unlock-hint" style="margin-top:6px;font-size:11.5px;color:#fde68a;font-family:'Pretendard',sans-serif;">
-          현재 단계: 1단계 각성기 · 다음 해금 [Lv.5]: 직업 필살기 & DNA 1단계 오픈!
+          현재 단계: 1단계 각성기 · 다음 해금 [Lv.5]: 직업 필살기 쿨감 & DNA 1단계 오픈!
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:5px;margin-top:7px;padding-top:6px;border-top:1.5px solid rgba(255,255,255,0.08);">
+          <span class="game-stroke" style="font-size:11.5px;color:#f472b6;white-space:nowrap;">인런 5단 도파민 검증:</span>
+          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;flex:1;">
+            <button class="juicy-btn slate sm inrun-tier-btn" data-inrun="1" style="padding:4px 2px;font-size:11px;">1단(초반)</button>
+            <button class="juicy-btn blue sm inrun-tier-btn" data-inrun="2" style="padding:4px 2px;font-size:11px;">2단</button>
+            <button class="juicy-btn green sm inrun-tier-btn" data-inrun="3" style="padding:4px 2px;font-size:11px;">3단</button>
+            <button class="juicy-btn gold sm inrun-tier-btn" data-inrun="4" style="padding:4px 2px;font-size:11px;">4단</button>
+            <button class="juicy-btn gem sm inrun-tier-btn" data-inrun="5" style="padding:4px 2px;font-size:11px;">5단(MAX)</button>
+          </div>
         </div>
       </div>
 
@@ -294,6 +337,6 @@
     </aside>
   </div>
 
-  <script type="module" src="./app.js?v=4"></script>
+  <script type="module" src="./app.js?v=5"></script>
 </body>
 </html>
