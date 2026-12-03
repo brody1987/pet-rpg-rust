@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>몬스터=펫 & DNA 핵앤슬래시 — Rust 모바일 개발 테스트베드</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="workbench">
+    <!-- 1. 모바일 전용 9:16 실기기 뷰포트 -->
+    <section id="mobile-device">
+      <header id="mob-top-hud">
+        <div class="hud-row1">
+          <span id="hud-zone-pill" class="zone-pill">D등급 존 · 1단계</span>
+          <div class="currency-strip">
+            <span class="cur-chip" id="hud-gold">🪙 15,000</span>
+            <span class="cur-chip" id="hud-gems">💎 1,500</span>
+            <span class="cur-chip" id="hud-stones">🔮 12</span>
+          </div>
+        </div>
+        <div class="hud-row2">
+          <div class="wave-bar-wrap">
+            <div id="wave-bar-fill"></div>
+            <div id="wave-bar-text">웨이브 격파 0 / 28</div>
+          </div>
+          <span id="mini-perf-badge">60 FPS · 0.1ms</span>
+        </div>
+      </header>
+
+      <main id="arena-stage">
+        <canvas id="game-canvas"></canvas>
+
+        <div id="live-banner">Rust WASM 엔진 초기화 중...</div>
+        <div id="synergy-floating">
+          <div id="syn-normal-badge" class="syn-tag">시너지 분석 중...</div>
+          <div id="syn-hidden-badge" class="syn-tag hidden-syn" style="display:none;"></div>
+        </div>
+
+        <!-- 1:1 제압 완료 시 뜨는 포획구 투척 모달 -->
+        <div id="capture-overlay" class="hidden">
+          <div class="cap-card">
+            <div style="font-size:13px;font-weight:900;color:#38bdf8;margin-bottom:4px;">🎯 1:1 결투 제압 성공! (그로기 상태)</div>
+            <img id="cap-wild-sprite" class="cap-wild-img" src="./assets/pet_0.png" alt="wild" />
+            <div id="cap-wild-title" style="font-size:14px;font-weight:900;margin-top:4px;">야생 개체</div>
+            <div id="cap-bonus-desc" style="font-size:11px;color:#94a3b8;margin-top:2px;">포획 보너스 +8.0% 적용 중</div>
+            <div class="cap-btn-list">
+              <button class="cap-ball-btn" data-ball="0">
+                <span>⚪ 일반 포획구 (귀속 획득)</span>
+                <span id="ball-cnt-0">보유 25</span>
+              </button>
+              <button class="cap-ball-btn" data-ball="1">
+                <span>🔵 상급 포획구 (포획률 +24% · 귀속)</span>
+                <span id="ball-cnt-1">보유 10</span>
+              </button>
+              <button class="cap-ball-btn master" data-ball="2">
+                <span>🟣 ★마스터 봉인구 (+48% · 거래가능!)</span>
+                <span id="ball-cnt-2">보유 4</span>
+              </button>
+              <button id="btn-skip-capture" class="cap-ball-btn" style="justify-content:center;background:#0f172a;color:#94a3b8;">
+                ↩️ 포획 생략하고 즉시 다음 웨이브 진행
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 모바일 원핸드 터치 조이스틱 -->
+        <div id="joystick-zone">
+          <div id="joystick-knob"></div>
+        </div>
+
+        <!-- 우측 하단 전투 퀵 컨트롤 -->
+        <div id="combat-quick-btns">
+          <div class="q-row">
+            <button id="btn-auto-hunt" class="mini-act-btn on">AUTO 사냥 ON</button>
+            <button id="btn-speed" class="mini-act-btn">1.0x 배속</button>
+          </div>
+          <div class="q-row">
+            <button id="btn-quick-duel" class="mini-act-btn">⚔️ 1:1 포획전</button>
+            <button id="btn-quick-boss" class="mini-act-btn">👑 보스 포획전</button>
+          </div>
+          <button id="ult-btn">⚡ 궁극기 발동</button>
+        </div>
+      </main>
+
+      <!-- 모바일 하단 5탭 드로어 -->
+      <section id="mob-drawer">
+        <div id="drawer-body" class="drawer-content"></div>
+        <nav id="mob-tabs">
+          <button class="tab-btn active" data-tab="classes">🎭 5직업</button>
+          <button class="tab-btn" data-tab="pets">🧬 펫·DNA</button>
+          <button class="tab-btn" data-tab="gear">🎲 장비갬블</button>
+          <button class="tab-btn" data-tab="pokedex">📖 20종도감</button>
+          <button class="tab-btn" data-tab="zones">🗺️ 조닝·보스</button>
+        </nav>
+      </section>
+    </section>
+
+    <!-- 2. 데스크탑 우측: 실시간 Rust 엔진 개발 모니터링 & 밸런스 샌드박스 -->
+    <aside id="dev-monitor-panel">
+      <div class="mon-header">
+        <div>
+          <div class="mon-title">🛠️ Rust WASM 실시간 개발 모니터링 & 밸런스 스튜디오</div>
+          <div style="font-size:11px;color:#94a3b8;margin-top:2px;">
+            좌측 9:16 모바일 전용 빌드와 실시간 연동 — DPS·원소반응·BM 경제·20종 펫 기전을 즉시 검증합니다.
+          </div>
+        </div>
+        <span class="rust-badge">Rust 1.100 · WASM</span>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-label">렌더링 / WASM 연산</div>
+          <div class="kpi-val" id="mon-fps-step">60 FPS · 0.08ms</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">활성 엔티티 (몹/탄/장판)</div>
+          <div class="kpi-val" id="mon-entities">14 / 8 / 2</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">포획 도감 / 최고 조닝</div>
+          <div class="kpi-val" id="mon-dex-zone">3/20종 · D-1</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">월드보스 최고 딜량</div>
+          <div class="kpi-val" id="mon-wb-best" style="color:#fbbf24;">0</div>
+        </div>
+      </div>
+
+      <!-- 실시간 딜미터기 (본체 vs 3펫 vs 원소연쇄반응) -->
+      <div class="mon-section">
+        <div class="mon-sec-title">
+          <span>📊 실시간 소스별 DPS 미터기 (3초 롤링 측정)</span>
+          <span id="mon-total-dps" style="color:#34d399;">총합 0 DPS</span>
+        </div>
+        <div class="dps-bar-row">
+          <span class="dps-label" id="lbl-dps-player">플레이어 본체</span>
+          <div class="dps-track"><div id="bar-dps-p" class="dps-fill" style="width:10%;background:#f59e0b;"></div></div>
+          <span class="dps-num" id="num-dps-p">0</span>
+        </div>
+        <div class="dps-bar-row">
+          <span class="dps-label" id="lbl-dps-pet0">슬롯1 펫</span>
+          <div class="dps-track"><div id="bar-dps-0" class="dps-fill" style="width:10%;background:#38bdf8;"></div></div>
+          <span class="dps-num" id="num-dps-0">0</span>
+        </div>
+        <div class="dps-bar-row">
+          <span class="dps-label" id="lbl-dps-pet1">슬롯2 펫</span>
+          <div class="dps-track"><div id="bar-dps-1" class="dps-fill" style="width:10%;background:#a855f7;"></div></div>
+          <span class="dps-num" id="num-dps-1">0</span>
+        </div>
+        <div class="dps-bar-row">
+          <span class="dps-label" id="lbl-dps-pet2">슬롯3 펫</span>
+          <div class="dps-track"><div id="bar-dps-2" class="dps-fill" style="width:10%;background:#34d399;"></div></div>
+          <span class="dps-num" id="num-dps-2">0</span>
+        </div>
+        <div class="dps-bar-row">
+          <span class="dps-label" style="color:#f472b6;font-weight:800;">⚡ PoE 원소연쇄 반응</span>
+          <div class="dps-track"><div id="bar-dps-r" class="dps-fill" style="width:10%;background:#ec4899;"></div></div>
+          <span class="dps-num" id="num-dps-r">0</span>
+        </div>
+        <div style="display:flex;gap:12px;margin-top:6px;font-size:11px;color:#cbd5e1;">
+          <span id="mon-react-wet">💧⚡ 젖음×번개 연쇄: 0회</span>
+          <span id="mon-react-gas">☠️🔥 독·기름×화염 폭발: 0회</span>
+          <span id="mon-react-ice">❄️💥 빙결×타격 파쇄: 0회</span>
+        </div>
+      </div>
+
+      <!-- 원클릭 PoE DNA 시너지 프리셋 & 물량 스폰 샌드박스 -->
+      <div class="mon-section">
+        <div class="mon-sec-title">
+          <span>🧪 원클릭 PoE DNA 시너지 프리셋 & 스트레스 테스트</span>
+        </div>
+        <div class="preset-grid">
+          <button class="preset-btn" data-preset="storm">⚡ [히든시너지] 초전도 폭우 뇌신<br><span style="font-size:10px;color:#94a3b8;">크라켄(폭우) + 구미호 + 뇌룡 발토르</span></button>
+          <button class="preset-btn" data-preset="gas">💥 [분진대폭발] 가연성 독구름 기폭<br><span style="font-size:10px;color:#94a3b8;">그림자아귀(블랙홀) + 독두꺼비 + 화염도롱뇽</span></button>
+          <button class="preset-btn" data-preset="cryo">❄️ [절대영도] 빙결 가시 산탄파쇄<br><span style="font-size:10px;color:#94a3b8;">서리부엉이 + 강철고슴도치(분열) + 예티</span></button>
+          <button class="preset-btn" data-preset="boss3">👑 [히든시너지] 삼대 미니어처 보스<br><span style="font-size:10px;color:#94a3b8;">크라켄 + 뇌룡 발토르 + 시계태엽 거신</span></button>
+        </div>
+        <div class="bm-btn-row" style="margin-top:8px;">
+          <button class="act-pill" id="dev-spawn-40">👾 +40마리 양학 스폰</button>
+          <button class="act-pill" id="dev-spawn-100">🔥 +100마리 극한 물량</button>
+          <button class="act-pill" id="dev-force-wb">🏆 월드보스 즉시 입장</button>
+          <button class="act-pill gem" id="dev-add-res">🛠️ 개발자 재화·봉인구 지급</button>
+        </div>
+      </div>
+
+      <!-- BM 경제 지표 텔레메트리 -->
+      <div class="mon-section">
+        <div class="mon-sec-title">
+          <span>💎 BM 경제 & 유료 재화 소모 모니터링 (기획 반영 검증)</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;font-size:11.5px;">
+          <div>• D~A DNA 초기화 골드 소모: <b id="bm-gold-val" style="color:#fbbf24;">0 G</b></div>
+          <div>• <b>S~SSR DNA 초기화(BM)</b>: <b id="bm-reset-val" style="color:#e879f9;">0 💎</b></div>
+          <div>• <b>펫 전용 스킨 구매(BM)</b>: <b id="bm-skin-val" style="color:#e879f9;">0 💎</b></div>
+          <div>• <b>펫 커스텀 작명(BM)</b>: <b id="bm-rename-val" style="color:#e879f9;">0 💎</b></div>
+          <div style="grid-column:span 2;">• 상위 포획구(마스터 봉인구) 거래가능 펫 판매 수익: <b id="bm-market-val" style="color:#34d399;">+0 💎</b></div>
+        </div>
+      </div>
+
+      <!-- 실시간 엔진 이벤트 로그 -->
+      <div class="mon-section" style="flex:1;display:flex;flex-direction:column;">
+        <div class="mon-sec-title"><span>📜 실시간 엔진 & BM 이벤트 로그</span></div>
+        <div id="event-log"></div>
+      </div>
+    </aside>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
