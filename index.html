@@ -3,19 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>몬스터=펫 & DNA 서바이버 v3.0 — 상용 모바일 에디션</title>
-  <link rel="stylesheet" href="./styles.css?v=3" />
+  <title>몬스터=펫 & DNA 서바이버 v4.0 — 100종 도감 & 캠페인 에디션</title>
+  <link rel="stylesheet" href="./styles.css?v=4" />
 </head>
 <body>
   <div id="workbench">
-    <!-- 1. 모바일 전용 9:16 뷰포트 (코딩 그래픽 0% · 독립 풀사이즈 페이지 아키텍처) -->
+    <!-- 1. 모바일 전용 9:16 뷰포트 (코딩 그래픽 0% · 독립 풀사이즈 페이지 · 단계별 맵 해금) -->
     <section id="mobile-device">
       <!-- [A] 전투 전용 풀페이지 (#battle-page) -->
       <main id="battle-page">
         <header id="habby-top-hud">
           <div class="exp-bar-shell">
             <div id="exp-bar-fill"></div>
-            <div id="exp-lv-label" class="game-stroke">Lv. 1 · 1단계 각성기</div>
+            <div id="exp-lv-label" class="game-stroke">Lv.1 · 1단계 각성기</div>
           </div>
           <div class="hud-pills-row">
             <div style="display:flex;gap:4px;">
@@ -23,7 +23,7 @@
                 <img class="ico-inline" src="./assets/ui_2.png" alt="" /> <span id="txt-zone">D-1</span>
               </span>
               <span id="hud-kill-pill" class="habby-pill game-stroke">
-                <span id="txt-kills">0/155</span>
+                <span id="txt-kills">웨이브 0/35</span>
               </span>
             </div>
             <div style="display:flex;gap:4px;">
@@ -34,39 +34,39 @@
           </div>
         </header>
 
-        <!-- 이벤트 발생 시에만 3초간 떴다가 사라지는 깔끔한 토스트 -->
         <div id="milestone-toast" class="game-stroke hidden"></div>
 
         <canvas id="game-canvas"></canvas>
 
         <!-- 우측 상단 미니 전술 컨트롤 -->
         <div id="floating-toggles">
+          <button id="btn-go-lobby" class="juicy-btn gold sm">
+            <img class="ico-inline" src="./assets/zone_0.png" alt="" /> 맵 로비
+          </button>
           <button id="btn-auto-hunt" class="juicy-btn green sm">AUTO ON</button>
           <button id="btn-speed" class="juicy-btn blue sm">1x 배속</button>
           <button id="btn-zoom" class="juicy-btn slate sm">광각시야</button>
           <button id="btn-sfx" class="juicy-btn slate sm">
             <img class="ico-inline" src="./assets/kit_3.png" alt="" /> <span id="lbl-sfx">효과음 ON</span>
           </button>
-          <button id="btn-quick-boss" class="juicy-btn gold sm">
-            <img class="ico-inline" src="./assets/dna_17.png" alt="" /> 보스결투
+          <button id="btn-quick-boss" class="juicy-btn red sm">
+            <img class="ico-inline" src="./assets/zone_8.png" alt="" /> 보스호출
           </button>
         </div>
 
-        <!-- 실제작 룬 링 & 크리스탈 노브 이미지 기반 다이나믹 조이스틱 -->
         <div id="dynamic-joy" class="hidden">
           <div id="dynamic-joy-knob"></div>
         </div>
 
-        <!-- 우측 하단 궁극기 원형 버튼 (Lv.5 해금 배지 연동) -->
         <button id="ult-circle-btn" class="game-stroke">
           <img id="ult-ico" src="./assets/ui_11.png" style="width:34px;height:34px;object-fit:contain;" alt="ult" />
           <span id="ult-lbl" style="font-size:11px;margin-top:1px;">필살기!</span>
         </button>
 
-        <!-- 1:1 포획 결투 제압 성공 모달 -->
+        <!-- 1:1 스테이지 보스 제압 성공 -> 포획구 투척 모달 -->
         <div id="capture-overlay" class="hidden">
           <div class="habby-modal-card">
-            <div class="game-stroke" style="font-size:18px;color:#fde047;">1:1 결투 제압 성공!</div>
+            <div class="game-stroke" style="font-size:18px;color:#fde047;">스테이지 보스 제압 성공!</div>
             <div id="cap-bonus-desc" style="font-size:12px;color:#93c5fd;margin-top:2px;">포획 확률 보너스 적용 중</div>
             <div style="position:relative;width:150px;height:132px;margin:6px auto;display:flex;align-items:flex-end;justify-content:center;">
               <img src="./assets/kit_0.png" style="width:142px;height:68px;object-fit:contain;" alt="" />
@@ -87,20 +87,39 @@
                 <span><img class="ico-md" src="./assets/ui_10.png" alt="" /> 마스터 봉인구 (+48% · 거래가능)</span>
                 <span id="ball-cnt-2">4개</span>
               </button>
-              <button id="btn-skip-capture" class="juicy-btn red sm" style="margin-top:2px;">
-                놓아주고 다음 스테이지 전진
+              <button id="btn-skip-capture" class="juicy-btn gold sm" style="margin-top:2px;">
+                포획 건너뛰고 클리어 보상 확인
               </button>
             </div>
           </div>
         </div>
+
+        <!-- 스테이지 클리어 정산 -> 캠페인 맵 로비 복귀 모달 (자동 난이도 상승 없음!) -->
+        <div id="stage-clear-overlay" class="hidden">
+          <div class="habby-modal-card">
+            <div class="game-stroke" style="font-size:20px;color:#fde047;">스테이지 클리어 달성!</div>
+            <div id="clear-unlock-banner" class="game-stroke" style="font-size:13.5px;color:#4ade80;margin-top:3px;">다음 스테이지 해금 완료!</div>
+            <div style="margin:8px auto;width:118px;height:118px;display:flex;align-items:center;justify-content:center;">
+              <img src="./assets/zone_7.png" style="width:114px;height:114px;object-fit:contain;filter:drop-shadow(0 8px 12px rgba(0,0,0,0.6));" alt="" />
+            </div>
+            <div id="clear-cap-result" style="font-size:12.5px;color:#e2e8f0;font-family:'Pretendard',sans-serif;margin-bottom:8px;"></div>
+            <div style="display:flex;justify-content:center;gap:8px;margin-bottom:12px;">
+              <span class="habby-pill game-stroke"><img class="ico-inline" src="./assets/ui_5.png" alt="" /><span id="clear-rw-gold">+850</span></span>
+              <span class="habby-pill game-stroke"><img class="ico-inline" src="./assets/ui_7.png" alt="" /><span id="clear-rw-stones">+2</span></span>
+            </div>
+            <button id="btn-exit-to-map" class="juicy-btn green" style="width:100%;font-size:15px;">
+              <img class="ico-md" src="./assets/zone_0.png" alt="" /> 캠페인 맵 로비로 나가기 (다음 단계 도전)
+            </button>
+          </div>
+        </div>
       </main>
 
-      <!-- [B] 독립 풀사이즈 전용 메뉴 페이지 (#full-page-container: 영웅 / 펫·DNA / 장비 / 도감·월드) -->
+      <!-- [B] 독립 풀사이즈 전용 메뉴 페이지 (#full-page-container: 영웅 / 펫·DNA / 맵·로비 / 장비 / 도감100) -->
       <section id="full-page-container" class="hidden">
         <header class="page-top-bar">
           <div style="display:flex;align-items:center;gap:7px;">
             <img id="page-top-ico" class="ico-md" src="./assets/ui_0.png" alt="" />
-            <span id="page-title" class="page-top-title game-stroke">영웅 & 성장</span>
+            <span id="page-title" class="page-top-title game-stroke">맵 · 캠페인</span>
           </div>
           <div style="display:flex;gap:4px;">
             <span class="habby-pill game-stroke"><img class="ico-inline" src="./assets/ui_5.png" alt="" /><span id="pg-gold">15K</span></span>
@@ -111,7 +130,7 @@
         <div id="page-body"></div>
       </section>
 
-      <!-- 하단 5탭 상용 모바일 네비게이션 독 -->
+      <!-- 하단 6탭 상용 모바일 네비게이션 독 (전용 '맵·로비' 탭 신설!) -->
       <nav id="habby-bottom-dock">
         <button class="dock-btn" data-tab="classes">
           <img class="d-ico-img" src="./assets/ui_0.png" alt="영웅" />
@@ -123,6 +142,11 @@
           <span class="game-stroke">펫·DNA</span>
           <span id="dot-pets" class="red-dot" style="display:none;"></span>
         </button>
+        <button class="dock-btn" data-tab="map">
+          <img class="d-ico-img" src="./assets/zone_0.png" alt="맵로비" />
+          <span class="game-stroke">맵·로비</span>
+          <span id="dot-map" class="red-dot" style="display:none;"></span>
+        </button>
         <button class="dock-btn active" data-tab="battle">
           <img class="d-ico-img" src="./assets/ui_2.png" alt="전투" />
           <span class="game-stroke">전투</span>
@@ -133,57 +157,56 @@
           <span id="dot-gear" class="red-dot" style="display:none;"></span>
         </button>
         <button class="dock-btn" data-tab="pokedex">
-          <img class="d-ico-img" src="./assets/ui_4.png" alt="도감" />
-          <span class="game-stroke">도감·월드</span>
+          <img class="d-ico-img" src="./assets/ui_4.png" alt="도감100" />
+          <span class="game-stroke">도감100</span>
         </button>
       </nav>
     </section>
 
-    <!-- 2. 데스크탑 우측: 실시간 Rust WASM 모니터링 & Lv.1~200 레벨링 밸런스 스튜디오 -->
+    <!-- 2. 데스크탑 우측: 실시간 Rust WASM 모니터링 & 100종 펫 · Lv.1~200 밸런스 스튜디오 -->
     <aside id="dev-monitor-panel">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <div>
-          <div class="game-stroke" style="font-size:18px;color:#fde047;">Rust 실시간 모니터링 & Lv.1~200 밸런스 스튜디오</div>
+          <div class="game-stroke" style="font-size:18px;color:#fde047;">Rust 실시간 모니터링 & 100종 펫 · 캠페인 스튜디오</div>
           <div style="font-size:12px;color:#94a3b8;font-family:'Pretendard',sans-serif;">
-            코딩 그래픽 0% · 독립 풀페이지 UI/UX · 7단계 레벨링 빌드업 검증 워크벤치
+            단계별 맵 해금 로비 · HD 다중 레이어 스킬 VFX · 고유 100종 펫 도감 완료
           </div>
         </div>
-        <span class="habby-pill stage game-stroke">v3.0 · WASM</span>
+        <span class="habby-pill stage game-stroke">v4.0 · WASM</span>
       </div>
 
       <div class="kpi-row">
         <div class="kpi-pill-box">
           <div style="font-size:11px;color:#94a3b8;">FPS / WASM 연산</div>
-          <div id="mon-fps-step" class="game-stroke" style="font-size:15px;color:#38bdf8;margin-top:2px;">60 FPS · 0.05ms</div>
+          <div id="mon-fps-step" class="game-stroke" style="font-size:14.5px;color:#38bdf8;margin-top:2px;">60 FPS · 0.05ms</div>
         </div>
         <div class="kpi-pill-box">
           <div style="font-size:11px;color:#94a3b8;">전장 엔티티 (몹/탄/장판)</div>
-          <div id="mon-entities" class="game-stroke" style="font-size:15px;color:#4ade80;margin-top:2px;">30 / 8 / 2</div>
+          <div id="mon-entities" class="game-stroke" style="font-size:14.5px;color:#4ade80;margin-top:2px;">30 / 8 / 2</div>
         </div>
         <div class="kpi-pill-box">
           <div style="font-size:11px;color:#94a3b8;">성장 구간 / 공격력</div>
-          <div id="mon-lv-atk" class="game-stroke" style="font-size:15px;color:#fde047;margin-top:2px;">Lv.1 · ATK 110</div>
+          <div id="mon-lv-atk" class="game-stroke" style="font-size:14.5px;color:#fde047;margin-top:2px;">Lv.1 · ATK 110</div>
         </div>
         <div class="kpi-pill-box">
-          <div style="font-size:11px;color:#94a3b8;">수집 도감 / 최고 조닝</div>
-          <div id="mon-dex-zone" class="game-stroke" style="font-size:15px;color:#f472b6;margin-top:2px;">3/20종 · D-1</div>
+          <div style="font-size:11px;color:#94a3b8;">100종 도감 / 해금 맵</div>
+          <div id="mon-dex-zone" class="game-stroke" style="font-size:14.5px;color:#f472b6;margin-top:2px;">3/100종 · D-1</div>
         </div>
       </div>
 
-      <!-- Lv.1 ~ Lv.200 7단계 레벨링 점프 & 해금 검증 바 -->
       <div class="mon-card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-          <span class="game-stroke" style="font-size:13px;color:#67e8f9;">Lv.1 ~ Lv.200 레벨링 빌드업 & 해금 게이트 원클릭 검증</span>
-          <button id="dev-sandbox-unlock" class="juicy-btn slate sm" style="padding:3px 9px;font-size:11px;">해금모드: 정규 레벨제</button>
+          <span class="game-stroke" style="font-size:13px;color:#67e8f9;">Lv.1 ~ Lv.200 레벨링 & 캠페인 해금 게이트 원클릭 검증</span>
+          <button id="dev-sandbox-unlock" class="juicy-btn slate sm" style="padding:3px 9px;font-size:11px;">해금모드: 정규 단계제</button>
         </div>
         <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px;">
-          <button class="juicy-btn slate sm lv-jump-btn" data-lv="1" style="padding:6px 4px;font-size:11.5px;">Lv.1<br/><span style="font-size:9px;color:#cbd5e1;">입문</span></button>
+          <button class="juicy-btn slate sm lv-jump-btn" data-lv="1" style="padding:6px 4px;font-size:11.5px;">Lv.1<br/><span style="font-size:9px;color:#cbd5e1;">D-1입문</span></button>
           <button class="juicy-btn blue sm lv-jump-btn" data-lv="10" style="padding:6px 4px;font-size:11.5px;">Lv.10<br/><span style="font-size:9px;color:#fde047;">2번펫</span></button>
-          <button class="juicy-btn blue sm lv-jump-btn" data-lv="25" style="padding:6px 4px;font-size:11.5px;">Lv.25<br/><span style="font-size:9px;color:#fde047;">기전DNA</span></button>
-          <button class="juicy-btn green sm lv-jump-btn" data-lv="50" style="padding:6px 4px;font-size:11.5px;">Lv.50<br/><span style="font-size:9px;color:#fde047;">키스톤</span></button>
-          <button class="juicy-btn gold sm lv-jump-btn" data-lv="100" style="padding:6px 4px;font-size:11.5px;">Lv.100<br/><span style="font-size:9px;color:#fff;">초월각성</span></button>
-          <button class="juicy-btn red sm lv-jump-btn" data-lv="150" style="padding:6px 4px;font-size:11.5px;">Lv.150<br/><span style="font-size:9px;color:#fde047;">SR군주</span></button>
-          <button class="juicy-btn gem sm lv-jump-btn" data-lv="200" style="padding:6px 4px;font-size:11.5px;">Lv.200<br/><span style="font-size:9px;color:#fde047;">만렙신화</span></button>
+          <button class="juicy-btn blue sm lv-jump-btn" data-lv="25" style="padding:6px 4px;font-size:11.5px;">Lv.25<br/><span style="font-size:9px;color:#fde047;">C존기전</span></button>
+          <button class="juicy-btn green sm lv-jump-btn" data-lv="50" style="padding:6px 4px;font-size:11.5px;">Lv.50<br/><span style="font-size:9px;color:#fde047;">B존키스톤</span></button>
+          <button class="juicy-btn gold sm lv-jump-btn" data-lv="100" style="padding:6px 4px;font-size:11.5px;">Lv.100<br/><span style="font-size:9px;color:#fff;">A존초월</span></button>
+          <button class="juicy-btn red sm lv-jump-btn" data-lv="150" style="padding:6px 4px;font-size:11.5px;">Lv.150<br/><span style="font-size:9px;color:#fde047;">SR성채</span></button>
+          <button class="juicy-btn gem sm lv-jump-btn" data-lv="200" style="padding:6px 4px;font-size:11.5px;">Lv.200<br/><span style="font-size:9px;color:#fde047;">SSR만렙</span></button>
         </div>
         <div id="mon-unlock-hint" style="margin-top:6px;font-size:11.5px;color:#fde68a;font-family:'Pretendard',sans-serif;">
           현재 단계: 1단계 각성기 · 다음 해금 [Lv.5]: 직업 필살기 & DNA 1단계 오픈!
@@ -228,25 +251,25 @@
       </div>
 
       <div class="mon-card">
-        <div class="game-stroke" style="font-size:13px;margin-bottom:6px;">원클릭 PoE DNA 시너지 프리셋 & 물량 스폰 샌드박스</div>
+        <div class="game-stroke" style="font-size:13px;margin-bottom:6px;">HD 스킬 VFX & 100종 신화 보스 시너지 원클릭 샌드박스</div>
         <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;">
           <button class="juicy-btn blue sm preset-btn" data-preset="storm" style="text-align:left;">
-            <img class="ico-inline" src="./assets/dna_12.png" alt="" /> [히든] 초전도 폭우 뇌신 (크라켄+구미호+발토르)
+            <img class="ico-inline" src="./assets/dna_12.png" alt="" /> [천벌폭우] 크라켄 + 뇌신기린 + 발토르
           </button>
           <button class="juicy-btn gold sm preset-btn" data-preset="gas" style="text-align:left;">
-            <img class="ico-inline" src="./assets/dna_13.png" alt="" /> [분진폭발] 중력 독구름 기폭 (아귀+두꺼비+도롱뇽)
+            <img class="ico-inline" src="./assets/dna_13.png" alt="" /> [초신성기폭] 까마귀의사 + 마그마현무 + 피닉스
           </button>
           <button class="juicy-btn slate sm preset-btn" data-preset="cryo" style="text-align:left;">
-            <img class="ico-inline" src="./assets/dna_14.png" alt="" /> [절대영도] 빙결 산탄 파쇄 (부엉이+고슴도치+예티)
+            <img class="ico-inline" src="./assets/dna_14.png" alt="" /> [절대영도] 레비아탄 + 빙하맘모스 + 사마귀쇼군
           </button>
           <button class="juicy-btn gem sm preset-btn" data-preset="boss3" style="text-align:left;">
-            <img class="ico-inline" src="./assets/dna_17.png" alt="" /> [히든] 삼대 미니어처 보스 군주 강림
+            <img class="ico-inline" src="./assets/dna_17.png" alt="" /> [창세신화] 히드라 + 마룡바하무트 + 우로보로스
           </button>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;">
           <button id="dev-spawn-40" class="juicy-btn green sm">+40마리 스폰</button>
           <button id="dev-spawn-100" class="juicy-btn red sm">+100마리 극한양학</button>
-          <button id="dev-force-duel" class="juicy-btn blue sm">1:1 야생결투</button>
+          <button id="dev-force-duel" class="juicy-btn blue sm">보스결투 즉시진입</button>
           <button id="dev-force-wb" class="juicy-btn gold sm">월드보스 출격</button>
           <button id="dev-add-res" class="juicy-btn gem sm">개발자 재화보급</button>
           <button id="dev-reset-save" class="juicy-btn slate sm">처음부터 초기화</button>
@@ -271,6 +294,6 @@
     </aside>
   </div>
 
-  <script type="module" src="./app.js?v=3"></script>
+  <script type="module" src="./app.js?v=4"></script>
 </body>
 </html>

@@ -49,14 +49,21 @@ const GEAR_SLOTS = [
 ];
 
 const ZONE_META = [
-  { z: 0, code: 'D',   rec: 'Lv.1~15',    title: 'D등급 · 초원 기슭' },
-  { z: 1, code: 'C',   rec: 'Lv.16~35',   title: 'C등급 · 안개 늪지' },
-  { z: 2, code: 'B',   rec: 'Lv.36~60',   title: 'B등급 · 만년 빙하' },
-  { z: 3, code: 'A',   rec: 'Lv.61~90',   title: 'A등급 · 자수정 협곡' },
-  { z: 4, code: 'S',   rec: 'Lv.91~130',  title: 'S등급 · 용암 화구' },
-  { z: 5, code: 'SR',  rec: 'Lv.131~175', title: 'SR등급 · 천공 성채' },
-  { z: 6, code: 'SSR', rec: 'Lv.176~200', title: 'SSR등급 · 차원 균열' },
+  { z: 0, code: 'D',   rec: 'Lv.1~15',    title: 'D존 제1장 · 초원 기슭',   pool: [0,1,2,20,21,22,23,24,25,26,27,28,29] },
+  { z: 1, code: 'C',   rec: 'Lv.16~40',   title: 'C존 제2장 · 안개 늪지',   pool: [3,4,5,30,31,32,33,34,36,37,38,39,40,41,42,35] },
+  { z: 2, code: 'B',   rec: 'Lv.41~75',   title: 'B존 제3장 · 만년 빙하',   pool: [6,7,8,43,44,45,46,47,48,49,50,52,51] },
+  { z: 3, code: 'A',   rec: 'Lv.76~110',  title: 'A존 제4장 · 자수정 협곡', pool: [9,10,11,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67] },
+  { z: 4, code: 'S',   rec: 'Lv.111~145', title: 'S존 제5장 · 용암 화구',   pool: [12,13,14,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83] },
+  { z: 5, code: 'SR',  rec: 'Lv.146~175', title: 'SR존 제6장 · 천공 성채',  pool: [15,16,84,85,86,87,88,89,90,91,92,93,17] },
+  { z: 6, code: 'SSR', rec: 'Lv.176~200', title: 'SSR존 제7장 · 차원 균열', pool: [94,95,18,19,96,97,98,99] },
 ];
+
+function getStageBossId(z, stage) {
+  const pool = ZONE_META[z]?.pool || ZONE_META[0].pool;
+  if (stage >= 20) return pool[pool.length - 1];
+  const idx = Math.floor(((Math.max(1, stage) - 1) * pool.length) / 20);
+  return pool[Math.min(pool.length - 1, idx)];
+}
 
 const MILESTONES = [
   { lv: 5,   label: 'Lv.5 필살기·원소DNA' },
@@ -72,8 +79,9 @@ const MILESTONES = [
 const PAGE_HEADERS = {
   classes: { title: '영웅 · 스탯 성장', icon: './assets/ui_0.png' },
   pets:    { title: '3펫 · DNA 트리', icon: './assets/ui_1.png' },
+  map:     { title: '캠페인 · 맵 해금', icon: './assets/zone_0.png' },
   gear:    { title: '장비 · 합성소', icon: './assets/ui_3.png' },
-  pokedex: { title: '20종 도감 · 월드', icon: './assets/ui_4.png' },
+  pokedex: { title: '100종 도감 · 거래', icon: './assets/ui_4.png' },
 };
 
 // ===== WebAudio 경량 효과음 합성기 (외부 파일 의존성 0) =====
@@ -136,20 +144,25 @@ tileImg.onload = () => {
 };
 
 const classImages = Array.from({ length: 5 }, (_, i) => loadImg(`./assets/class_${i}.png`));
-const petImages   = Array.from({ length: 20 }, (_, i) => loadImg(`./assets/pet_${i}.png`));
+const petImages   = Array.from({ length: 100 }, (_, i) => loadImg(`./assets/pet_${i}.png`));
 const fieldImages = Array.from({ length: 10 }, (_, i) => loadImg(`./assets/field_${i}.png`));
 const vfxImages   = Array.from({ length: 12 }, (_, i) => loadImg(`./assets/vfx_${i}.png`));
+const hdVfxImages = Array.from({ length: 16 }, (_, i) => loadImg(`./assets/hd_vfx_${i}.png`));
+const zoneImages  = Array.from({ length: 9 }, (_, i) => loadImg(`./assets/zone_${i}.png`));
 const dnaImages   = Array.from({ length: 20 }, (_, i) => loadImg(`./assets/dna_${i}.png`));
 const uiImages    = Array.from({ length: 16 }, (_, i) => loadImg(`./assets/ui_${i}.png`));
 const kitImages   = Array.from({ length: 9 }, (_, i) => loadImg(`./assets/kit_${i}.png`));
 
 // ===== 전역 UI 상태 =====
-const SAVE_KEY = 'pet_rpg_v3_save';
+const SAVE_KEY = 'pet_rpg_v4_save';
 let wasm = null;
 let uiState = null;
 let currentTab = 'battle';
 let petSubTab = 'tree';      // 'tree' | 'custom'
-let pokedexSubTab = 'dex';   // 'dex' | 'zones' | 'market'
+let pokedexSubTab = 'dex';   // 'dex' | 'market'
+let dexGradeFilter = 'ALL';  // 'ALL' | 'D' | 'C' | 'B' | 'A' | 'S' | 'SR' | 'SSR'
+let mapZoneSel = 0;
+let mapStageSel = 1;
 let selectedPetSlot = 0;
 let inspectedNode = { tier: 'elem', val: 1 };
 let selectedGearSlot = 0;
@@ -231,7 +244,7 @@ function restoreProgress() {
 }
 
 async function loadWasmEngine() {
-  const resp = await fetch('./pet_rpg_rust.wasm?v=3');
+  const resp = await fetch('./pet_rpg_rust.wasm?v=4');
   const bytes = await resp.arrayBuffer();
   const { instance } = await WebAssembly.instantiate(bytes, {});
   wasm = instance.exports;
@@ -396,6 +409,14 @@ document.getElementById('btn-sfx')?.addEventListener('click', () => {
   saveProgress();
 });
 
+document.getElementById('btn-go-lobby')?.addEventListener('click', () => {
+  if (uiState) {
+    mapZoneSel = uiState.zone;
+    mapStageSel = uiState.stage;
+  }
+  switchTab('map');
+});
+
 document.getElementById('btn-quick-boss')?.addEventListener('click', () => {
   switchTab('battle');
   wasm?.sim_start_duel(1);
@@ -416,7 +437,6 @@ document.querySelectorAll('.cap-ball-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
     wasm?.sim_throw_capture(Number(btn.dataset.ball));
     playSfx('merge');
-    camInitialized = false;
     syncUiSnapshot();
     saveProgress();
     updateHudAndMonitor(curFps, avgStepMs);
@@ -424,12 +444,21 @@ document.querySelectorAll('.cap-ball-btn').forEach((btn) => {
 });
 
 document.getElementById('btn-skip-capture')?.addEventListener('click', () => {
-  if (!wasm || !uiState) return;
-  wasm.sim_set_zone_stage(uiState.zone, Math.min(50, uiState.stage + 1));
-  camInitialized = false;
+  if (!wasm) return;
+  wasm.sim_skip_capture();
+  playSfx('click');
   syncUiSnapshot();
   saveProgress();
   updateHudAndMonitor(curFps, avgStepMs);
+});
+
+document.getElementById('btn-exit-to-map')?.addEventListener('click', () => {
+  if (!uiState) return;
+  const nextSerial = Math.min(140, (uiState.clearedSerial || 0) + 1);
+  mapZoneSel = Math.floor((nextSerial - 1) / 20);
+  mapStageSel = ((nextSerial - 1) % 20) + 1;
+  document.getElementById('stage-clear-overlay')?.classList.add('hidden');
+  switchTab('map');
 });
 
 // Lv.1 ~ Lv.200 스튜디오 원클릭 레벨링 점프
@@ -442,6 +471,8 @@ document.querySelectorAll('.lv-jump-btn').forEach((btn) => {
     camInitialized = false;
     playSfx('levelup');
     syncUiSnapshot();
+    mapZoneSel = uiState.zone;
+    mapStageSel = uiState.stage;
     saveProgress();
     updateHudAndMonitor(curFps, avgStepMs);
     if (currentTab !== 'battle') renderFullPage();
@@ -460,46 +491,49 @@ document.getElementById('dev-sandbox-unlock')?.addEventListener('click', () => {
 document.querySelectorAll('.preset-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
     if (!wasm || !uiState) return;
-    if (!uiState.sandboxUnlock && uiState.lv < 80) {
+    if (!uiState.sandboxUnlock) {
       wasm.sim_set_sandbox_unlock(1);
     }
     const p = btn.dataset.preset;
     if (p === 'storm') {
       wasm.sim_dev_grant_pet(17, 0, 0);
       wasm.sim_set_pet_dna(0, 0, 2, 0);
-      wasm.sim_dev_grant_pet(9, 0, 1);
+      wasm.sim_dev_grant_pet(97, 0, 1);
       wasm.sim_set_pet_dna(1, 1, 4, 1);
       wasm.sim_dev_grant_pet(18, 0, 2);
       wasm.sim_set_pet_dna(2, 1, 2, 1);
     } else if (p === 'gas') {
-      wasm.sim_dev_grant_pet(10, 0, 0);
-      wasm.sim_set_pet_dna(0, 0, 2, 0);
-      wasm.sim_dev_grant_pet(3, 0, 1);
-      wasm.sim_set_pet_dna(1, 4, 2, 0);
-      wasm.sim_dev_grant_pet(4, 0, 2);
+      wasm.sim_dev_grant_pet(79, 0, 0);
+      wasm.sim_set_pet_dna(0, 4, 2, 0);
+      wasm.sim_dev_grant_pet(83, 0, 1);
+      wasm.sim_set_pet_dna(1, 2, 2, 2);
+      wasm.sim_dev_grant_pet(91, 0, 2);
       wasm.sim_set_pet_dna(2, 2, 1, 2);
     } else if (p === 'cryo') {
-      wasm.sim_dev_grant_pet(6, 0, 0);
-      wasm.sim_set_pet_dna(0, 3, 3, 0);
-      wasm.sim_dev_grant_pet(7, 0, 1);
-      wasm.sim_set_pet_dna(1, 0, 1, 3);
-      wasm.sim_dev_grant_pet(13, 0, 2);
-      wasm.sim_set_pet_dna(2, 3, 2, 3);
+      wasm.sim_dev_grant_pet(90, 0, 0);
+      wasm.sim_set_pet_dna(0, 3, 2, 3);
+      wasm.sim_dev_grant_pet(51, 0, 1);
+      wasm.sim_set_pet_dna(1, 3, 3, 3);
+      wasm.sim_dev_grant_pet(92, 0, 2);
+      wasm.sim_set_pet_dna(2, 0, 1, 3);
     } else if (p === 'boss3') {
-      wasm.sim_dev_grant_pet(17, 1, 0);
-      wasm.sim_dev_grant_pet(18, 1, 1);
-      wasm.sim_dev_grant_pet(19, 1, 2);
+      wasm.sim_dev_grant_pet(96, 1, 0);
+      wasm.sim_set_pet_dna(0, 0, 2, 2);
+      wasm.sim_dev_grant_pet(98, 1, 1);
+      wasm.sim_set_pet_dna(1, 0, 2, 4);
+      wasm.sim_dev_grant_pet(99, 1, 2);
+      wasm.sim_set_pet_dna(2, 0, 1, 5);
     }
     syncUiSnapshot();
     if (uiState.zone < 4) {
-      wasm.sim_set_zone_stage(4, 15);
+      wasm.sim_set_zone_stage(5, 10);
       camInitialized = false;
       syncUiSnapshot();
     }
+    switchTab('battle');
     playSfx('ult');
-    shakeMag = 6;
+    shakeMag = 7;
     updateHudAndMonitor(curFps, avgStepMs);
-    if (currentTab !== 'battle') renderFullPage();
   });
 });
 
@@ -515,7 +549,7 @@ document.getElementById('dev-spawn-100')?.addEventListener('click', () => {
 });
 document.getElementById('dev-force-duel')?.addEventListener('click', () => {
   switchTab('battle');
-  wasm?.sim_start_duel(0);
+  wasm?.sim_start_duel(1);
   camInitialized = false;
   syncUiSnapshot();
 });
@@ -538,6 +572,8 @@ document.getElementById('dev-reset-save')?.addEventListener('click', () => {
   try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
   wasm?.sim_init(20261203);
   prevLv = 1;
+  mapZoneSel = 0;
+  mapStageSel = 1;
   selectedPetSlot = 0;
   camInitialized = false;
   playSfx('click');
@@ -546,7 +582,7 @@ document.getElementById('dev-reset-save')?.addEventListener('click', () => {
   if (currentTab !== 'battle') renderFullPage();
 });
 
-// ===== 독립 풀사이즈 4대 페이지 렌더러 (상용 모바일 UI/UX 규격) =====
+// ===== 독립 풀사이즈 5대 메뉴 페이지 렌더러 =====
 function renderFullPage() {
   if (!uiState || currentTab === 'battle') return;
   const hdr = PAGE_HEADERS[currentTab] || PAGE_HEADERS.classes;
@@ -559,6 +595,7 @@ function renderFullPage() {
   const body = document.getElementById('page-body');
   if (currentTab === 'classes') renderHeroPage(body);
   else if (currentTab === 'pets') renderPetsDnaPage(body);
+  else if (currentTab === 'map') renderCampaignMapPage(body);
   else if (currentTab === 'gear') renderPaperDollGearPage(body);
   else if (currentTab === 'pokedex') renderPokedexWorldPage(body);
 }
@@ -1017,25 +1054,166 @@ function renderPaperDollGearPage(body) {
   });
 }
 
-// 4) [도감·월드] 풀사이즈 페이지: 4열 클린 도감 타일 + 조닝/월드보스 + 마스터 봉인구 거래소
+// 3.5) [맵·로비] 전용 캠페인 풀페이지: 7대 조닝 부유섬 + 20스테이지 단계별 해금 맵!
+function renderCampaignMapPage(body) {
+  const cleared = uiState.clearedSerial || 0;
+  const zm = ZONE_META[mapZoneSel] || ZONE_META[0];
+  const selSerial = mapZoneSel * 20 + mapStageSel;
+  const selUnlocked = uiState.sandboxUnlock || selSerial <= cleared + 1;
+  const selCleared = selSerial <= cleared;
+  const bossId = getStageBossId(mapZoneSel, mapStageSel);
+  const bossSpec = uiState.catalog[bossId] || uiState.catalog[0];
+
+  const zoneTabsHtml = `
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;">
+      ${ZONE_META.map((z) => {
+        const zStart = z.z * 20 + 1;
+        const zEnd = (z.z + 1) * 20;
+        const zUnlocked = uiState.sandboxUnlock || zStart <= cleared + 1;
+        const zCleared = cleared >= zEnd;
+        const active = z.z === mapZoneSel;
+        return `
+          <button class="juicy-btn ${active ? 'gold' : (zUnlocked ? 'blue' : 'slate')} sm map-zone-btn" data-mz="${z.z}" style="padding:5px 2px;font-size:11.5px;position:relative;">
+            ${z.code}존
+            ${!zUnlocked ? '<img src="./assets/kit_1.png" style="width:12px;height:12px;vertical-align:-2px;" alt="" />' : (zCleared ? '<img src="./assets/kit_2.png" style="width:12px;height:12px;vertical-align:-2px;" alt="" />' : '')}
+          </button>
+        `;
+      }).join('')}
+    </div>
+  `;
+
+  const stageNodesHtml = Array.from({ length: 20 }, (_, i) => {
+    const st = i + 1;
+    const ser = mapZoneSel * 20 + st;
+    const isCleared = ser <= cleared;
+    const isFrontier = !isCleared && ser === cleared + 1;
+    const isUnlocked = uiState.sandboxUnlock || isCleared || isFrontier;
+    const isBoss = st % 5 === 0;
+    const cls = [
+      'stage-node-btn',
+      isCleared ? 'cleared' : (isFrontier ? 'frontier' : (isUnlocked ? '' : 'locked')),
+      st === mapStageSel ? 'selected' : '',
+    ].join(' ');
+    return `
+      <button class="${cls}" data-mst="${st}">
+        <span class="game-stroke" style="font-size:13px;">${zm.code}-${st}</span>
+        ${isBoss ? '<img src="./assets/zone_8.png" style="width:15px;height:15px;object-fit:contain;" alt="" />' : `<span style="font-size:9px;color:${isUnlocked ? '#bae6fd' : '#64748b'};">${isFrontier ? '도전!' : (isCleared ? '클리어' : '잠금')}</span>`}
+        ${isCleared ? '<img src="./assets/kit_2.png" style="position:absolute;top:-4px;right:-4px;width:15px;height:15px;" alt="" />' : (!isUnlocked ? '<img src="./assets/kit_1.png" style="position:absolute;top:-4px;right:-4px;width:14px;height:14px;" alt="" />' : '')}
+      </button>
+    `;
+  }).join('');
+
+  body.innerHTML = `
+    ${zoneTabsHtml}
+
+    <div class="campaign-island-banner">
+      <div style="display:flex;flex-direction:column;align-items:center;">
+        <img src="./assets/zone_${zm.z}.png" style="width:116px;height:116px;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(0,0,0,0.55));animation:heroFloat 2.8s ease-in-out infinite;" alt="" />
+        <span class="habby-pill stage game-stroke" style="font-size:10.5px;margin-top:-6px;">권장 ${zm.rec}</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:5px;min-width:0;">
+        <div class="game-stroke" style="font-size:16.5px;color:#fde047;">${zm.title}</div>
+        <div class="game-stroke" style="font-size:14px;color:#fff;">
+          선택 단계: [${zm.code}-${mapStageSel}] ${mapStageSel === 20 ? '(조닝 군주 결전)' : (mapStageSel % 5 === 0 ? '(중간 보스전)' : '(일반 웨이브 + 보스)')}
+        </div>
+        <div style="display:flex;align-items:center;gap:7px;background:rgba(15,23,42,0.85);border:2px solid var(--ink);border-radius:12px;padding:4px 8px;">
+          <img src="./assets/pet_${bossId}.png" style="width:34px;height:34px;object-fit:contain;" alt="" />
+          <div style="min-width:0;">
+            <div style="font-size:10px;color:#f472b6;">스테이지 수호 보스 (격파 시 포획 기회!)</div>
+            <div class="game-stroke" style="font-size:12.5px;color:#fde047;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(bossSpec.name)}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:0 2px;">
+      <span class="game-stroke" style="font-size:13px;">단계별 캠페인 해금 맵 (보스 격파 시 다음 단계 오픈)</span>
+      <span style="font-size:11px;color:#4ade80;font-family:'Pretendard',sans-serif;">총 진행도: ${cleared}/140 단계</span>
+    </div>
+
+    <div class="stage-grid-20">${stageNodesHtml}</div>
+
+    <div class="bottom-inspector">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span style="font-size:11.5px;color:#93c5fd;font-family:'Pretendard',sans-serif;">서식 몬스터 (${zm.pool.length}종 출현 · 전종 포획 가능)</span>
+        <span style="font-size:11px;color:#fde047;" class="game-stroke">${selCleared ? '반복 파밍 가능' : (selUnlocked ? '신규 돌파 가능!' : '선행 클리어 필요')}</span>
+      </div>
+      <div style="display:flex;gap:5px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px;">
+        ${zm.pool.slice(0, 8).map((pid) => `
+          <div class="sq-slot rar-${zm.code}" style="width:40px;height:40px;flex-shrink:0;cursor:default;">
+            <img class="slot-art" src="./assets/pet_${pid}.png" style="width:30px;height:30px;" alt="" />
+          </div>
+        `).join('')}
+      </div>
+      <button id="btn-launch-stage" class="juicy-btn ${selUnlocked ? 'green' : 'slate'}" style="width:100%;font-size:15px;">
+        <img class="ico-md" src="./assets/${selUnlocked ? 'ui_2.png' : 'kit_1.png'}" alt="" />
+        ${selUnlocked ? `[${zm.code}-${mapStageSel}] 스테이지 전투 출격!` : `이전 단계 클리어 시 [${zm.code}-${mapStageSel}] 해금`}
+      </button>
+    </div>
+  `;
+
+  body.querySelectorAll('.map-zone-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      mapZoneSel = Number(btn.dataset.mz);
+      mapStageSel = 1;
+      playSfx('click');
+      renderFullPage();
+    });
+  });
+
+  body.querySelectorAll('[data-mst]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      mapStageSel = Number(btn.dataset.mst);
+      playSfx('click');
+      renderFullPage();
+    });
+  });
+
+  body.querySelector('#btn-launch-stage')?.addEventListener('click', () => {
+    if (!selUnlocked) {
+      playSfx('click');
+      showToast('이전 스테이지 보스를 먼저 격파해 해금하세요!');
+      return;
+    }
+    wasm.sim_set_zone_stage(mapZoneSel, mapStageSel);
+    camInitialized = false;
+    syncUiSnapshot();
+    saveProgress();
+    switchTab('battle');
+  });
+}
+
+// 4) [도감100·거래] 풀사이즈 페이지: 100종 마스터 도감(등급 필터) + 보관함·거래소·월드보스
 function renderPokedexWorldPage(body) {
+  if (pokedexSubTab === 'zones') pokedexSubTab = 'dex';
   const segHtml = `
-    <div class="seg-bar" style="grid-template-columns:repeat(3,1fr);">
-      <button class="juicy-btn ${pokedexSubTab === 'dex' ? 'gold' : 'slate'} sm" data-dex-sub="dex">20종 도감 (${uiState.pokedexCount}/20)</button>
-      <button class="juicy-btn ${pokedexSubTab === 'zones' ? 'gold' : 'slate'} sm" data-dex-sub="zones">조닝 · 월드보스</button>
-      <button class="juicy-btn ${pokedexSubTab === 'market' ? 'gold' : 'slate'} sm" data-dex-sub="market">보관함 · 거래소</button>
+    <div class="seg-bar" style="grid-template-columns:1fr 1fr;">
+      <button class="juicy-btn ${pokedexSubTab === 'dex' ? 'gold' : 'slate'} sm" data-dex-sub="dex">100종 마스터 도감 (${uiState.pokedexCount}/100)</button>
+      <button class="juicy-btn ${pokedexSubTab === 'market' ? 'gold' : 'slate'} sm" data-dex-sub="market">보관함 · 거래소 · 월드보스</button>
     </div>
   `;
 
   if (pokedexSubTab === 'dex') {
-    const sp = uiState.catalog[selectedDexId] || uiState.catalog[0];
+    const grades = ['ALL', 'D', 'C', 'B', 'A', 'S', 'SR', 'SSR'];
+    const filtered = dexGradeFilter === 'ALL'
+      ? uiState.catalog
+      : uiState.catalog.filter((c) => c.grade === dexGradeFilter);
+    const sp = uiState.catalog[selectedDexId] || filtered[0] || uiState.catalog[0];
+
     body.innerHTML = `
       ${segHtml}
-      <div class="dex-grid-4">
-        ${uiState.catalog.map((c) => `
+      <div style="display:grid;grid-template-columns:repeat(8,1fr);gap:4px;flex-shrink:0;">
+        ${grades.map((g) => `
+          <button class="juicy-btn ${dexGradeFilter === g ? 'blue' : 'slate'} sm dex-flt-btn" data-g="${g}" style="padding:4px 2px;font-size:11px;">
+            ${g === 'ALL' ? '전체' : g}
+          </button>
+        `).join('')}
+      </div>
+      <div class="dex-grid-4" style="flex:1;min-height:0;overflow-y:auto;align-content:start;padding:4px 2px;">
+        ${filtered.map((c) => `
           <div class="dex-tile sq-slot rar-${c.grade} ${c.id === selectedDexId ? 'selected' : ''}" data-dex-id="${c.id}" style="width:100%;height:auto;">
-            <span class="slot-tier-tag">${c.boss ? `${c.grade} 보스` : c.grade}</span>
-            <img class="pet-art" src="./assets/pet_${c.id}.png" style="${c.caught ? '' : 'filter:brightness(0.42) grayscale(0.6);'}" alt="" />
+            <span class="slot-tier-tag">${c.boss ? `${c.grade}보스` : `#${c.id + 1}`}</span>
+            <img class="pet-art" src="./assets/pet_${c.id}.png" style="${c.caught ? '' : 'filter:brightness(0.45) grayscale(0.55);'}" alt="" />
             ${c.caught ? '<img src="./assets/kit_2.png" style="position:absolute;bottom:3px;right:3px;width:17px;height:17px;" alt="" />' : ''}
           </div>
         `).join('')}
@@ -1047,7 +1225,7 @@ function renderPokedexWorldPage(body) {
           </div>
           <div style="flex:1;min-width:0;">
             <div style="font-size:10.5px;color:#67e8f9;font-family:'Pretendard',sans-serif;">[${sp.grade}등급] ${escHtml(sp.role)} · ${escHtml(sp.elem)} 속성</div>
-            <div class="game-stroke" style="font-size:15.5px;color:#fde047;">#${String(sp.id + 1).padStart(2, '0')} ${escHtml(sp.name)} — ${escHtml(sp.skill)}</div>
+            <div class="game-stroke" style="font-size:15px;color:#fde047;">#${String(sp.id + 1).padStart(3, '0')} ${escHtml(sp.name)} — ${escHtml(sp.skill)}</div>
             <div style="font-size:11px;color:#e2e8f0;font-family:'Pretendard',sans-serif;line-height:1.3;">${escHtml(sp.desc)}</div>
           </div>
         </div>
@@ -1066,6 +1244,15 @@ function renderPokedexWorldPage(body) {
     `;
 
     bindDexSubBar(body);
+    body.querySelectorAll('.dex-flt-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        dexGradeFilter = btn.dataset.g;
+        const nextFirst = dexGradeFilter === 'ALL' ? uiState.catalog[0] : uiState.catalog.find((c) => c.grade === dexGradeFilter);
+        if (nextFirst) selectedDexId = nextFirst.id;
+        playSfx('click');
+        renderFullPage();
+      });
+    });
     body.querySelectorAll('[data-dex-id]').forEach((el) => {
       el.addEventListener('click', () => {
         selectedDexId = Number(el.dataset.dexId);
@@ -1075,83 +1262,26 @@ function renderPokedexWorldPage(body) {
     });
     body.querySelectorAll('.dex-grant-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const slot = Number(btn.dataset.slot);
-        wasm.sim_dev_grant_pet(selectedDexId, 0, slot);
+        wasm.sim_dev_grant_pet(selectedDexId, 0, Number(btn.dataset.slot));
         playSfx('merge');
         syncUiSnapshot();
         updateHudAndMonitor(curFps, avgStepMs);
         renderFullPage();
       });
     });
-  } else if (pokedexSubTab === 'zones') {
-    const wbUnlocked = uiState.sandboxUnlock || uiState.lv >= 30;
-    body.innerHTML = `
-      ${segHtml}
-      <div style="display:flex;flex-direction:column;gap:6px;">
-        ${ZONE_META.map((zm) => {
-          const cur = uiState.zone === zm.z;
-          return `
-            <div class="stat-up-row" style="border-color:${cur ? '#fde047' : 'var(--ink)'};">
-              <div>
-                <div class="game-stroke" style="font-size:13.5px;color:${cur ? '#fde047' : '#fff'};">${zm.title}</div>
-                <div style="font-size:11px;color:#93c5fd;font-family:'Pretendard',sans-serif;">권장 레벨: ${zm.rec} · 10단계마다 보스 결투</div>
-              </div>
-              <div style="display:flex;gap:4px;">
-                ${[1, 10, 25, 50].map((st) => `
-                  <button class="juicy-btn ${cur && uiState.stage === st ? 'gold' : 'blue'} sm zone-go-btn" data-z="${zm.z}" data-s="${st}">${st}</button>
-                `).join('')}
-              </div>
-            </div>
-          `;
-        }).join('')}
-      </div>
-      <div class="bottom-inspector">
-        <div style="display:flex;align-items:center;gap:10px;">
-          <img src="./assets/pet_19.png" style="width:54px;height:54px;object-fit:contain;" alt="" />
-          <div style="flex:1;">
-            <div class="game-stroke" style="font-size:15px;color:#fde047;">월드 보스 레이드: 심연의 마룡 아자젤</div>
-            <div style="font-size:11px;color:#cbd5e1;font-family:'Pretendard',sans-serif;">최고 누적 피해 기록: ${Number(uiState.bestWbDmg).toLocaleString()}</div>
-          </div>
-        </div>
-        <button id="btn-go-wb" class="juicy-btn ${wbUnlocked ? 'red' : 'slate'}" style="width:100%;margin-top:8px;">
-          <img class="ico-inline" src="./assets/${wbUnlocked ? 'dna_17.png' : 'kit_1.png'}" alt="" />
-          ${wbUnlocked ? '월드 보스 레이드 즉시 출격!' : 'Lv.30 달성 시 월드 보스 해금'}
-        </button>
-      </div>
-    `;
-
-    bindDexSubBar(body);
-    body.querySelectorAll('.zone-go-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        wasm.sim_set_zone_stage(Number(btn.dataset.z), Number(btn.dataset.s));
-        camInitialized = false;
-        syncUiSnapshot();
-        saveProgress();
-        switchTab('battle');
-      });
-    });
-    body.querySelector('#btn-go-wb')?.addEventListener('click', () => {
-      wasm.sim_start_world_boss();
-      syncUiSnapshot();
-      if (uiState.mode === 3) {
-        camInitialized = false;
-        switchTab('battle');
-      } else {
-        renderFullPage();
-      }
-    });
   } else {
+    const wbUnlocked = uiState.sandboxUnlock || uiState.lv >= 30;
     const list = uiState.storagePets || [];
     body.innerHTML = `
       ${segHtml}
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <span class="game-stroke" style="font-size:13.5px;">펫 보관함 & 마스터 봉인구 거래소 (${list.length}마리)</span>
-        <button id="btn-mint-trade-pet" class="juicy-btn gem sm">+거래가능 샘플 포획</button>
+        <button id="btn-mint-trade-pet" class="juicy-btn gem sm">+거래가능 신화 샘플</button>
       </div>
-      <div style="display:flex;flex-direction:column;gap:7px;">
+      <div style="display:flex;flex-direction:column;gap:7px;max-height:330px;overflow-y:auto;">
         ${list.length === 0 ? `
-          <div class="stat-up-row" style="justify-content:center;padding:22px;color:#94a3b8;font-size:12.5px;">
-            보관 중인 펫이 없습니다. 결투에서 [마스터 봉인구]로 포획하면 거래소에 판매할 수 있습니다!
+          <div class="stat-up-row" style="justify-content:center;padding:18px;color:#94a3b8;font-size:12px;">
+            보관 중인 펫이 없습니다. 보스 결투에서 [마스터 봉인구]로 포획하면 거래소에 판매할 수 있습니다!
           </div>
         ` : list.map((p) => `
           <div class="stat-up-row">
@@ -1173,11 +1303,24 @@ function renderPokedexWorldPage(body) {
           </div>
         `).join('')}
       </div>
+      <div class="bottom-inspector">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <img src="./assets/pet_98.png" style="width:52px;height:52px;object-fit:contain;" alt="" />
+          <div style="flex:1;">
+            <div class="game-stroke" style="font-size:14.5px;color:#fde047;">월드 보스 레이드: 일식의 마룡왕 바하무트</div>
+            <div style="font-size:11px;color:#cbd5e1;font-family:'Pretendard',sans-serif;">최고 누적 피해: ${Number(uiState.bestWbDmg).toLocaleString()} · 진화의 돌 대량 획득</div>
+          </div>
+        </div>
+        <button id="btn-go-wb" class="juicy-btn ${wbUnlocked ? 'red' : 'slate'} sm" style="width:100%;margin-top:8px;">
+          <img class="ico-inline" src="./assets/${wbUnlocked ? 'zone_8.png' : 'kit_1.png'}" alt="" />
+          ${wbUnlocked ? '월드 보스 레이드 즉시 출격!' : 'Lv.30 달성 시 월드 보스 해금'}
+        </button>
+      </div>
     `;
 
     bindDexSubBar(body);
     body.querySelector('#btn-mint-trade-pet')?.addEventListener('click', () => {
-      wasm.sim_dev_grant_pet(18, 1, 255);
+      wasm.sim_dev_grant_pet(99, 1, 255);
       playSfx('merge');
       syncUiSnapshot();
       updateHudAndMonitor(curFps, avgStepMs);
@@ -1201,6 +1344,16 @@ function renderPokedexWorldPage(body) {
         renderFullPage();
       });
     });
+    body.querySelector('#btn-go-wb')?.addEventListener('click', () => {
+      wasm.sim_start_world_boss();
+      syncUiSnapshot();
+      if (uiState.mode === 3) {
+        camInitialized = false;
+        switchTab('battle');
+      } else {
+        renderFullPage();
+      }
+    });
   }
 }
 
@@ -1222,9 +1375,9 @@ function updateHudAndMonitor(fps, stepMs) {
   document.getElementById('txt-zone').textContent = `${uiState.zoneCode}-${uiState.stage}`;
 
   const killEl = document.getElementById('txt-kills');
-  if (uiState.mode === 1) killEl.textContent = `1:1 결투 ${uiState.duelTimer.toFixed(1)}s`;
+  if (uiState.mode === 1) killEl.textContent = `보스결투 ${uiState.duelTimer.toFixed(1)}s`;
   else if (uiState.mode === 3) killEl.textContent = `월드보스 ${uiState.wbTimer.toFixed(1)}s`;
-  else killEl.textContent = `처치 ${uiState.waveKills}/${uiState.waveTarget}`;
+  else killEl.textContent = `웨이브 ${uiState.waveKills}/${uiState.waveTarget}`;
 
   document.getElementById('txt-gold').textContent = fmtCompact(uiState.gold);
   document.getElementById('txt-gems').textContent = fmtCompact(uiState.gems);
@@ -1240,22 +1393,38 @@ function updateHudAndMonitor(fps, stepMs) {
     ? 'Lv.5 해금'
     : (uiState.ultCd > 0.05 ? `${uiState.ultCd.toFixed(1)}s` : '필살기!');
 
+  const curSerial = uiState.zone * 20 + uiState.stage;
   document.getElementById('dot-hero').style.display = uiState.statPts > 0 ? 'block' : 'none';
   document.getElementById('dot-pets').style.display = uiState.evoStones >= 5 ? 'block' : 'none';
   document.getElementById('dot-gear').style.display = uiState.bagCount >= 2 ? 'block' : 'none';
+  const dotMap = document.getElementById('dot-map');
+  if (dotMap) dotMap.style.display = (uiState.clearedSerial || 0) >= curSerial ? 'block' : 'none';
 
   const capModal = document.getElementById('capture-overlay');
   if (uiState.mode === 2) {
     capModal.classList.remove('hidden');
     const sp = uiState.catalog[uiState.wildSpecies];
     document.getElementById('cap-wild-sprite').src = `./assets/pet_${uiState.wildSpecies}.png`;
-    document.getElementById('cap-wild-title').textContent = `${uiState.wildBoss ? '[미니어처 보스] ' : ''}[${sp?.grade}등급] ${sp?.name}`;
-    document.getElementById('cap-bonus-desc').textContent = `포획 확률 보너스 +${uiState.capBonus.toFixed(1)}% 적용`;
+    document.getElementById('cap-wild-title').textContent = `${uiState.wildBoss ? '[스테이지 보스] ' : ''}[${sp?.grade}등급] ${sp?.name}`;
+    document.getElementById('cap-bonus-desc').textContent = `포획 확률 보너스 +${uiState.capBonus.toFixed(1)}% · ${uiState.unlockedLabel || ''}`;
     document.getElementById('ball-cnt-0').textContent = `${uiState.balls[0]}개`;
     document.getElementById('ball-cnt-1').textContent = `${uiState.balls[1]}개`;
     document.getElementById('ball-cnt-2').textContent = `${uiState.balls[2]}개`;
   } else {
     capModal.classList.add('hidden');
+  }
+
+  const clearModal = document.getElementById('stage-clear-overlay');
+  if (clearModal) {
+    if (uiState.mode === 4) {
+      clearModal.classList.remove('hidden');
+      document.getElementById('clear-unlock-banner').textContent = uiState.unlockedLabel || '다음 스테이지 해금 완료!';
+      document.getElementById('clear-cap-result').textContent = uiState.captureMsg || '';
+      document.getElementById('clear-rw-gold').textContent = `+${Number(uiState.lastClearGold || 0).toLocaleString()}`;
+      document.getElementById('clear-rw-stones').textContent = `+${uiState.lastClearStones || 1}`;
+    } else {
+      clearModal.classList.add('hidden');
+    }
   }
 
   // 데스크탑 밸런스 스튜디오 갱신
@@ -1264,12 +1433,12 @@ function updateHudAndMonitor(fps, stepMs) {
     monFps.textContent = currentTab === 'battle' ? `${fps} FPS · ${stepMs.toFixed(2)}ms` : '전투 일시정지 (풀페이지)';
     document.getElementById('mon-entities').textContent = `${uiState.enemies} / ${uiState.projs} / ${uiState.zones}`;
     document.getElementById('mon-lv-atk').textContent = `Lv.${uiState.lv} · ATK ${Number(uiState.atk).toLocaleString()}`;
-    document.getElementById('mon-dex-zone').textContent = `${uiState.pokedexCount}/20종 · ${uiState.highZone}-${uiState.highStage}`;
+    document.getElementById('mon-dex-zone').textContent = `${uiState.pokedexCount}/100종 · ${uiState.highZone}-${uiState.highStage}`;
     document.getElementById('mon-unlock-hint').textContent = `현재 단계: ${uiState.phaseTitle} · ${uiState.nextUnlockHint}`;
 
     const sbBtn = document.getElementById('dev-sandbox-unlock');
     if (sbBtn) {
-      sbBtn.textContent = uiState.sandboxUnlock ? '해금모드: 샌드박스 전체해금' : '해금모드: 정규 레벨제';
+      sbBtn.textContent = uiState.sandboxUnlock ? '해금모드: 샌드박스 전체해금' : '해금모드: 정규 단계제';
       sbBtn.className = `juicy-btn ${uiState.sandboxUnlock ? 'gem' : 'slate'} sm`;
     }
 
@@ -1357,7 +1526,9 @@ function renderBattlefield(tSec, dt) {
   const pClass = clsAndFace % 10;
   const pFace = clsAndFace >= 10 ? -1 : 1;
   const pHpRatio = buf[6];
-  const pShieldRatio = buf[7];
+  const rawSh = buf[7];
+  const pUltActive = rawSh >= 10.0;
+  const pShieldRatio = rawSh % 10.0;
 
   const desiredW = mode === 1 ? Math.min(targetViewW, 560) : targetViewW;
   smoothViewW += (desiredW - smoothViewW) * Math.min(1, dt * 7.0);
@@ -1556,6 +1727,19 @@ function renderBattlefield(tSec, dt) {
       const hop = Math.abs(waddle) * 4;
       const hSize = 80;
 
+      if (pUltActive && hdVfxImages[15]?.complete) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = 0.78 + Math.sin(tSec * 16) * 0.18;
+        ctx.drawImage(hdVfxImages[15], px - 64, py - 76, 128, 128);
+        if (hdVfxImages[14]?.complete) {
+          const pulse = 92 + Math.sin(tSec * 12) * 14;
+          ctx.globalAlpha = 0.45;
+          ctx.drawImage(hdVfxImages[14], px - pulse * 0.5, py - pulse * 0.32, pulse, pulse * 0.64);
+        }
+        ctx.restore();
+      }
+
       if (pShieldRatio > 0.03 && vfxImages[7]?.complete) {
         ctx.save();
         ctx.globalAlpha = 0.35 + pShieldRatio * 0.45;
@@ -1579,43 +1763,165 @@ function renderBattlefield(tSec, dt) {
     }
   }
 
+  // AAA 다중 레이어 가산혼합(Additive) 스킬 & 투사체 잔상 VFX 렌더링!
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
   for (const pr of projs) {
     if (Math.abs(pr.x - camX) > viewW * 0.72 || Math.abs(pr.y - camY) > viewH * 0.72) continue;
     const pSprite = vfxImages[pr.elem % 7] || vfxImages[1];
     if (pSprite?.complete) {
-      const sz = Math.max(30, pr.r * 2.9);
+      const sz = Math.max(32, pr.r * 3.1);
+      const ca = Math.cos(pr.ang), sa = Math.sin(pr.ang);
+      // 2단 모션 트레일 잔상
+      for (let tr = 2; tr >= 1; tr--) {
+        const distBack = tr * 13;
+        const sc = 1 - tr * 0.22;
+        ctx.save();
+        ctx.globalAlpha = 0.48 - tr * 0.16;
+        ctx.translate(pr.x - ca * distBack, pr.y - sa * distBack);
+        ctx.rotate(pr.ang);
+        ctx.drawImage(pSprite, -sz * 0.55 * sc, -sz * 0.5 * sc, sz * 1.1 * sc, sz * sc);
+        ctx.restore();
+      }
       ctx.save();
       ctx.translate(pr.x, pr.y);
       ctx.rotate(pr.ang);
-      ctx.drawImage(pSprite, -sz * 0.55, -sz * 0.5, sz * 1.1, sz);
+      ctx.drawImage(pSprite, -sz * 0.58, -sz * 0.52, sz * 1.16, sz * 1.04);
       ctx.restore();
     }
   }
 
+  const haloImg = hdVfxImages[14];
+  const sparkImg = hdVfxImages[13];
+
   for (const fx of vfxs) {
-    const alpha = Math.min(1, (fx.ea % 10) + 0.2);
+    const alpha = Math.min(1, (fx.ea % 10) + 0.15);
+    const prog = 1.0 - Math.min(1, fx.ea % 10);
     ctx.save();
     ctx.globalAlpha = alpha;
-    if (fx.kind === 0 && vfxImages[8]?.complete) {
-      const dx = fx.x2 - fx.x1, dy = fx.y2 - fx.y1;
-      ctx.translate(fx.x1, fx.y1);
-      ctx.rotate(Math.atan2(dy, dx));
-      ctx.drawImage(vfxImages[8], 0, -24, Math.max(24, Math.hypot(dx, dy)), 48);
-    } else if (fx.kind === 1 && vfxImages[9]?.complete) {
-      if (alpha > 0.85) shakeMag = Math.max(shakeMag, 4.5);
-      const d = fx.r * (2.1 - alpha * 0.5);
-      ctx.drawImage(vfxImages[9], fx.x1 - d * 0.5, fx.y1 - d * 0.5, d, d);
-    } else if (fx.kind === 2 && vfxImages[10]?.complete) {
-      const dx = fx.x2 - fx.x1, dy = fx.y2 - fx.y1;
-      const bh = Math.max(44, fx.r * 2.8);
-      ctx.translate(fx.x1, fx.y1);
-      ctx.rotate(Math.atan2(dy, dx));
-      ctx.drawImage(vfxImages[10], 0, -bh * 0.5, Math.max(40, Math.hypot(dx, dy)), bh);
-    } else if (fx.kind === 3 && vfxImages[11]?.complete) {
-      const d = fx.r * 2.1;
-      ctx.drawImage(vfxImages[11], fx.x1 - d * 0.5, fx.y1 - d * 0.5, d, d);
+
+    if (fx.kind === 0) {
+      // 분기형 초전도 체인 라이트닝 (hd_vfx_12) + 타격점 스파크 (hd_vfx_13)
+      const bolt = hdVfxImages[12] || vfxImages[8];
+      if (bolt?.complete) {
+        const dx = fx.x2 - fx.x1, dy = fx.y2 - fx.y1;
+        const lenBolt = Math.max(28, Math.hypot(dx, dy));
+        ctx.save();
+        ctx.translate(fx.x1, fx.y1);
+        ctx.rotate(Math.atan2(dy, dx));
+        ctx.drawImage(bolt, 0, -34, lenBolt, 68);
+        ctx.restore();
+        if (sparkImg?.complete) {
+          ctx.drawImage(sparkImg, fx.x2 - 28, fx.y2 - 28, 56, 56);
+        }
+      }
+    } else if (fx.kind === 1) {
+      // 초신성 화염 폭발 (hd_vfx_2 회전 코어 + hd_vfx_14 확장 충격파 링)
+      if (alpha > 0.82) shakeMag = Math.max(shakeMag, 5.5);
+      const d = fx.r * (1.55 + prog * 0.75);
+      if (haloImg?.complete) {
+        const hd = d * 1.28;
+        ctx.drawImage(haloImg, fx.x1 - hd * 0.5, fx.y1 - hd * 0.5, hd, hd);
+      }
+      const fireCore = hdVfxImages[2] || vfxImages[9];
+      if (fireCore?.complete) {
+        ctx.translate(fx.x1, fx.y1);
+        ctx.rotate(prog * 1.4);
+        ctx.drawImage(fireCore, -d * 0.5, -d * 0.5, d, d);
+      }
+    } else if (fx.kind === 2) {
+      // 기가 플라즈마 레이저 브레스 (외곽 광휘 + 고밀도 코어 2중 레이어 + 머즐 스파크!)
+      const beam = hdVfxImages[8] || vfxImages[10];
+      if (beam?.complete) {
+        const dx = fx.x2 - fx.x1, dy = fx.y2 - fx.y1;
+        const dist = Math.max(48, Math.hypot(dx, dy));
+        const bh = Math.max(54, fx.r * 3.4);
+        ctx.save();
+        ctx.translate(fx.x1, fx.y1);
+        ctx.rotate(Math.atan2(dy, dx));
+        ctx.globalAlpha = alpha * 0.55;
+        ctx.drawImage(beam, 0, -bh * 0.75, dist, bh * 1.5);
+        ctx.globalAlpha = alpha;
+        ctx.drawImage(beam, 0, -bh * 0.42, dist, bh * 0.84);
+        ctx.restore();
+        if (sparkImg?.complete) {
+          ctx.drawImage(sparkImg, fx.x1 - 42, fx.y1 - 42, 84, 84);
+        }
+      }
+    } else if (fx.kind === 3) {
+      // 차원 절단 십자참 (hd_vfx_10 + 확장 링)
+      const xSlash = hdVfxImages[10] || vfxImages[11];
+      const d = fx.r * (1.9 + prog * 0.45);
+      if (haloImg?.complete) ctx.drawImage(haloImg, fx.x1 - d * 0.55, fx.y1 - d * 0.55, d * 1.1, d * 1.1);
+      if (xSlash?.complete) ctx.drawImage(xSlash, fx.x1 - d * 0.5, fx.y1 - d * 0.5, d, d);
+    } else if (fx.kind === 4) {
+      // 천벌 수직 낙뢰 기둥 (hd_vfx_1 상공 직격 + 지면 충격파 링!)
+      if (alpha > 0.80) shakeMag = Math.max(shakeMag, 6.0);
+      const pw = Math.max(120, fx.r * 1.6);
+      const ph = pw * 1.85;
+      if (haloImg?.complete) {
+        const rw = pw * (0.9 + prog * 0.6);
+        ctx.drawImage(haloImg, fx.x1 - rw * 0.5, fx.y1 - rw * 0.28, rw, rw * 0.56);
+      }
+      if (hdVfxImages[1]?.complete) {
+        ctx.drawImage(hdVfxImages[1], fx.x1 - pw * 0.5, fx.y1 - ph * 0.84, pw, ph);
+      }
+    } else if (fx.kind === 5) {
+      // 절대영도 빙결정 스타버스트 (hd_vfx_3)
+      const d = fx.r * (1.75 + prog * 0.55);
+      if (haloImg?.complete) ctx.drawImage(haloImg, fx.x1 - d * 0.55, fx.y1 - d * 0.55, d * 1.1, d * 1.1);
+      if (hdVfxImages[3]?.complete) ctx.drawImage(hdVfxImages[3], fx.x1 - d * 0.5, fx.y1 - d * 0.5, d, d);
+    } else if (fx.kind === 6) {
+      // 맹독 포자 구름 대폭발 (hd_vfx_4)
+      const d = fx.r * (1.7 + prog * 0.6);
+      if (hdVfxImages[4]?.complete) {
+        ctx.translate(fx.x1, fx.y1);
+        ctx.rotate(-prog * 0.9);
+        ctx.drawImage(hdVfxImages[4], -d * 0.5, -d * 0.5, d, d);
+      }
+    } else if (fx.kind === 7) {
+      // 사건의 지평선 은하 블랙홀 (hd_vfx_5 고속 회전!)
+      const d = fx.r * (1.95 - prog * 0.25);
+      if (hdVfxImages[5]?.complete) {
+        ctx.translate(fx.x1, fx.y1);
+        ctx.rotate(tSec * 4.2);
+        ctx.drawImage(hdVfxImages[5], -d * 0.5, -d * 0.5, d, d);
+      }
+    } else if (fx.kind === 8) {
+      // 천지파쇄 황금 권풍(hd_vfx_6) 또는 네온 초음파 공명링(hd_vfx_7)
+      const d = fx.r * (1.5 + prog * 0.75);
+      const sp8 = fx.x2 > 0.5 ? hdVfxImages[7] : hdVfxImages[6];
+      if (haloImg?.complete) ctx.drawImage(haloImg, fx.x1 - d * 0.58, fx.y1 - d * 0.58, d * 1.16, d * 1.16);
+      if (sp8?.complete) ctx.drawImage(sp8, fx.x1 - d * 0.5, fx.y1 - d * 0.5, d, d);
+    } else if (fx.kind === 9) {
+      // 심해 대해일 크레스트 (hd_vfx_0)
+      const d = fx.r * (1.65 + prog * 0.55);
+      if (haloImg?.complete) ctx.drawImage(haloImg, fx.x1 - d * 0.55, fx.y1 - d * 0.35, d * 1.1, d * 0.7);
+      if (hdVfxImages[0]?.complete) ctx.drawImage(hdVfxImages[0], fx.x1 - d * 0.5, fx.y1 - d * 0.55, d, d);
+    } else if (fx.kind === 10) {
+      // 성운 유성우 낙하 (hd_vfx_11 상공 대각선 강하 -> 착탄 폭발!)
+      const d = fx.r * 1.65;
+      const fallOffset = (1.0 - prog) * 145;
+      if (hdVfxImages[11]?.complete) {
+        ctx.drawImage(hdVfxImages[11], fx.x1 - d * 0.5 + fallOffset * 0.65, fx.y1 - d * 0.5 - fallOffset, d, d);
+      }
+      if (prog > 0.45 && haloImg?.complete) {
+        const bd = fx.r * (0.9 + prog * 0.9);
+        ctx.drawImage(haloImg, fx.x1 - bd * 0.5, fx.y1 - bd * 0.5, bd, bd);
+      }
+    } else if (fx.kind === 11) {
+      // 반월 검기 파동(hd_vfx_9) 또는 크리티컬 타격 스파크(hd_vfx_13)
+      if (fx.y2 > 0.5 && hdVfxImages[9]?.complete) {
+        const d = fx.r * (1.55 + prog * 0.45);
+        ctx.translate(fx.x1, fx.y1);
+        ctx.rotate(fx.x2);
+        ctx.drawImage(hdVfxImages[9], -d * 0.5, -d * 0.5, d, d);
+      } else if (sparkImg?.complete) {
+        const d = fx.r * 2.1;
+        ctx.translate(fx.x1, fx.y1);
+        ctx.rotate(prog * 2.2);
+        ctx.drawImage(sparkImg, -d * 0.5, -d * 0.5, d, d);
+      }
     }
     ctx.restore();
   }

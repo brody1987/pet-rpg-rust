@@ -622,11 +622,11 @@ html, body {
   background: url('./assets/kit_8.png') center/contain no-repeat;
 }
 
-/* 포획 모달 */
-#capture-overlay {
+/* 포획 모달 & 스테이지 클리어 모달 */
+#capture-overlay, #stage-clear-overlay {
   position: absolute;
   inset: 0;
-  background: rgba(10, 14, 26, 0.8);
+  background: rgba(10, 14, 26, 0.82);
   backdrop-filter: blur(5px);
   display: flex;
   align-items: center;
@@ -634,7 +634,69 @@ html, body {
   padding: 16px;
   z-index: 30;
 }
-#capture-overlay.hidden { display: none; }
+#capture-overlay.hidden, #stage-clear-overlay.hidden { display: none; }
+
+/* 캠페인 조닝 섬 무대 & 20스테이지 노드 그리드 */
+.campaign-island-banner {
+  display: grid;
+  grid-template-columns: 126px 1fr;
+  align-items: center;
+  gap: 10px;
+  background: radial-gradient(circle at 26% 50%, rgba(56, 189, 248, 0.28) 0%, rgba(16, 24, 44, 0.88) 78%);
+  border: 3px solid var(--ink);
+  border-radius: 22px;
+  padding: 10px 12px;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,0.18), 0 5px 0 #0b0f1c;
+}
+
+.stage-grid-20 {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 7px;
+  background: rgba(13, 19, 34, 0.78);
+  border: 2.5px solid var(--ink);
+  border-radius: 18px;
+  padding: 10px;
+}
+
+.stage-node-btn {
+  position: relative;
+  height: 54px;
+  border-radius: 14px;
+  border: 2.5px solid #334155;
+  outline: 2px solid var(--ink);
+  background: #141e36;
+  color: #fff;
+  font-family: 'Jua', sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #0a0e1a, inset 0 1.5px 0 rgba(255,255,255,0.18);
+}
+
+.stage-node-btn.cleared {
+  border-color: #22c55e;
+  background: linear-gradient(180deg, #166534 0%, #14532d 100%);
+}
+
+.stage-node-btn.frontier {
+  border-color: #fde047;
+  background: linear-gradient(180deg, #2563eb 0%, #1e3a8a 100%);
+  box-shadow: 0 3px 0 #0a0e1a, 0 0 10px rgba(250, 204, 21, 0.65);
+}
+
+.stage-node-btn.locked {
+  border-color: #1e293b;
+  background: #0d1324;
+  color: #64748b;
+}
+
+.stage-node-btn.selected {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 0 #0a0e1a, 0 0 0 3px #fde047;
+}
 
 .habby-modal-card {
   width: 100%;
@@ -660,15 +722,15 @@ html, body {
 }
 .pedestal-glow img { width: 96px; height: 96px; object-fit: contain; }
 
-/* ===== 하단 5탭 네비게이션 독 ===== */
+/* ===== 하단 6탭 네비게이션 독 ===== */
 #habby-bottom-dock {
   height: 70px;
   background: linear-gradient(180deg, #1f2b46 0%, #12192b 100%);
   border-top: 3.5px solid var(--ink);
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  padding: 5px 6px;
-  gap: 5px;
+  grid-template-columns: repeat(6, 1fr);
+  padding: 5px 5px;
+  gap: 4px;
   flex-shrink: 0;
   z-index: 28;
 }
@@ -677,14 +739,14 @@ html, body {
   font-family: 'Jua', sans-serif;
   background: #243252;
   border: 2px solid var(--ink);
-  border-radius: 15px;
+  border-radius: 14px;
   color: #94a3b8;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
-  font-size: 12px;
+  font-size: 11px;
   cursor: pointer;
   position: relative;
   box-shadow: 0 3px 0 #0b0f1a, inset 0 1.5px 0 rgba(255, 255, 255, 0.14);
