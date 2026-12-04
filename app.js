@@ -1,7 +1,7 @@
 const CLASS_META = [
   {
-    id: 0, name: '낚시꾼', badge: '포획·물원소', rar: 'B',
-    desc: '황금 낚시바늘·찌 어뢰 & 삼지창 작살 · 포획률 +8% · 물 펫 피해 +30%',
+    id: 0, name: '낚시꾼', badge: '카드운·물원소', rar: 'B',
+    desc: '황금 낚시바늘·찌 어뢰 & 삼지창 작살 · 보스 추가카드 행운 +8% · 물 펫 피해 +30%',
     ult: '대물 낚기: 심해 해일',
     cutinBezel: 'DEEP SEA SONAR // LEVIATHAN HOOK',
   },
@@ -70,17 +70,52 @@ const GEAR_SLOTS = [
   { slot: 1, name: '전투복', icon: 'ui_13.png' },
   { slot: 2, name: '공명 반지', icon: 'ui_14.png' },
   { slot: 3, name: '고대 유물', icon: 'ui_15.png' },
-  { slot: 4, name: '포획 코어', icon: 'ui_9.png' },
+  { slot: 4, name: '카드 코어', icon: 'ui_9.png' },
 ];
 
 const ZONE_META = [
-  { z: 0, code: 'D',   rec: 'Lv.1~15',    title: 'D존 제1장 · 초원 기슭',   pool: [0,1,2,20,21,22,23,24,25,26,27,28,29] },
-  { z: 1, code: 'C',   rec: 'Lv.16~40',   title: 'C존 제2장 · 안개 늪지',   pool: [3,4,5,30,31,32,33,34,36,37,38,39,40,41,42,35] },
-  { z: 2, code: 'B',   rec: 'Lv.41~75',   title: 'B존 제3장 · 만년 빙하',   pool: [6,7,8,43,44,45,46,47,48,49,50,52,51] },
-  { z: 3, code: 'A',   rec: 'Lv.76~110',  title: 'A존 제4장 · 자수정 협곡', pool: [9,10,11,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67] },
-  { z: 4, code: 'S',   rec: 'Lv.111~145', title: 'S존 제5장 · 용암 화구',   pool: [12,13,14,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83] },
-  { z: 5, code: 'SR',  rec: 'Lv.146~175', title: 'SR존 제6장 · 천공 성채',  pool: [15,16,84,85,86,87,88,89,90,91,92,93,17] },
-  { z: 6, code: 'SSR', rec: 'Lv.176~200', title: 'SSR존 제7장 · 차원 균열', pool: [94,95,18,19,96,97,98,99] },
+  {
+    z: 0, code: 'D', rec: 'Lv.1~15', loLv: 1, hiLv: 15, wx: 28, wy: 82,
+    shortName: '바람 초원지대', packName: '초원 펫 카드팩', dangerLabel: '입문 · 평화 들판',
+    conceptDesc: '풍차가 도는 평화로운 남부 초원. 입문 조련사의 쾌적한 첫 사냥터입니다.',
+    title: 'D존 제1장 · 바람 초원지대', pool: [0,1,2,20,21,22,23,24,25,26,27,28,29],
+  },
+  {
+    z: 1, code: 'C', rec: 'Lv.16~40', loLv: 16, hiLv: 40, wx: 77, wy: 80,
+    shortName: '황금 사막지대', packName: '사막 펫 카드팩', dangerLabel: '주의 · 열사 협곡',
+    conceptDesc: '동남부 고대 피라미드와 전갈 모래언덕. 원거리 탄막과 맹독 개체가 출몰합니다.',
+    title: 'C존 제2장 · 황금 사막지대', pool: [3,4,5,30,31,32,33,34,36,37,38,39,40,41,42,35],
+  },
+  {
+    z: 2, code: 'B', rec: 'Lv.41~75', loLv: 41, hiLv: 75, wx: 19, wy: 46,
+    shortName: '만년 빙하지대', packName: '빙하 펫 카드팩', dangerLabel: '경계 · 절대영도',
+    conceptDesc: '서부 얼음 성채와 빙하 다리. 빙결 제어기와 설원 괴수 군단이 길을 막습니다.',
+    title: 'B존 제3장 · 만년 빙하지대', pool: [6,7,8,43,44,45,46,47,48,49,50,52,51],
+  },
+  {
+    z: 3, code: 'A', rec: 'Lv.76~110', loLv: 76, hiLv: 110, wx: 80, wy: 49,
+    shortName: '자수정 폭풍협곡', packName: '협곡 펫 카드팩', dangerLabel: '위험 · 낙뢰 단층',
+    conceptDesc: '동부 거대 자수정 협곡. 벼락 폭풍과 초전도 연쇄 방전이 몰아치는 위험 지대!',
+    title: 'A존 제4장 · 자수정 폭풍협곡', pool: [9,10,11,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67],
+  },
+  {
+    z: 4, code: 'S', rec: 'Lv.111~145', loLv: 111, hiLv: 145, wx: 50, wy: 30,
+    shortName: '지옥불 화산지대', packName: '화산 펫 카드팩', dangerLabel: '고위험! 용암화구',
+    conceptDesc: '북부 해골 분화구와 용암 폭포! 펄펄 끓는 마그마 화염 군주들이 포효합니다!',
+    title: 'S존 제5장 · 지옥불 화산지대', pool: [12,13,14,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83],
+  },
+  {
+    z: 5, code: 'SR', rec: 'Lv.146~175', loLv: 146, hiLv: 175, wx: 21, wy: 14,
+    shortName: '천공 신전성채', packName: '천공 펫 카드팩', dangerLabel: '극위험!! 천상결계',
+    conceptDesc: '구름 위 황금 부유 신전! 신성 뇌광과 천상 수호룡의 심판이 쏟아집니다!',
+    title: 'SR존 제6장 · 천공 신전성채', pool: [15,16,84,85,86,87,88,89,90,91,92,93,17],
+  },
+  {
+    z: 6, code: 'SSR', rec: 'Lv.176~200', loLv: 176, hiLv: 200, wx: 78, wy: 14,
+    shortName: '종말 차원균열', packName: '차원신화 카드팩', dangerLabel: '극악 · 후덜덜!!',
+    conceptDesc: '대륙 정상 찢어진 심연의 소용돌이! 고대 마룡왕들이 도사리는 종말의 재앙 지대!',
+    title: 'SSR존 제7장 · 종말의 차원균열', pool: [94,95,18,19,96,97,98,99],
+  },
 ];
 
 function getStageBossId(z, stage) {
@@ -88,6 +123,36 @@ function getStageBossId(z, stage) {
   if (stage >= 20) return pool[pool.length - 1];
   const idx = Math.floor(((Math.max(1, stage) - 1) * pool.length) / 20);
   return pool[Math.min(pool.length - 1, idx)];
+}
+
+function calcStageRecLv(z, stage) {
+  const zm = ZONE_META[z] || ZONE_META[0];
+  const ratio = Math.max(0, Math.min(1, (stage - 1) / 19));
+  return Math.round(zm.loLv + (zm.hiLv - zm.loLv) * ratio);
+}
+
+function calcStageDifficultyInfo(recLv, playerLv, zoneIdx) {
+  const diff = recLv - (playerLv || 1);
+  if (diff >= 18 || (zoneIdx >= 6 && diff > 4)) {
+    return { tag: '극악 · 후덜덜!!', color: '#fb7185', desc: '압도적 위협! 고성급 펫 카드 돌파와 신화 장비 합성이 필수입니다!' };
+  }
+  if (diff >= 6) {
+    return { tag: '고위험 경계!', color: '#f97316', desc: '보스 예고 장판 회피(극한 회피)와 전술 카드 시너지에 집중하세요!' };
+  }
+  if (diff >= -6) {
+    return { tag: '적정 긴장감', color: '#fde047', desc: '현재 전투력에 딱 맞는 박진감 넘치는 핵앤슬래시 구간입니다.' };
+  }
+  return { tag: '압도적 여유', color: '#4ade80', desc: '쾌속 토벌 구간! 보스를 빠르게 격파해 조닝 펫 카드팩을 쓸어담으세요!' };
+}
+
+function getStageKeyMonsters(z, stage) {
+  const pool = ZONE_META[z]?.pool || ZONE_META[0].pool;
+  const start = Math.floor(((stage - 1) / 20) * Math.max(1, pool.length - 4));
+  const out = [];
+  for (let i = 0; i < Math.min(5, pool.length); i++) {
+    out.push(pool[(start + i) % pool.length]);
+  }
+  return out;
 }
 
 const MILESTONES = [
@@ -104,7 +169,7 @@ const MILESTONES = [
 const PAGE_HEADERS = {
   classes: { title: '영웅 · 스탯 성장', icon: './assets/ui_0.png' },
   pets:    { title: '3펫 · DNA · 5성교배', icon: './assets/ui_1.png' },
-  map:     { title: '캠페인 · 맵 해금', icon: './assets/zone_0.png' },
+  map:     { title: '월드맵 · 돌다리 · 카드팩', icon: './assets/zone_0.png' },
   gear:    { title: '장비 · 장착 · 합성소', icon: './assets/ui_3.png' },
   pokedex: { title: '100종 도감 · 유저거래', icon: './assets/ui_4.png' },
   shop:    { title: '상점 · 패스 · 미션', icon: './assets/shop_5.png' },
@@ -296,7 +361,7 @@ tileImg.onload = () => {
 const biomeCanvases = Array(8).fill(null);
 const biomeCtxPatterns = Array(8).fill(null);
 const biomeImages = Array.from({ length: 8 }, (_, i) => {
-  const im = loadImg(`./assets/biome_${i}.jpg`);
+  const im = loadImg(`./assets/biome_${i}.jpg?v=7`);
   im.onload = () => {
     const off = document.createElement('canvas');
     off.width = 256;
@@ -308,12 +373,17 @@ const biomeImages = Array.from({ length: 8 }, (_, i) => {
   return im;
 });
 const shopImages      = Array.from({ length: 16 }, (_, i) => loadImg(`./assets/shop_${i}.png`));
-const classImages     = Array.from({ length: 5 }, (_, i) => loadImg(`./assets/class_${i}.png`));
-const heroAnimImages  = Array.from({ length: 5 }, (_, c) => Array.from({ length: 16 }, (__, f) => loadImg(`./assets/hero_${c}_${f}.png`)));
+const classImages     = Array.from({ length: 5 }, (_, i) => loadImg(`./assets/class_${i}.png?v=7`));
+const heroAnimImages  = Array.from({ length: 5 }, (_, c) => Array.from({ length: 16 }, (__, f) => loadImg(`./assets/hero_${c}_${f}.png?v=7`)));
 const classProjImages = Array.from({ length: 16 }, (_, i) => loadImg(`./assets/cproj_${i}.png`));
 const mobFxImages     = Array.from({ length: 16 }, (_, i) => loadImg(`./assets/mobfx_${i}.png`));
-const cutinImages     = Array.from({ length: 5 }, (_, i) => loadImg(`./assets/cutin_${i}.jpg`));
-const petImages       = Array.from({ length: 100 }, (_, i) => loadImg(`./assets/pet_${i}.png`));
+const cutinImages     = Array.from({ length: 5 }, (_, i) => loadImg(`./assets/cutin_${i}.jpg?v=7`));
+const petImages       = Array.from({ length: 100 }, (_, i) => loadImg(`./assets/pet_${i}.png?v=7`));
+const cardPackImages  = Array.from({ length: 7 }, (_, i) => loadImg(`./assets/cardpack_${i}.png?v=7`));
+const stoneImages     = Array.from({ length: 5 }, (_, i) => loadImg(`./assets/stone_${i}.png?v=7`));
+const roadBgImages    = Array.from({ length: 7 }, (_, i) => loadImg(`./assets/road_bg_${i}.jpg?v=7`));
+const worldMapPreload = loadImg('./assets/world_map_v7.jpg?v=7');
+const shrinePreload   = loadImg('./assets/gacha_shrine_bg.jpg?v=7');
 const fieldImages     = Array.from({ length: 10 }, (_, i) => loadImg(`./assets/field_${i}.png`));
 const vfxImages       = Array.from({ length: 12 }, (_, i) => loadImg(`./assets/vfx_${i}.png`));
 const hdVfxImages     = Array.from({ length: 16 }, (_, i) => loadImg(`./assets/hd_vfx_${i}.png`));
@@ -323,13 +393,15 @@ const uiImages        = Array.from({ length: 16 }, (_, i) => loadImg(`./assets/u
 const kitImages       = Array.from({ length: 9 }, (_, i) => loadImg(`./assets/kit_${i}.png`));
 
 // ===== 전역 UI 상태 =====
-const SAVE_KEY = 'pet_rpg_v6_save';
+const SAVE_KEY = 'pet_rpg_v7_save';
+const LEGACY_SAVE_KEY = 'pet_rpg_v6_save';
 let wasm = null;
 let uiState = null;
 let lastUltSeq = 0;
 let lastGemSeq = 0;
 let lastHitSeq = 0;
 let lastDodgeSeq = 0;
+let lastCardRevealSeq = 0;
 let lastBossSpecies = -1;
 let lastSimMode = 0;
 let lastDraftSig = '';
@@ -337,6 +409,7 @@ let autoSaveAcc = 0;
 let studioCollapsed = false;
 let cutinRemainSec = 0;
 let currentTab = 'battle';
+let mapSubView = 'world';    // 'world' (대륙 월드맵) | 'road' (조닝 돌다리 20단계) | 'cards' (로비 한번에 까기 가챠)
 let petSubTab = 'tree';      // 'tree' | 'custom'
 let pokedexSubTab = 'dex';   // 'dex' | 'market'
 let shopSubTab = 'supply';   // 'supply' | 'pass' | 'mission'
@@ -421,7 +494,7 @@ function applyStudioCollapseUi() {
 
 function restoreProgress() {
   try {
-    const raw = localStorage.getItem(SAVE_KEY);
+    const raw = localStorage.getItem(SAVE_KEY) || localStorage.getItem(LEGACY_SAVE_KEY);
     if (!raw || !wasm) return;
     const data = JSON.parse(raw);
     if (typeof data.sfx === 'boolean') {
@@ -437,13 +510,69 @@ function restoreProgress() {
       bgmEnabled = data.bgm;
       updateBgmLoop();
     }
-    if (typeof data.rawSave === 'string' && data.rawSave.startsWith('V6_SAVE') && wasm.sim_import_save) {
+    if (
+      typeof data.rawSave === 'string' &&
+      (data.rawSave.startsWith('V7_SAVE') || data.rawSave.startsWith('V6_SAVE')) &&
+      wasm.sim_import_save
+    ) {
       const bytes = new TextEncoder().encode(data.rawSave);
       const ptr = wasm.sim_utf8_buf_ptr();
       new Uint8Array(wasm.memory.buffer, ptr, bytes.length).set(bytes);
       wasm.sim_import_save(bytes.length);
     }
   } catch (_) {}
+}
+
+function showCardRevealModal(pulls) {
+  const modal = document.getElementById('card-reveal-overlay');
+  const grid = document.getElementById('card-reveal-grid');
+  const summary = document.getElementById('card-reveal-summary');
+  const moreBtn = document.getElementById('btn-reveal-more');
+  if (!modal || !grid || !pulls || pulls.length === 0) return;
+
+  const newCnt = pulls.filter((p) => p.isNew).length;
+  const upCnt = pulls.filter((p) => p.isUpgrade).length;
+  const sealCnt = pulls.filter((p) => p.tradeable).length;
+  if (summary) {
+    summary.textContent = `총 ${pulls.length}장 개봉 완료! (신규 도감 +${newCnt}종 · 자동 성급돌파 +${upCnt}회 · 거래가능 밀봉 ${sealCnt}장)`;
+  }
+
+  grid.innerHTML = pulls.map((p, idx) => {
+    let ribbonBg = '#334155';
+    let ribbonTxt = `${p.stage}성 합류`;
+    if (p.tradeable) {
+      ribbonBg = 'linear-gradient(90deg,#db2777,#7e22ce)';
+      ribbonTxt = '밀봉 거래가능!';
+    } else if (p.isNew) {
+      ribbonBg = 'linear-gradient(90deg,#16a34a,#059669)';
+      ribbonTxt = 'NEW 도감!';
+    } else if (p.isUpgrade) {
+      ribbonBg = 'linear-gradient(90deg,#2563eb,#7c3aed)';
+      ribbonTxt = `+1성 돌파(${p.stage}성)`;
+    } else if (p.stones > 0) {
+      ribbonBg = '#b45309';
+      ribbonTxt = `진화석 +${p.stones}`;
+    }
+    return `
+      <div class="pulled-pet-card sq-slot rar-${p.grade}" style="width:100%;height:auto;animation-delay:${Math.min(idx * 0.04, 0.45)}s;cursor:default;">
+        <span class="slot-tier-tag">${p.boss ? `${p.grade}보스` : `${p.grade}등급`}</span>
+        <img class="pulled-art" src="./assets/pet_${p.species}.png?v=7" alt="" />
+        <div class="game-stroke" style="font-size:11px;color:#fff;max-width:96%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(p.name)}</div>
+        <span class="pulled-tag-ribbon game-stroke" style="background:${ribbonBg};">${ribbonTxt}</span>
+      </div>
+    `;
+  }).join('');
+
+  if (moreBtn) {
+    const rem = uiState?.totalCards || 0;
+    if (rem > 0) {
+      moreBtn.style.display = 'inline-block';
+      moreBtn.textContent = `남은 카드팩 마저 까기! (${rem}장)`;
+    } else {
+      moreBtn.style.display = 'none';
+    }
+  }
+  modal.classList.remove('hidden');
 }
 
 function showUltCutin(clsId) {
@@ -456,7 +585,7 @@ function showUltCutin(clsId) {
   const badgeEl = document.getElementById('cutin-cls-badge');
   const titleEl = document.getElementById('cutin-ult-title');
   if (bezelEl) bezelEl.textContent = meta.cutinBezel;
-  if (imgEl) imgEl.src = `./assets/cutin_${clsId}.jpg`;
+  if (imgEl) imgEl.src = `./assets/cutin_${clsId}.jpg?v=7`;
   if (badgeEl) badgeEl.textContent = `${meta.name} 스페셜`;
   if (titleEl) titleEl.textContent = meta.ult;
   banner.classList.remove('hidden');
@@ -465,7 +594,7 @@ function showUltCutin(clsId) {
 }
 
 async function loadWasmEngine() {
-  const resp = await fetch('./pet_rpg_rust.wasm?v=6');
+  const resp = await fetch('./pet_rpg_rust.wasm?v=7');
   const bytes = await resp.arrayBuffer();
   const { instance } = await WebAssembly.instantiate(bytes, {});
   wasm = instance.exports;
@@ -477,6 +606,7 @@ async function loadWasmEngine() {
   lastGemSeq = uiState?.gemSeq || 0;
   lastHitSeq = uiState?.hitSeq || 0;
   lastDodgeSeq = uiState?.dodgeSeq || 0;
+  lastCardRevealSeq = uiState?.cardRevealSeq || 0;
   lastSimMode = uiState?.mode || 0;
   mapZoneSel = uiState?.zone || 0;
   mapStageSel = uiState?.stage || 1;
@@ -513,6 +643,13 @@ function syncUiSnapshot() {
       playSfx(diff >= 2 ? 'crit' : 'hit');
     }
     lastHitSeq = uiState.hitSeq;
+  }
+  if (typeof uiState.cardRevealSeq === 'number') {
+    if (uiState.cardRevealSeq > lastCardRevealSeq) {
+      lastCardRevealSeq = uiState.cardRevealSeq;
+      playSfx('capture_win');
+      showCardRevealModal(uiState.cardPulls || []);
+    }
   }
   if (uiState.mode !== lastSimMode) {
     if (uiState.mode === 6) playSfx('draft');
@@ -639,10 +776,15 @@ function switchTab(tab) {
 }
 
 document.querySelectorAll('#habby-bottom-dock .dock-btn').forEach((btn) => {
-  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  btn.addEventListener('click', () => {
+    if (btn.dataset.tab === 'map' && currentTab !== 'map') {
+      mapSubView = 'world';
+    }
+    switchTab(btn.dataset.tab);
+  });
 });
 
-// ===== 인게임 전술 컨트롤 & 상점/모달/스튜디오 바인딩 =====
+// ===== 인게임 전술 컨트롤 & 카드소환/상점/모달/스튜디오 바인딩 =====
 const speeds = [1.0, 2.0, 3.0];
 let speedIdx = 0;
 
@@ -660,6 +802,24 @@ document.getElementById('btn-toggle-studio')?.addEventListener('click', () => {
   applyStudioCollapseUi();
   playSfx('click');
   saveProgress();
+});
+
+document.getElementById('btn-open-cards')?.addEventListener('click', () => {
+  mapSubView = 'cards';
+  switchTab('map');
+});
+document.getElementById('btn-reveal-close')?.addEventListener('click', () => {
+  document.getElementById('card-reveal-overlay')?.classList.add('hidden');
+  playSfx('click');
+  if (currentTab !== 'battle') renderFullPage();
+});
+document.getElementById('btn-reveal-more')?.addEventListener('click', () => {
+  if (!wasm) return;
+  wasm.sim_open_pet_cards?.(255, 30);
+  syncUiSnapshot();
+  saveProgress();
+  updateHudAndMonitor(curFps, avgStepMs);
+  if (currentTab !== 'battle') renderFullPage();
 });
 
 document.getElementById('btn-open-shop')?.addEventListener('click', () => {
@@ -764,6 +924,7 @@ document.getElementById('btn-go-lobby')?.addEventListener('click', () => {
     mapZoneSel = uiState.zone;
     mapStageSel = uiState.stage;
   }
+  mapSubView = 'world';
   switchTab('map');
 });
 
@@ -821,11 +982,22 @@ document.getElementById('btn-skip-capture')?.addEventListener('click', () => {
   updateHudAndMonitor(curFps, avgStepMs);
 });
 
+document.getElementById('btn-clear-open-cards')?.addEventListener('click', () => {
+  if (!uiState) return;
+  const nextSerial = Math.min(140, (uiState.clearedSerial || 0) + 1);
+  mapZoneSel = Math.floor((nextSerial - 1) / 20);
+  mapStageSel = ((nextSerial - 1) % 20) + 1;
+  mapSubView = 'cards';
+  document.getElementById('stage-clear-overlay')?.classList.add('hidden');
+  switchTab('map');
+});
+
 document.getElementById('btn-exit-to-map')?.addEventListener('click', () => {
   if (!uiState) return;
   const nextSerial = Math.min(140, (uiState.clearedSerial || 0) + 1);
   mapZoneSel = Math.floor((nextSerial - 1) / 20);
   mapStageSel = ((nextSerial - 1) % 20) + 1;
+  mapSubView = 'road';
   document.getElementById('stage-clear-overlay')?.classList.add('hidden');
   switchTab('map');
 });
@@ -941,18 +1113,24 @@ document.getElementById('dev-add-res')?.addEventListener('click', () => {
   if (currentTab !== 'battle') renderFullPage();
 });
 document.getElementById('dev-reset-save')?.addEventListener('click', () => {
-  try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
+  try {
+    localStorage.removeItem(SAVE_KEY);
+    localStorage.removeItem(LEGACY_SAVE_KEY);
+  } catch (_) {}
   wasm?.sim_init(20261203);
   prevLv = 1;
   lastUltSeq = 0;
   lastGemSeq = 0;
   lastHitSeq = 0;
   lastDodgeSeq = 0;
+  lastCardRevealSeq = 0;
   lastBossSpecies = -1;
   lastSimMode = 0;
   lastDraftSig = '';
   cutinRemainSec = 0;
   document.getElementById('ult-cutin-banner')?.classList.add('hidden');
+  document.getElementById('card-reveal-overlay')?.classList.add('hidden');
+  mapSubView = 'world';
   mapZoneSel = 0;
   mapStageSel = 1;
   selectedPetSlot = 0;
@@ -999,12 +1177,12 @@ function renderHeroPage(body) {
           <span class="habby-pill game-stroke" style="font-size:11px;">ATK ${Number(uiState.atk).toLocaleString()}</span>
           <span class="habby-pill game-stroke" style="font-size:11px;">HP ${Number(uiState.maxHp).toLocaleString()}</span>
           <span class="habby-pill game-stroke" style="font-size:11px;">결투 x${uiState.duelMult.toFixed(2)}</span>
-          <span class="habby-pill game-stroke" style="font-size:11px;">포획 +${uiState.capBonus.toFixed(1)}%</span>
+          <span class="habby-pill game-stroke" style="font-size:11px;">카드운 +${uiState.capBonus.toFixed(1)}%</span>
         </div>
       </div>
       <div class="pd-center-hero" style="height:152px;">
         <img class="pd-pedestal-img" src="./assets/kit_0.png" style="width:132px;height:64px;" alt="" />
-        <img class="pd-hero-img" src="./assets/class_${curCls.id}.png" style="width:104px;height:104px;bottom:28px;" alt="" />
+        <img class="pd-hero-img" src="./assets/class_${curCls.id}.png?v=7" style="width:104px;height:104px;bottom:28px;" alt="" />
       </div>
     </div>
 
@@ -1013,7 +1191,7 @@ function renderHeroPage(body) {
         const active = c.id === uiState.playerClass;
         return `
           <div class="sq-slot rar-${c.rar} ${active ? 'selected' : ''}" data-cls="${c.id}" style="width:100%;height:68px;flex-direction:column;gap:2px;">
-            <img class="slot-art" src="./assets/class_${c.id}.png" style="width:40px;height:40px;" alt="" />
+            <img class="slot-art" src="./assets/class_${c.id}.png?v=7" style="width:40px;height:40px;" alt="" />
             <span class="game-stroke" style="font-size:11px;">${c.name}</span>
             ${active ? '<img src="./assets/kit_2.png" style="position:absolute;top:-5px;right:-5px;width:19px;height:19px;" alt="" />' : ''}
           </div>
@@ -1048,7 +1226,7 @@ function renderHeroPage(body) {
       ${[
         { kind: 0, icon: 'ui_12.png', name: '무력 (STR)', val: uiState.statStr, desc: '본체 공격력 +3.5% · 1:1 결투 +1.5%' },
         { kind: 1, icon: 'ui_1.png',  name: '교감 (BND)', val: uiState.statBnd, desc: '동행 3펫 최종 스킬 피해 +3.8%' },
-        { kind: 2, icon: 'ui_9.png',  name: '통찰 (INS)', val: uiState.statIns, desc: '치명타 +0.25% · 포획 확률 +0.15%' },
+        { kind: 2, icon: 'ui_9.png',  name: '통찰 (INS)', val: uiState.statIns, desc: '치명타 +0.25% · 고성급 카드운 +0.15%' },
       ].map((st) => `
         <div class="stat-up-row">
           <div style="display:flex;align-items:center;gap:8px;">
@@ -1117,7 +1295,7 @@ function renderPetsDnaPage(body) {
           <div class="sq-slot ${p ? `rar-${p.grade}` : 'empty'} ${sel ? 'selected' : ''}" data-pet-slot="${idx}" style="width:100%;height:70px;flex-direction:column;gap:2px;">
             ${p ? `
               <span class="slot-tier-tag">${p.grade} · ${p.stage}성</span>
-              <img class="slot-art" src="./assets/pet_${p.species}.png" style="width:42px;height:42px;" alt="" />
+              <img class="slot-art" src="./assets/pet_${p.species}.png?v=7" style="width:42px;height:42px;" alt="" />
               <span class="game-stroke" style="font-size:11px;max-width:92%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(p.name)}</span>
             ` : `<span style="font-size:11px;color:#94a3b8;">슬롯 ${idx + 1} 비어있음</span>`}
           </div>
@@ -1194,7 +1372,7 @@ function renderPetsDnaPage(body) {
         <span class="tier-side-tag game-stroke" style="top:236px;">3단계 키스톤</span>
         ${beams}
         <button class="dna-node-btn root-pet" style="left:${rootX}%;top:${rootY}px;">
-          <img class="node-main" src="./assets/pet_${activePet.species}.png" alt="" />
+          <img class="node-main" src="./assets/pet_${activePet.species}.png?v=7" alt="" />
         </button>
         ${renderTierNodes('elem')}
         ${renderTierNodes('morph')}
@@ -1263,7 +1441,7 @@ function renderPetsDnaPage(body) {
       <div class="paperdoll-stage" style="grid-template-columns:114px 1fr;padding:11px;">
         <div class="pd-center-hero" style="height:136px;">
           <img class="pd-pedestal-img" src="./assets/kit_0.png" style="width:114px;height:54px;" alt="" />
-          <img class="pd-hero-img" src="./assets/pet_${activePet.species}.png" style="width:88px;height:88px;bottom:22px;" alt="" />
+          <img class="pd-hero-img" src="./assets/pet_${activePet.species}.png?v=7" style="width:88px;height:88px;bottom:22px;" alt="" />
         </div>
         <div style="display:flex;flex-direction:column;gap:5px;">
           <div class="game-stroke" style="font-size:16.5px;color:#fde047;">[${activePet.grade}] ${escHtml(activePet.name)} (${activePet.stage}/5성)</div>
@@ -1274,7 +1452,7 @@ function renderPetsDnaPage(body) {
           </button>
           ${fuseCandidates.length > 0 ? `
             <button id="btn-fuse-first" class="juicy-btn blue sm" data-st-idx="${fuseCandidates[0].idx}">
-              <img class="ico-inline" src="./assets/pet_${fuseCandidates[0].species}.png" alt="" />
+              <img class="ico-inline" src="./assets/pet_${fuseCandidates[0].species}.png?v=7" alt="" />
               영혼 교배 +1성 (${escHtml(fuseCandidates[0].name)} 흡수)
             </button>
           ` : `
@@ -1423,7 +1601,7 @@ function renderPaperDollGearPage(body) {
           총 공격력 ${Number(uiState.atk).toLocaleString()} · 결투 x${uiState.duelMult.toFixed(2)}
         </div>
         <img class="pd-pedestal-img" src="./assets/kit_0.png" alt="" />
-        <img class="pd-hero-img" src="./assets/class_${uiState.playerClass}.png" alt="" />
+        <img class="pd-hero-img" src="./assets/class_${uiState.playerClass}.png?v=7" alt="" />
       </div>
       <div class="pd-side-col">
         ${renderEquipSlot(1)}
@@ -1529,111 +1707,411 @@ function renderPaperDollGearPage(body) {
   });
 }
 
-// 3.5) [맵·로비] 전용 캠페인 풀페이지: 7대 조닝 부유섬 + 20스테이지 단계별 해금 맵!
+// 3.5) [맵·로비 v7.0] 그래픽 대륙 월드맵 + 돌다리(Stepping-Stone) 20단계 + 로비 펫 카드팩 한번에 까기!
 function renderCampaignMapPage(body) {
   const cleared = uiState.clearedSerial || 0;
+  const totalCards = uiState.totalCards || 0;
+  const petCards = uiState.petCards || [0, 0, 0, 0, 0, 0, 0];
   const zm = ZONE_META[mapZoneSel] || ZONE_META[0];
+
+  const modeSegHtml = `
+    <div class="seg-bar" style="grid-template-columns:repeat(3,1fr);">
+      <button class="juicy-btn ${mapSubView === 'world' ? 'gold' : 'slate'} sm" data-map-view="world" style="padding:5px 4px;font-size:11.5px;">
+        <img class="ico-inline" src="./assets/zone_0.png" alt="" /> 대륙 월드맵
+      </button>
+      <button class="juicy-btn ${mapSubView === 'road' ? 'gold' : 'slate'} sm" data-map-view="road" style="padding:5px 4px;font-size:11.5px;">
+        <img class="ico-inline" src="./assets/stone_2.png?v=7" alt="" /> ${zm.code}존 돌다리맵
+      </button>
+      <button class="juicy-btn ${mapSubView === 'cards' ? 'gold' : (totalCards > 0 ? 'gem' : 'slate')} sm" data-map-view="cards" style="padding:5px 4px;font-size:11.5px;position:relative;">
+        <img class="ico-inline" src="./assets/cardpack_6.png?v=7" alt="" /> 카드까기(${totalCards})
+      </button>
+    </div>
+  `;
+
+  if (mapSubView === 'world') {
+    // 대륙 경로 연결 돌다리 징검점 (100% kit_0.png 스프라이트, SVG 0%)
+    const routeDots = [];
+    for (let i = 0; i < ZONE_META.length - 1; i++) {
+      const a = ZONE_META[i];
+      const b = ZONE_META[i + 1];
+      const nextOpen = uiState.sandboxUnlock || (b.z * 20 + 1) <= cleared + 1;
+      for (let s = 1; s <= 4; s++) {
+        const t = s / 5;
+        const px = a.wx + (b.wx - a.wx) * t;
+        const py = a.wy + (b.wy - a.wy) * t;
+        routeDots.push(
+          `<img class="world-route-dot ${nextOpen ? '' : 'locked-dot'}" src="./assets/kit_0.png" style="left:${px.toFixed(1)}%;top:${py.toFixed(1)}%;" alt="" />`
+        );
+      }
+    }
+
+    const pinsHtml = ZONE_META.map((z) => {
+      const zStart = z.z * 20 + 1;
+      const zUnlocked = uiState.sandboxUnlock || zStart <= cleared + 1;
+      const zDone = Math.max(0, Math.min(20, cleared - z.z * 20));
+      const isCur = z.z === mapZoneSel;
+      const boss20 = getStageBossId(z.z, 20);
+      const pinArt = z.z >= 6 ? `./assets/pet_${boss20}.png?v=7` : `./assets/cardpack_${z.z}.png?v=7`;
+      return `
+        <button class="world-zone-pin danger-${z.z} ${isCur ? 'current-zone' : ''} ${zUnlocked ? '' : 'locked-zone'}" data-world-zone="${z.z}" style="left:${z.wx}%;top:${z.wy}%;">
+          <img class="pin-pack-ico" src="${pinArt}" alt="" />
+          ${z.z >= 5 ? '<img src="./assets/shop_3.png" style="position:absolute;top:-11px;right:-6px;width:21px;height:21px;object-fit:contain;" alt="" />' : ''}
+          <div class="game-stroke" style="font-size:12px;color:#fff;white-space:nowrap;">${z.code}존 · ${z.shortName}</div>
+          <span class="pin-danger-tag game-stroke">${z.dangerLabel}</span>
+          <div style="font-size:9.5px;color:${zUnlocked ? '#fde68a' : '#94a3b8'};display:flex;align-items:center;gap:3px;">
+            <img src="./assets/${!zUnlocked ? 'kit_1.png' : (zDone >= 20 ? 'kit_2.png' : 'stone_2.png?v=7')}" style="width:12px;height:12px;object-fit:contain;" alt="" />
+            <span>${zUnlocked ? `${zDone}/20 단계 · ${z.rec}` : `${z.rec} 선행해금`}</span>
+          </div>
+        </button>
+      `;
+    }).join('');
+
+    body.innerHTML = `
+      ${modeSegHtml}
+      <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(15,23,42,0.86);border:2px solid var(--ink);border-radius:14px;padding:6px 10px;">
+        <div>
+          <div class="game-stroke" style="font-size:12.5px;color:#fde047;">판타지 대륙 월드맵 (${cleared}/140 단계 정복)</div>
+          <div style="font-size:10.5px;color:#93c5fd;font-family:'Pretendard',sans-serif;">남부 초원·우측 사막부터 북부 지옥화산·종말 차원균열까지 드래그 탐험!</div>
+        </div>
+        <button id="btn-world-open-cards" class="juicy-btn ${totalCards > 0 ? 'gem' : 'slate'} sm" style="white-space:nowrap;">
+          <img class="ico-inline" src="./assets/cardpack_6.png?v=7" alt="" /> 한번에 까기(${totalCards})
+        </button>
+      </div>
+
+      <div id="world-map-vp" class="world-map-viewport">
+        <div class="world-map-canvas">
+          <div class="world-map-floating-hint game-stroke">
+            <img src="./assets/kit_8.png" style="width:14px;height:14px;object-fit:contain;" alt="" />
+            드래그로 월드맵 이동 · 조닝을 누르면 돌다리 스테이지가 열립니다!
+          </div>
+          ${routeDots.join('')}
+          ${pinsHtml}
+        </div>
+      </div>
+
+      <div class="bottom-inspector" style="padding:9px 11px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <img src="./assets/cardpack_${zm.z}.png?v=7" style="width:42px;height:42px;object-fit:contain;flex-shrink:0;" alt="" />
+            <div style="min-width:0;">
+              <div class="game-stroke" style="font-size:13.5px;color:#fde047;">${zm.title} (${zm.dangerLabel})</div>
+              <div style="font-size:10.5px;color:#cbd5e1;font-family:'Pretendard',sans-serif;line-height:1.3;">${escHtml(zm.conceptDesc)}</div>
+            </div>
+          </div>
+          <button id="btn-enter-zone-road" class="juicy-btn green sm" style="white-space:nowrap;">
+            돌다리 진입
+          </button>
+        </div>
+      </div>
+    `;
+
+    bindMapSegBar(body);
+    body.querySelector('#btn-world-open-cards')?.addEventListener('click', () => {
+      mapSubView = 'cards';
+      playSfx('click');
+      renderFullPage();
+    });
+    body.querySelector('#btn-enter-zone-road')?.addEventListener('click', () => {
+      mapSubView = 'road';
+      playSfx('click');
+      renderFullPage();
+    });
+
+    const vp = body.querySelector('#world-map-vp');
+    if (vp) {
+      // 기본 스크롤을 현재 선택된 조닝 근처로 자연스럽게 맞춤 (초원/사막 남부 -> 북부 화산/균열 이동 체감!)
+      const focusZ = ZONE_META[mapZoneSel] || ZONE_META[0];
+      vp.scrollLeft = Math.max(0, (focusZ.wx / 100) * 510 - vp.clientWidth * 0.5);
+      vp.scrollTop = Math.max(0, (focusZ.wy / 100) * 680 - vp.clientHeight * 0.55);
+
+      let dragState = null;
+      let movedDist = 0;
+      vp.addEventListener('pointerdown', (e) => {
+        dragState = { id: e.pointerId, sx: e.clientX, sy: e.clientY, sl: vp.scrollLeft, st: vp.scrollTop };
+        movedDist = 0;
+      });
+      vp.addEventListener('pointermove', (e) => {
+        if (!dragState || e.pointerId !== dragState.id) return;
+        const dx = e.clientX - dragState.sx;
+        const dy = e.clientY - dragState.sy;
+        movedDist = Math.max(movedDist, Math.hypot(dx, dy));
+        if (movedDist > 4) {
+          vp.scrollLeft = dragState.sl - dx;
+          vp.scrollTop = dragState.st - dy;
+        }
+      });
+      const endDrag = () => { dragState = null; };
+      vp.addEventListener('pointerup', endDrag);
+      vp.addEventListener('pointercancel', endDrag);
+
+      body.querySelectorAll('[data-world-zone]').forEach((pin) => {
+        pin.addEventListener('click', (e) => {
+          if (movedDist > 10) {
+            e.preventDefault();
+            return;
+          }
+          const zIdx = Number(pin.dataset.worldZone);
+          mapZoneSel = zIdx;
+          const frontierInZone = Math.max(1, Math.min(20, cleared - zIdx * 20 + 1));
+          mapStageSel = frontierInZone;
+          mapSubView = 'road';
+          playSfx('click');
+          renderFullPage();
+        });
+      });
+    }
+    return;
+  }
+
+  if (mapSubView === 'cards') {
+    const pity = uiState.cardPity || 0;
+    const pityPct = Math.min(100, Math.round((pity / 20) * 100));
+    body.innerHTML = `
+      ${modeSegHtml}
+      <div class="card-shrine-banner">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="game-stroke" style="font-size:15px;color:#fde047;">봉인 펫 카드팩 소환 제단</span>
+          <span class="habby-pill stage game-stroke" style="font-size:10.5px;">보스·밀봉 천장 ${pity} / 20장</span>
+        </div>
+        <div style="font-size:11px;color:#e2e8f0;font-family:'Pretendard',sans-serif;line-height:1.32;">
+          스테이지 보스를 클리어해 모은 조닝별 펫 카드를 한 번에 개봉하세요! 중복 카드는 자동으로 1~5성 승급됩니다.
+        </div>
+        <div class="exp-bar-shell" style="height:18px;">
+          <div style="height:100%;width:${Math.max(8, pityPct)}%;background:linear-gradient(90deg,#38bdf8,#a855f7,#ec4899,#fde047);border-radius:999px;"></div>
+          <div class="game-stroke" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:10.5px;color:#fff;">
+            20장 개봉마다 상위 보스 미니어처 & 밀봉(거래가능) 카드 100% 확정!
+          </div>
+        </div>
+        <button id="btn-bulk-open-all" class="juicy-btn ${totalCards > 0 ? 'gem' : 'slate'}" style="width:100%;font-size:15px;padding:10px 12px;">
+          <img class="ico-md" src="./assets/cardpack_6.png?v=7" alt="" />
+          ${totalCards > 0 ? `모아둔 전 조닝 카드팩 한번에 다 까기!! (총 ${totalCards}장)` : '보유 카드팩 0장 — 보스를 클리어해 카드를 모아오세요!'}
+        </button>
+      </div>
+
+      <div class="pack-grid-7" style="overflow-y:auto;padding-right:2px;">
+        ${ZONE_META.map((z) => {
+          const cnt = petCards[z.z] || 0;
+          return `
+            <div class="pack-card-box ${cnt > 0 ? 'has-cards' : ''}">
+              <img class="pack-art" src="./assets/cardpack_${z.z}.png?v=7" alt="" />
+              <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;">
+                <div class="game-stroke" style="font-size:11.5px;color:#fde047;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">[${z.code}] ${z.packName}</div>
+                <div style="font-size:10.5px;color:${cnt > 0 ? '#4ade80' : '#94a3b8'};">보유: <b>${cnt}장</b></div>
+                <button class="juicy-btn ${cnt > 0 ? 'green' : 'slate'} sm open-zone-pack-btn" data-pz="${z.z}" style="padding:3px 6px;font-size:10.5px;width:100%;">
+                  ${cnt > 0 ? `${cnt}장 전부 까기` : `${z.code}존 보스 드랍`}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+
+      <div class="bottom-inspector" style="padding:9px 11px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span class="game-stroke" style="font-size:13px;color:#f472b6;">크리스탈 신화 펫 카드 즉시 소환</span>
+          <span style="font-size:10.5px;color:#fde68a;">최고 해금 [${uiState.highZone}존+] 상위 등급 확률업!</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1.35fr;gap:6px;">
+          <button id="btn-prem-card-1" class="juicy-btn blue sm">
+            <img class="ico-inline" src="./assets/ui_6.png" alt="" /> 1장 소환 (150젬)
+          </button>
+          <button id="btn-prem-card-10" class="juicy-btn gold sm">
+            <img class="ico-inline" src="./assets/ui_6.png" alt="" /> 10연차 한번에 까기 (1,350젬)
+          </button>
+        </div>
+      </div>
+    `;
+
+    bindMapSegBar(body);
+    body.querySelector('#btn-bulk-open-all')?.addEventListener('click', () => {
+      wasm.sim_open_pet_cards?.(255, 30);
+      syncUiSnapshot();
+      saveProgress();
+      updateHudAndMonitor(curFps, avgStepMs);
+      renderFullPage();
+    });
+    body.querySelectorAll('.open-zone-pack-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const pz = Number(btn.dataset.pz);
+        if ((petCards[pz] || 0) <= 0) {
+          mapZoneSel = pz;
+          mapStageSel = Math.max(1, Math.min(20, cleared - pz * 20 + 1));
+          mapSubView = 'road';
+          playSfx('click');
+          renderFullPage();
+          return;
+        }
+        wasm.sim_open_pet_cards?.(pz, 30);
+        syncUiSnapshot();
+        saveProgress();
+        updateHudAndMonitor(curFps, avgStepMs);
+        renderFullPage();
+      });
+    });
+    body.querySelector('#btn-prem-card-1')?.addEventListener('click', () => {
+      wasm.sim_open_premium_cards?.(0);
+      syncUiSnapshot();
+      saveProgress();
+      updateHudAndMonitor(curFps, avgStepMs);
+      renderFullPage();
+    });
+    body.querySelector('#btn-prem-card-10')?.addEventListener('click', () => {
+      wasm.sim_open_premium_cards?.(1);
+      syncUiSnapshot();
+      saveProgress();
+      updateHudAndMonitor(curFps, avgStepMs);
+      renderFullPage();
+    });
+    return;
+  }
+
+  // ===== mapSubView === 'road': 조닝별 컨셉 배경 위 그래픽 '돌다리(Stepping-Stone)' 20단계 길 & 몬스터/난이도 상세 인스펙터 =====
   const selSerial = mapZoneSel * 20 + mapStageSel;
   const selUnlocked = uiState.sandboxUnlock || selSerial <= cleared + 1;
   const selCleared = selSerial <= cleared;
   const bossId = getStageBossId(mapZoneSel, mapStageSel);
   const bossSpec = uiState.catalog[bossId] || uiState.catalog[0];
+  const recLv = calcStageRecLv(mapZoneSel, mapStageSel);
+  const diffInfo = calcStageDifficultyInfo(recLv, uiState.lv || 1, mapZoneSel);
+  const keyMobIds = getStageKeyMonsters(mapZoneSel, mapStageSel);
+  const cardMin = 1 + (mapStageSel % 5 === 0 ? 1 : 0) + (mapStageSel === 20 ? 1 : 0);
+  const cardMax = cardMin + 2;
 
-  const zoneTabsHtml = `
-    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;">
-      ${ZONE_META.map((z) => {
-        const zStart = z.z * 20 + 1;
-        const zEnd = (z.z + 1) * 20;
-        const zUnlocked = uiState.sandboxUnlock || zStart <= cleared + 1;
-        const zCleared = cleared >= zEnd;
-        const active = z.z === mapZoneSel;
-        return `
-          <button class="juicy-btn ${active ? 'gold' : (zUnlocked ? 'blue' : 'slate')} sm map-zone-btn" data-mz="${z.z}" style="padding:5px 2px;font-size:11.5px;position:relative;">
-            ${z.code}존
-            ${!zUnlocked ? '<img src="./assets/kit_1.png" style="width:12px;height:12px;vertical-align:-2px;" alt="" />' : (zCleared ? '<img src="./assets/kit_2.png" style="width:12px;height:12px;vertical-align:-2px;" alt="" />' : '')}
-          </button>
-        `;
-      }).join('')}
-    </div>
-  `;
+  const stoneCoord = (st) => ({
+    xPct: Math.round(50 + Math.sin((st - 1) * 0.72) * 28),
+    yPx: 1048 - (st - 1) * 51,
+  });
 
-  const stageNodesHtml = Array.from({ length: 20 }, (_, i) => {
+  const bridgePebbles = [];
+  for (let st = 1; st < 20; st++) {
+    const p1 = stoneCoord(st);
+    const p2 = stoneCoord(st + 1);
+    const nextOpen = uiState.sandboxUnlock || (mapZoneSel * 20 + st + 1) <= cleared + 1;
+    for (const t of [0.35, 0.68]) {
+      const bx = p1.xPct + (p2.xPct - p1.xPct) * t;
+      const by = p1.yPx + (p2.yPx - p1.yPx) * t;
+      bridgePebbles.push(
+        `<img class="stone-bridge-pebble ${nextOpen ? '' : 'locked-pebble'}" src="./assets/stone_1.png?v=7" style="left:${bx.toFixed(1)}%;top:${Math.round(by)}px;" alt="" />`
+      );
+    }
+  }
+
+  const stonesHtml = Array.from({ length: 20 }, (_, i) => {
     const st = i + 1;
     const ser = mapZoneSel * 20 + st;
     const isCleared = ser <= cleared;
     const isFrontier = !isCleared && ser === cleared + 1;
     const isUnlocked = uiState.sandboxUnlock || isCleared || isFrontier;
     const isBoss = st % 5 === 0;
-    const cls = [
-      'stage-node-btn',
-      isCleared ? 'cleared' : (isFrontier ? 'frontier' : (isUnlocked ? '' : 'locked')),
-      st === mapStageSel ? 'selected' : '',
-    ].join(' ');
+    const isSelected = st === mapStageSel;
+    const pos = stoneCoord(st);
+
+    let stoneIdx = 0;
+    if (st === 20) stoneIdx = 4;
+    else if (st % 5 === 0) stoneIdx = 3;
+    else if (!isUnlocked) stoneIdx = 0;
+    else if (isFrontier) stoneIdx = 2;
+    else if (isCleared) stoneIdx = 1;
+    else stoneIdx = 2;
+
+    const stBossId = getStageBossId(mapZoneSel, st);
+    const topActorHtml = isSelected
+      ? `<img class="stone-top-actor" src="./assets/class_${uiState.playerClass}.png?v=7" alt="" />`
+      : (isBoss ? `<img class="stone-top-actor" src="./assets/pet_${stBossId}.png?v=7" style="${isUnlocked ? '' : 'filter:brightness(0.55);'}" alt="" />` : '');
+    const cornerBadge = isCleared
+      ? '<img class="stone-corner-ico" src="./assets/kit_2.png" alt="" />'
+      : (!isUnlocked ? '<img class="stone-corner-ico" src="./assets/kit_1.png" alt="" />' : '');
+
     return `
-      <button class="${cls}" data-mst="${st}">
-        <span class="game-stroke" style="font-size:13px;">${zm.code}-${st}</span>
-        ${isBoss ? '<img src="./assets/zone_8.png" style="width:15px;height:15px;object-fit:contain;" alt="" />' : `<span style="font-size:9px;color:${isUnlocked ? '#bae6fd' : '#64748b'};">${isFrontier ? '도전!' : (isCleared ? '클리어' : '잠금')}</span>`}
-        ${isCleared ? '<img src="./assets/kit_2.png" style="position:absolute;top:-4px;right:-4px;width:15px;height:15px;" alt="" />' : (!isUnlocked ? '<img src="./assets/kit_1.png" style="position:absolute;top:-4px;right:-4px;width:14px;height:14px;" alt="" />' : '')}
+      <button class="stepping-stone-node ${isBoss ? 'boss-stone' : ''} ${isSelected ? 'selected-stone' : ''}" data-mst="${st}" style="left:${pos.xPct}%;top:${pos.yPx}px;">
+        ${topActorHtml}
+        <img class="stone-plat-img" src="./assets/stone_${stoneIdx}.png?v=7" style="${!isUnlocked && isBoss ? 'filter:grayscale(0.65) brightness(0.75);' : ''}" alt="" />
+        ${cornerBadge}
+        <span class="stone-num-pill game-stroke">${zm.code}-${st}${st === 20 ? ' 군주' : (isBoss ? ' 보스' : '')}</span>
       </button>
     `;
   }).join('');
 
   body.innerHTML = `
-    ${zoneTabsHtml}
-
-    <div class="campaign-island-banner">
-      <div style="display:flex;flex-direction:column;align-items:center;">
-        <img src="./assets/zone_${zm.z}.png" style="width:116px;height:116px;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(0,0,0,0.55));animation:heroFloat 2.8s ease-in-out infinite;" alt="" />
-        <span class="habby-pill stage game-stroke" style="font-size:10.5px;margin-top:-6px;">권장 ${zm.rec}</span>
+    ${modeSegHtml}
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+      <button id="btn-back-worldmap" class="juicy-btn blue sm" style="padding:4px 9px;font-size:11.5px;">
+        <img class="ico-inline" src="./assets/zone_0.png" alt="" /> 대륙 월드맵
+      </button>
+      <div class="game-stroke" style="font-size:13.5px;color:#fde047;text-align:right;">
+        ${zm.title} <span style="font-size:11px;color:#fda4af;">(${zm.dangerLabel})</span>
       </div>
-      <div style="display:flex;flex-direction:column;gap:5px;min-width:0;">
-        <div class="game-stroke" style="font-size:16.5px;color:#fde047;">${zm.title}</div>
-        <div class="game-stroke" style="font-size:14px;color:#fff;">
-          선택 단계: [${zm.code}-${mapStageSel}] ${mapStageSel === 20 ? '(조닝 군주 결전)' : (mapStageSel % 5 === 0 ? '(중간 보스전)' : '(일반 웨이브 + 보스)')}
+    </div>
+
+    <div id="stone-road-vp" class="stone-road-viewport" style="background-image:url('./assets/road_bg_${zm.z}.jpg?v=7');">
+      <div class="stone-road-canvas">
+        <div class="stone-road-shade"></div>
+        ${bridgePebbles.join('')}
+        ${stonesHtml}
+      </div>
+    </div>
+
+    <div class="bottom-inspector" style="padding:9px 11px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;gap:6px;">
+        <div class="game-stroke" style="font-size:14.5px;color:#fde047;">
+          [${zm.code}-${mapStageSel}] ${mapStageSel === 20 ? '조닝 최종 군주 제단' : (mapStageSel % 5 === 0 ? '중간 보스 수호석' : '돌다리 돌파 전장')}
+          <span style="font-size:11.5px;color:#93c5fd;">(권장 Lv.${recLv})</span>
         </div>
-        <div style="display:flex;align-items:center;gap:7px;background:rgba(15,23,42,0.85);border:2px solid var(--ink);border-radius:12px;padding:4px 8px;">
-          <img src="./assets/pet_${bossId}.png" style="width:34px;height:34px;object-fit:contain;" alt="" />
+        <span class="habby-pill game-stroke" style="font-size:11px;border-color:${diffInfo.color};color:${diffInfo.color};">
+          ${diffInfo.tag}
+        </span>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr auto;gap:7px;align-items:center;background:rgba(13,19,34,0.88);border:2px solid var(--ink);border-radius:13px;padding:6px 8px;margin-bottom:6px;">
+        <div style="display:flex;align-items:center;gap:7px;min-width:0;">
+          <div class="sq-slot rar-${bossSpec.grade}" style="width:44px;height:44px;flex-shrink:0;cursor:default;">
+            <img class="slot-art" src="./assets/pet_${bossId}.png?v=7" style="width:36px;height:36px;" alt="" />
+          </div>
           <div style="min-width:0;">
-            <div style="font-size:10px;color:#f472b6;">스테이지 수호 보스 (격파 시 포획 기회!)</div>
-            <div class="game-stroke" style="font-size:12.5px;color:#fde047;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(bossSpec.name)}</div>
+            <div style="font-size:10px;color:#f472b6;">수호 보스 · ${escHtml(bossSpec.elem)}/${escHtml(bossSpec.role)}</div>
+            <div class="game-stroke" style="font-size:12.5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(bossSpec.name)}</div>
+            <div style="font-size:10px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">고유기: ${escHtml(bossSpec.skill)}</div>
           </div>
         </div>
+        <div style="display:flex;flex-direction:column;align-items:center;background:rgba(88,28,135,0.45);border:1.5px solid #fde047;border-radius:11px;padding:3px 7px;">
+          <img src="./assets/cardpack_${zm.z}.png?v=7" style="width:28px;height:28px;object-fit:contain;" alt="" />
+          <span class="game-stroke" style="font-size:9.5px;color:#fde047;">+${cardMin}~${cardMax}장 드랍</span>
+        </div>
       </div>
-    </div>
 
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:0 2px;">
-      <span class="game-stroke" style="font-size:13px;">단계별 캠페인 해금 맵 (보스 격파 시 다음 단계 오픈)</span>
-      <span style="font-size:11px;color:#4ade80;font-family:'Pretendard',sans-serif;">총 진행도: ${cleared}/140 단계</span>
-    </div>
-
-    <div class="stage-grid-20">${stageNodesHtml}</div>
-
-    <div class="bottom-inspector">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-        <span style="font-size:11.5px;color:#93c5fd;font-family:'Pretendard',sans-serif;">서식 몬스터 (${zm.pool.length}종 출현 · 전종 포획 가능)</span>
-        <span style="font-size:11px;color:#fde047;" class="game-stroke">${selCleared ? '반복 파밍 가능' : (selUnlocked ? '신규 돌파 가능!' : '선행 클리어 필요')}</span>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+        <span style="font-size:10.5px;color:#93c5fd;font-family:'Pretendard',sans-serif;">주요 출현 몬스터 (${escHtml(diffInfo.desc)})</span>
       </div>
-      <div style="display:flex;gap:5px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px;">
-        ${zm.pool.slice(0, 8).map((pid) => `
-          <div class="sq-slot rar-${zm.code}" style="width:40px;height:40px;flex-shrink:0;cursor:default;">
-            <img class="slot-art" src="./assets/pet_${pid}.png" style="width:30px;height:30px;" alt="" />
-          </div>
-        `).join('')}
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:7px;">
+        ${keyMobIds.map((pid) => {
+          const mSp = uiState.catalog[pid] || uiState.catalog[0];
+          return `
+            <div class="sq-slot rar-${zm.code}" style="width:100%;height:50px;flex-direction:column;gap:1px;cursor:default;padding:2px;">
+              <img class="slot-art" src="./assets/pet_${pid}.png?v=7" style="width:30px;height:30px;" alt="" />
+              <span class="game-stroke" style="font-size:8.5px;max-width:95%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(mSp.name)}</span>
+            </div>
+          `;
+        }).join('')}
       </div>
-      <button id="btn-launch-stage" class="juicy-btn ${selUnlocked ? 'green' : 'slate'}" style="width:100%;font-size:15px;">
+
+      <button id="btn-launch-stage" class="juicy-btn ${selUnlocked ? 'green' : 'slate'}" style="width:100%;font-size:14.5px;padding:8px 12px;">
         <img class="ico-md" src="./assets/${selUnlocked ? 'ui_2.png' : 'kit_1.png'}" alt="" />
-        ${selUnlocked ? `[${zm.code}-${mapStageSel}] 스테이지 전투 출격!` : `이전 단계 클리어 시 [${zm.code}-${mapStageSel}] 해금`}
+        ${selUnlocked ? `[${zm.code}-${mapStageSel}] 돌다리 스테이지 출격! (${selCleared ? '카드 파밍' : '첫 클리어 카드+1'})` : `선행 돌다리 클리어 시 [${zm.code}-${mapStageSel}] 해금`}
       </button>
     </div>
   `;
 
-  body.querySelectorAll('.map-zone-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      mapZoneSel = Number(btn.dataset.mz);
-      mapStageSel = 1;
-      playSfx('click');
-      renderFullPage();
-    });
+  bindMapSegBar(body);
+  const roadVp = body.querySelector('#stone-road-vp');
+  if (roadVp) {
+    const selPos = stoneCoord(mapStageSel);
+    roadVp.scrollTop = Math.max(0, selPos.yPx - roadVp.clientHeight * 0.52);
+  }
+
+  body.querySelector('#btn-back-worldmap')?.addEventListener('click', () => {
+    mapSubView = 'world';
+    playSfx('click');
+    renderFullPage();
   });
 
   body.querySelectorAll('[data-mst]').forEach((btn) => {
@@ -1647,7 +2125,7 @@ function renderCampaignMapPage(body) {
   body.querySelector('#btn-launch-stage')?.addEventListener('click', () => {
     if (!selUnlocked) {
       playSfx('click');
-      showToast('이전 스테이지 보스를 먼저 격파해 해금하세요!');
+      showToast('이전 돌다리 스테이지 보스를 먼저 클리어해 해금하세요!');
       return;
     }
     wasm.sim_set_zone_stage(mapZoneSel, mapStageSel);
@@ -1655,6 +2133,16 @@ function renderCampaignMapPage(body) {
     syncUiSnapshot();
     saveProgress();
     switchTab('battle');
+  });
+}
+
+function bindMapSegBar(body) {
+  body.querySelectorAll('[data-map-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      mapSubView = btn.dataset.mapView;
+      playSfx('click');
+      renderFullPage();
+    });
   });
 }
 
@@ -1691,7 +2179,7 @@ function renderPokedexWorldPage(body) {
             <img src="./assets/shop_13.png" style="width:28px;height:28px;object-fit:contain;" alt="" />
             <div style="min-width:0;">
               <div class="game-stroke" style="font-size:12px;color:#fde047;">${escHtml(nextColl.title)} (${nextColl.cur}/${nextColl.req}종)</div>
-              <div style="font-size:10px;color:#93c5fd;font-family:'Pretendard',sans-serif;">영구 공+${nextColl.atkPct}% · 포획+${nextColl.capPct}% · +${nextColl.gems} 크리스탈</div>
+              <div style="font-size:10px;color:#93c5fd;font-family:'Pretendard',sans-serif;">영구 공+${nextColl.atkPct}% · 카드운+${nextColl.capPct}% · +${nextColl.gems} 크리스탈</div>
             </div>
           </div>
           <button id="btn-claim-coll" class="juicy-btn ${collReady ? 'green' : 'slate'} sm" data-cidx="${nextColl.idx}" style="white-space:nowrap;">
@@ -1710,7 +2198,7 @@ function renderPokedexWorldPage(body) {
         ${filtered.map((c) => `
           <div class="dex-tile sq-slot rar-${c.grade} ${c.id === selectedDexId ? 'selected' : ''}" data-dex-id="${c.id}" style="width:100%;height:auto;">
             <span class="slot-tier-tag">${c.boss ? `${c.grade}보스` : `#${c.id + 1}`}</span>
-            <img class="pet-art" src="./assets/pet_${c.id}.png" style="${c.caught ? '' : 'filter:brightness(0.45) grayscale(0.55);'}" alt="" />
+            <img class="pet-art" src="./assets/pet_${c.id}.png?v=7" style="${c.caught ? '' : 'filter:brightness(0.45) grayscale(0.55);'}" alt="" />
             ${c.caught ? '<img src="./assets/kit_2.png" style="position:absolute;bottom:3px;right:3px;width:17px;height:17px;" alt="" />' : ''}
           </div>
         `).join('')}
@@ -1718,7 +2206,7 @@ function renderPokedexWorldPage(body) {
       <div class="bottom-inspector">
         <div style="display:flex;gap:10px;align-items:center;">
           <div class="sq-slot rar-${sp.grade}" style="width:54px;height:54px;flex-shrink:0;cursor:default;">
-            <img class="slot-art" src="./assets/pet_${sp.id}.png" alt="" />
+            <img class="slot-art" src="./assets/pet_${sp.id}.png?v=7" alt="" />
           </div>
           <div style="flex:1;min-width:0;">
             <div style="font-size:10.5px;color:#67e8f9;font-family:'Pretendard',sans-serif;">[${sp.grade}등급] ${escHtml(sp.role)} · ${escHtml(sp.elem)} · 출현: ${habitatMeta.code}존</div>
@@ -1730,7 +2218,7 @@ function renderPokedexWorldPage(body) {
           <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;">
             ${[0, 1, 2].map((slot) => `
               <button class="juicy-btn gem sm dex-grant-btn" data-slot="${slot}">
-                [샌드박스] 슬롯${slot + 1} 배치
+                슬롯${slot + 1} 즉시배치
               </button>
             `).join('')}
           </div>
@@ -1740,8 +2228,8 @@ function renderPokedexWorldPage(body) {
           </button>
         ` : `
           <button id="btn-dex-go-habitat" class="juicy-btn blue sm" data-hz="${habitatZoneIdx}" style="width:100%;margin-top:8px;">
-            <img class="ico-inline" src="./assets/zone_${habitatZoneIdx}.png" alt="" />
-            서식지 [${habitatMeta.title}] 캠페인으로 포획 출격
+            <img class="ico-inline" src="./assets/cardpack_${habitatZoneIdx}.png?v=7" alt="" />
+            서식지 [${habitatMeta.title}] 돌다리 보스 카드팩 파밍 이동
           </button>
         `}
       </div>
@@ -1793,6 +2281,7 @@ function renderPokedexWorldPage(body) {
     body.querySelector('#btn-dex-go-habitat')?.addEventListener('click', (e) => {
       mapZoneSel = Number(e.currentTarget.dataset.hz);
       mapStageSel = 1;
+      mapSubView = 'road';
       switchTab('map');
     });
   } else {
@@ -1804,15 +2293,15 @@ function renderPokedexWorldPage(body) {
       <div style="background:rgba(15,23,42,0.84);border:2.5px solid var(--ink);border-radius:16px;padding:8px 10px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
           <span class="game-stroke" style="font-size:13px;color:#fde047;">
-            <img class="ico-inline" src="./assets/shop_14.png" alt="" /> 실시간 조련사 밀봉 펫 거래소
+            <img class="ico-inline" src="./assets/shop_14.png" alt="" /> 실시간 조련사 밀봉 펫 카드 거래소
           </span>
-          <span style="font-size:10.5px;color:#93c5fd;">마스터 봉인구 개체 직거래</span>
+          <span style="font-size:10.5px;color:#93c5fd;">카드팩 밀봉 개체 직거래</span>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
           ${marketList.map((m) => `
             <div style="background:#11192d;border:2px solid var(--ink);border-radius:12px;padding:6px 7px;display:flex;flex-direction:column;gap:4px;">
               <div style="display:flex;align-items:center;gap:6px;">
-                <img src="./assets/pet_${m.species}.png" style="width:32px;height:32px;object-fit:contain;" alt="" />
+                <img src="./assets/pet_${m.species}.png?v=7" style="width:32px;height:32px;object-fit:contain;" alt="" />
                 <div style="min-width:0;">
                   <div class="game-stroke" style="font-size:11.5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">[${m.grade}] ${escHtml(m.name)} ${m.stage}성</div>
                   <div style="font-size:9.5px;color:#94a3b8;">판매자: ${escHtml(m.seller)}</div>
@@ -1833,18 +2322,18 @@ function renderPokedexWorldPage(body) {
       <div style="display:flex;flex-direction:column;gap:6px;max-height:190px;overflow-y:auto;">
         ${list.length === 0 ? `
           <div class="stat-up-row" style="justify-content:center;padding:14px;color:#94a3b8;font-size:11.5px;">
-            보관 중인 펫이 없습니다. 보스전에서 [마스터 봉인구]로 포획해 거래소에 매각해 보세요!
+            보관 중인 펫이 없습니다. 로비 [카드까기]에서 펫 카드팩을 한번에 개봉해 보세요!
           </div>
         ` : list.map((p) => `
           <div class="stat-up-row" style="padding:6px 9px;">
             <div style="display:flex;align-items:center;gap:8px;">
               <div class="sq-slot rar-${p.grade}" style="width:44px;height:44px;cursor:default;">
-                <img class="slot-art" src="./assets/pet_${p.species}.png" style="width:34px;height:34px;" alt="" />
+                <img class="slot-art" src="./assets/pet_${p.species}.png?v=7" style="width:34px;height:34px;" alt="" />
               </div>
               <div>
                 <div class="game-stroke" style="font-size:12.5px;">[${p.grade}] ${escHtml(p.name)} ${p.stage}성</div>
                 <div style="font-size:10px;color:${p.tradeable ? '#4ade80' : '#94a3b8'};font-family:'Pretendard',sans-serif;">
-                  ${p.tradeable ? '마스터 봉인구 [거래가능]' : '일반 포획 [귀속]'}
+                  ${p.tradeable ? '카드팩 밀봉 [거래가능]' : '일반 개봉 [귀속]'}
                 </div>
               </div>
             </div>
@@ -1857,7 +2346,7 @@ function renderPokedexWorldPage(body) {
       </div>
       <div class="bottom-inspector">
         <div style="display:flex;align-items:center;gap:10px;">
-          <img src="./assets/pet_98.png" style="width:48px;height:48px;object-fit:contain;" alt="" />
+          <img src="./assets/pet_98.png?v=7" style="width:48px;height:48px;object-fit:contain;" alt="" />
           <div style="flex:1;">
             <div class="game-stroke" style="font-size:14px;color:#fde047;">월드 보스 레이드: 일식의 마룡왕 바하무트</div>
             <div style="font-size:11px;color:#cbd5e1;font-family:'Pretendard',sans-serif;">최고 누적 피해: ${Number(uiState.bestWbDmg).toLocaleString()} · 5성 진화의 돌 대량 획득</div>
@@ -1942,7 +2431,7 @@ function renderShopPage(body) {
           <img src="./assets/shop_6.png" style="width:44px;height:44px;object-fit:contain;" alt="" />
           <div>
             <div class="game-stroke" style="font-size:14.5px;color:#fde047;">오늘의 무료 조련사 보급품</div>
-            <div style="font-size:11px;color:#e2e8f0;font-family:'Pretendard',sans-serif;">+150 크리스탈 · +5,000 골드 · 상급 포획구 +3개</div>
+            <div style="font-size:11px;color:#e2e8f0;font-family:'Pretendard',sans-serif;">+150 크리스탈 · +5,000 골드 · 조닝 펫 카드팩 +3장</div>
           </div>
         </div>
         <button id="btn-daily-free" class="juicy-btn ${sh.dailyFree ? 'green' : 'slate'} sm">
@@ -1952,20 +2441,20 @@ function renderShopPage(body) {
 
       <div style="background:rgba(15,23,42,0.88);border:2.5px solid var(--ink);border-radius:18px;padding:10px 11px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
-          <span class="game-stroke" style="font-size:13.5px;color:#f472b6;">신화 변이 장비 & 마스터 봉인구 천장 보급</span>
+          <span class="game-stroke" style="font-size:13.5px;color:#f472b6;">신화 변이 장비 & 상위존 카드팩 천장 보급</span>
           <span class="habby-pill stage game-stroke" style="font-size:11px;">확정 천장 ${sh.pity} / 10회</span>
         </div>
         <div class="exp-bar-shell" style="height:20px;margin-bottom:9px;">
           <div style="height:100%;width:${Math.max(8, pityPct)}%;background:linear-gradient(90deg,#2563eb,#9333ea,#db2777);border-radius:999px;"></div>
           <div class="game-stroke" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fde047;">
-            10회마다 [신화 변이 장비 + 마스터 봉인구] 확정!
+            10회마다 [신화 변이 장비 + 상위존 카드팩] 확정!
           </div>
         </div>
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;">
           <div style="background:#131d35;border:2px solid #64748b;border-radius:15px;padding:8px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px;">
             <img src="./assets/shop_4.png" style="width:52px;height:52px;object-fit:contain;" alt="" />
             <div class="game-stroke" style="font-size:12px;">일반 전리품 상자</div>
-            <div style="font-size:10px;color:#cbd5e1;">현재존 장비 + 포획구2</div>
+            <div style="font-size:10px;color:#cbd5e1;">현재존 장비 + 카드팩2</div>
             <button class="juicy-btn gold sm open-chest-btn" data-ck="0" style="width:100%;font-size:11px;">3,500 G</button>
           </div>
           <div style="background:#1e1b4b;border:2px solid #c084fc;border-radius:15px;padding:8px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px;">
@@ -1984,21 +2473,26 @@ function renderShopPage(body) {
       </div>
 
       <div class="bottom-inspector">
-        <div class="game-stroke" style="font-size:13.5px;color:#67e8f9;margin-bottom:7px;">몬스터 포획구 직영 패키지</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;">
+          <span class="game-stroke" style="font-size:13.5px;color:#67e8f9;">조닝별 봉인 펫 카드팩 직영 패키지</span>
+          <button id="btn-shop-go-cards" class="juicy-btn gem sm" style="padding:3px 8px;font-size:10.5px;">
+            카드소환소 (${uiState.totalCards || 0}장)
+          </button>
+        </div>
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
           <button class="juicy-btn slate sm buy-ball-btn" data-bt="0" style="display:flex;flex-direction:column;align-items:center;gap:3px;">
-            <img src="./assets/ui_8.png" style="width:26px;height:26px;object-fit:contain;" alt="" />
-            <span>일반구 x5</span>
+            <img src="./assets/cardpack_${uiState.zone || 0}.png?v=7" style="width:28px;height:28px;object-fit:contain;" alt="" />
+            <span>현재존 팩 x3</span>
             <span style="color:#fde047;font-size:10.5px;">1,800 G</span>
           </button>
           <button class="juicy-btn blue sm buy-ball-btn" data-bt="1" style="display:flex;flex-direction:column;align-items:center;gap:3px;">
-            <img src="./assets/ui_9.png" style="width:26px;height:26px;object-fit:contain;" alt="" />
-            <span>상급구 x3</span>
+            <img src="./assets/cardpack_3.png?v=7" style="width:28px;height:28px;object-fit:contain;" alt="" />
+            <span>해금존 팩 x5</span>
             <span style="color:#fde047;font-size:10.5px;">4,800 G</span>
           </button>
           <button class="juicy-btn gem sm buy-ball-btn" data-bt="2" style="display:flex;flex-direction:column;align-items:center;gap:3px;">
-            <img src="./assets/ui_10.png" style="width:26px;height:26px;object-fit:contain;" alt="" />
-            <span>마스터봉인 x3</span>
+            <img src="./assets/cardpack_6.png?v=7" style="width:28px;height:28px;object-fit:contain;" alt="" />
+            <span>상위존 팩 x4</span>
             <span style="color:#fde047;font-size:10.5px;">260 크리스탈</span>
           </button>
         </div>
@@ -2006,6 +2500,10 @@ function renderShopPage(body) {
     `;
 
     bindShopSubBar(body);
+    body.querySelector('#btn-shop-go-cards')?.addEventListener('click', () => {
+      mapSubView = 'cards';
+      switchTab('map');
+    });
     body.querySelector('#btn-daily-free')?.addEventListener('click', () => {
       wasm.sim_claim_daily_free?.();
       playSfx('capture_win');
@@ -2074,7 +2572,7 @@ function renderShopPage(body) {
                 무료: ${(t * 1200).toLocaleString()}G + 돌${2 + Math.floor(t / 3)} ${fDone ? '(수령됨)' : ''}
               </div>
               <div style="font-size:11px;color:${pDone ? '#4ade80' : '#f472b6'};">
-                프리미엄: +${t % 5 === 0 ? 180 : 65}젬${t % 4 === 0 ? '+봉인구' : ''} ${pDone ? '(수령됨)' : ''}
+                프리미엄: +${t % 5 === 0 ? 180 : 65}젬${t % 4 === 0 ? '+카드팩' : ''} ${pDone ? '(수령됨)' : ''}
               </div>
             </div>
           `;
@@ -2115,7 +2613,7 @@ function renderShopPage(body) {
               <div style="flex:1;min-width:0;">
                 <div class="game-stroke" style="font-size:13px;color:#fff;">${escHtml(m.title)} (${Math.min(m.prog, m.target)}/${m.target})</div>
                 <div style="font-size:11px;color:#93c5fd;font-family:'Pretendard',sans-serif;margin-top:2px;">
-                  보상: +${m.gems} 크리스탈 · 진화의 돌 +${m.stones}개 · 포획구 보너스
+                  보상: +${m.gems} 크리스탈 · 진화의 돌 +${m.stones}개 · 카드팩 보너스
                 </div>
               </div>
               <button class="juicy-btn ${m.claimed ? 'slate' : (done ? 'green' : 'slate')} sm claim-msn-btn" data-midx="${m.idx}">
@@ -2205,13 +2703,18 @@ function updateHudAndMonitor(fps, stepMs) {
     dodgeLbl.textContent = (uiState.dodgeCd || 0) > 0.05 ? `${uiState.dodgeCd.toFixed(1)}s` : '회피';
   }
 
-  // 상점·패스·미션 레드닷 & 인게임 콤보/극한회피/보스체력바 HUD
+  // 상점·패스·미션·카드팩 레드닷 & 인게임 콤보/극한회피/보스체력바 HUD
   const curSerial = uiState.zone * 20 + uiState.stage;
+  const totalCardsNow = uiState.totalCards || 0;
   document.getElementById('dot-hero').style.display = uiState.statPts > 0 ? 'block' : 'none';
   document.getElementById('dot-pets').style.display = uiState.evoStones >= 5 ? 'block' : 'none';
   document.getElementById('dot-gear').style.display = uiState.bagCount >= 2 ? 'block' : 'none';
   const dotMap = document.getElementById('dot-map');
-  if (dotMap) dotMap.style.display = (uiState.clearedSerial || 0) >= curSerial ? 'block' : 'none';
+  if (dotMap) dotMap.style.display = ((uiState.clearedSerial || 0) >= curSerial || totalCardsNow > 0) ? 'block' : 'none';
+  const quickCardsLbl = document.getElementById('lbl-quick-cards');
+  if (quickCardsLbl) quickCardsLbl.textContent = `카드소환 (${totalCardsNow})`;
+  const dotCards = document.getElementById('dot-cards');
+  if (dotCards) dotCards.style.display = totalCardsNow > 0 ? 'block' : 'none';
 
   const sh = uiState.shop;
   const anyMissionReady = (sh?.missions || []).some((m) => !m.claimed && m.prog >= m.target);
@@ -2243,7 +2746,7 @@ function updateHudAndMonitor(fps, stepMs) {
     if (bh && (uiState.mode === 0 || uiState.mode === 1 || uiState.mode === 3)) {
       bossHudEl.classList.remove('hidden');
       battlePageEl?.classList.add('has-boss-hud');
-      document.getElementById('boss-hud-ico').src = `./assets/pet_${bh.species}.png`;
+      document.getElementById('boss-hud-ico').src = `./assets/pet_${bh.species}.png?v=7`;
       const crownEl = bossHudEl.querySelector('.boss-crown-tag');
       if (crownEl) crownEl.src = `./assets/shop_${bh.elite === 2 ? 4 : 3}.png`;
       const prefix = bh.isBoss ? `[${bh.grade}보스]` : (bh.elite === 2 ? '[보물 고블린]' : '[현상금 엘리트]');
@@ -2355,8 +2858,14 @@ function updateHudAndMonitor(fps, stepMs) {
   if (clearModal) {
     if (uiState.mode === 4) {
       clearModal.classList.remove('hidden');
-      document.getElementById('clear-unlock-banner').textContent = uiState.unlockedLabel || '다음 스테이지 해금 완료!';
+      document.getElementById('clear-unlock-banner').textContent = uiState.unlockedLabel || '다음 돌다리 스테이지 해금 완료!';
       document.getElementById('clear-cap-result').textContent = uiState.captureMsg || '';
+      const packImg = document.getElementById('clear-cardpack-img');
+      if (packImg) packImg.src = `./assets/cardpack_${uiState.lastClearCardZone || 0}.png?v=7`;
+      const rwCardsEl = document.getElementById('clear-rw-cards');
+      if (rwCardsEl) rwCardsEl.textContent = `[${uiState.lastClearCardCode || 'D'}존 팩] +${uiState.lastClearCards || 1}장 획득!`;
+      const totCardsEl = document.getElementById('clear-total-cards');
+      if (totCardsEl) totCardsEl.textContent = `보유 ${uiState.totalCards || 0}장`;
       document.getElementById('clear-rw-gold').textContent = `+${Number(uiState.lastClearGold || 0).toLocaleString()}`;
       document.getElementById('clear-rw-stones').textContent = `+${uiState.lastClearStones || 1}`;
     } else {

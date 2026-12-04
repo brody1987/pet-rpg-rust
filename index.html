@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>몬스터=펫 & DNA 서바이버 v6.0 — 상용화 마스터 에디션</title>
-  <link rel="stylesheet" href="./styles.css?v=6" />
+  <title>몬스터=펫 & DNA 서바이버 v7.0 — 대륙 월드맵 · 돌다리 캠페인 · 카드팩 가챠 리마스터</title>
+  <link rel="stylesheet" href="./styles.css?v=7" />
 </head>
 <body>
   <button id="btn-toggle-studio" class="juicy-btn slate sm game-stroke" title="개발자 스튜디오 패널 접기/펼치기">
     스튜디오 접기
   </button>
   <div id="workbench">
-    <!-- 1. 모바일 전용 9:16 뷰포트 (코딩 그래픽 0% · 독립 풀사이즈 페이지 · 상용화 마스터 v6.0) -->
+    <!-- 1. 모바일 전용 9:16 뷰포트 (코딩 그래픽 0% · 상용 셀셰이딩 화풍 · 대륙 월드맵 & 카드팩 가챠 v7.0) -->
     <section id="mobile-device">
       <!-- [A] 전투 전용 풀페이지 (#battle-page) -->
       <main id="battle-page">
@@ -71,8 +71,12 @@
           </div>
         </header>
 
-        <!-- 좌측 상단 상용 퀵허브 (상점·패스·일일미션 진입 & 실시간 콤보·극한회피 배지!) -->
+        <!-- 좌측 상단 상용 퀵허브 (카드소환·상점·패스·일일미션 진입 & 실시간 콤보·극한회피 배지!) -->
         <div id="left-quick-hub">
+          <button id="btn-open-cards" class="juicy-btn blue sm quick-hub-btn">
+            <img class="ico-inline" src="./assets/cardpack_6.png" alt="" /> <span id="lbl-quick-cards">카드소환 (5)</span>
+            <span id="dot-cards" class="red-dot" style="display:none;"></span>
+          </button>
           <button id="btn-open-shop" class="juicy-btn gem sm quick-hub-btn">
             <img class="ico-inline" src="./assets/shop_5.png" alt="" /> 상점·패스
             <span id="dot-shop" class="red-dot" style="display:none;"></span>
@@ -173,22 +177,29 @@
           </div>
         </div>
 
-        <!-- 스테이지 클리어 정산 -> 캠페인 맵 로비 복귀 모달 (자동 난이도 상승 없음!) -->
+        <!-- [v7.0] 스테이지 보스 클리어 정산 -> 조닝 펫 카드팩 획득 & 로비 복귀 모달 -->
         <div id="stage-clear-overlay" class="hidden">
           <div class="habby-modal-card">
-            <div class="game-stroke" style="font-size:20px;color:#fde047;">스테이지 클리어 달성!</div>
-            <div id="clear-unlock-banner" class="game-stroke" style="font-size:13.5px;color:#4ade80;margin-top:3px;">다음 스테이지 해금 완료!</div>
-            <div style="margin:8px auto;width:118px;height:118px;display:flex;align-items:center;justify-content:center;">
-              <img src="./assets/zone_7.png" style="width:114px;height:114px;object-fit:contain;filter:drop-shadow(0 8px 12px rgba(0,0,0,0.6));" alt="" />
+            <div class="game-stroke" style="font-size:20px;color:#fde047;">보스 토벌 & 스테이지 클리어!</div>
+            <div id="clear-unlock-banner" class="game-stroke" style="font-size:13px;color:#4ade80;margin-top:3px;">다음 돌다리 스테이지 해금 완료!</div>
+            <div class="clear-cardpack-showcase">
+              <img id="clear-cardpack-img" src="./assets/cardpack_0.png" alt="card pack" />
+              <div class="clear-cardpack-badge game-stroke" id="clear-rw-cards">+3장 획득!</div>
             </div>
-            <div id="clear-cap-result" style="font-size:12.5px;color:#e2e8f0;font-family:'Pretendard',sans-serif;margin-bottom:8px;"></div>
-            <div style="display:flex;justify-content:center;gap:8px;margin-bottom:12px;">
+            <div id="clear-cap-result" style="font-size:12px;color:#fde68a;font-family:'Pretendard',sans-serif;margin-bottom:8px;line-height:1.35;"></div>
+            <div style="display:flex;justify-content:center;gap:7px;margin-bottom:11px;flex-wrap:wrap;">
               <span class="habby-pill game-stroke"><img class="ico-inline" src="./assets/ui_5.png" alt="" /><span id="clear-rw-gold">+850</span></span>
               <span class="habby-pill game-stroke"><img class="ico-inline" src="./assets/ui_7.png" alt="" /><span id="clear-rw-stones">+2</span></span>
+              <span class="habby-pill stage game-stroke"><img class="ico-inline" src="./assets/cardpack_6.png" alt="" /><span id="clear-total-cards">보유 8장</span></span>
             </div>
-            <button id="btn-exit-to-map" class="juicy-btn green" style="width:100%;font-size:15px;">
-              <img class="ico-md" src="./assets/zone_0.png" alt="" /> 캠페인 맵 로비로 나가기 (다음 단계 도전)
-            </button>
+            <div style="display:flex;flex-direction:column;gap:7px;">
+              <button id="btn-clear-open-cards" class="juicy-btn gem" style="width:100%;font-size:14.5px;">
+                <img class="ico-md" src="./assets/cardpack_6.png" alt="" /> 로비 카드소환소에서 한번에 까보기!
+              </button>
+              <button id="btn-exit-to-map" class="juicy-btn green sm" style="width:100%;font-size:13.5px;">
+                <img class="ico-inline" src="./assets/stone_2.png" alt="" /> 돌다리 스테이지 로비로 나가기 (계속 모으기)
+              </button>
+            </div>
           </div>
         </div>
 
@@ -250,6 +261,25 @@
         <div id="page-body"></div>
       </section>
 
+      <!-- [C] 로비 펫 카드팩 일괄 개봉('한번에 까기') 결과 쇼케이스 모달 -->
+      <div id="card-reveal-overlay" class="hidden">
+        <div class="habby-modal-card card-reveal-modal">
+          <div class="game-stroke" style="font-size:19px;color:#fde047;">봉인 펫 카드팩 개봉 결과!</div>
+          <div id="card-reveal-summary" style="font-size:11.5px;color:#67e8f9;font-family:'Pretendard',sans-serif;margin-top:2px;">
+            중복 카드는 자동으로 성급(1~5성)을 돌파하거나 진화의 돌로 환급됩니다
+          </div>
+          <div id="card-reveal-grid" class="card-reveal-grid"></div>
+          <div style="display:flex;gap:7px;margin-top:10px;">
+            <button id="btn-reveal-more" class="juicy-btn gem sm" style="flex:1;display:none;">
+              남은 카드 마저 까기!
+            </button>
+            <button id="btn-reveal-close" class="juicy-btn green sm" style="flex:1;font-size:13.5px;">
+              확인 · 로비 계속하기
+            </button>
+          </div>
+        </div>
+      </div>
+
       <!-- 하단 6탭 상용 모바일 네비게이션 독 (전용 '맵·로비' 탭 신설!) -->
       <nav id="habby-bottom-dock">
         <button class="dock-btn" data-tab="classes">
@@ -287,12 +317,12 @@
     <aside id="dev-monitor-panel">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <div>
-          <div class="game-stroke" style="font-size:18px;color:#fde047;">Rust 실시간 모니터링 & 상용화 마스터 스튜디오</div>
+          <div class="game-stroke" style="font-size:18px;color:#fde047;">Rust 실시간 모니터링 & 상용화 리마스터 스튜디오</div>
           <div style="font-size:12px;color:#94a3b8;font-family:'Pretendard',sans-serif;">
-            7대 바이옴 · 예고 패턴 & 극한 회피 · 3택1 전술 드래프트 · 천장 가챠 · 시즌패스 · 영구 세이브
+            대륙 월드맵 · 돌다리 20단계 로드맵 · 조닝 펫 카드팩 한번에 까기 · 셀셰이딩 화풍 리마스터
           </div>
         </div>
-        <span class="habby-pill stage game-stroke">v6.0 · MASTER</span>
+        <span class="habby-pill stage game-stroke">v7.0 · REMASTER</span>
       </div>
 
       <div class="kpi-row">
@@ -425,6 +455,6 @@
     </aside>
   </div>
 
-  <script type="module" src="./app.js?v=6"></script>
+      <script type="module" src="./app.js?v=7"></script>
 </body>
 </html>

@@ -792,8 +792,8 @@ html, body {
   background: url('./assets/kit_8.png') center/contain no-repeat;
 }
 
-/* 포획 모달 & 스테이지 클리어 모달 & 전술 드래프트 모달 & 패배 부활 모달 */
-#capture-overlay, #stage-clear-overlay, #tactic-draft-overlay, #defeat-overlay {
+/* 포획 모달 & 스테이지 클리어 모달 & 전술 드래프트 모달 & 패배 부활 모달 & 카드팩 개봉 모달 */
+#capture-overlay, #stage-clear-overlay, #tactic-draft-overlay, #defeat-overlay, #card-reveal-overlay {
   position: absolute;
   inset: 0;
   background: rgba(10, 14, 26, 0.84);
@@ -804,7 +804,10 @@ html, body {
   padding: 14px;
   z-index: 30;
 }
-#capture-overlay.hidden, #stage-clear-overlay.hidden, #tactic-draft-overlay.hidden, #defeat-overlay.hidden {
+#card-reveal-overlay {
+  z-index: 42;
+}
+#capture-overlay.hidden, #stage-clear-overlay.hidden, #tactic-draft-overlay.hidden, #defeat-overlay.hidden, #card-reveal-overlay.hidden {
   display: none;
 }
 
@@ -1239,4 +1242,373 @@ body.studio-collapsed #dev-monitor-panel {
   #workbench { padding: 0; }
   #mobile-device { width: 100vw; height: 100dvh; border: none; border-radius: 0; }
   #dev-monitor-panel, #btn-toggle-studio { display: none; }
+}
+
+/* ===== [v7.0] 그래픽 대륙 월드맵 & 돌다리 스테이지 로드맵 & 펫 카드팩 일괄 가챠 ===== */
+.clear-cardpack-showcase {
+  position: relative;
+  margin: 8px auto 10px;
+  width: 132px;
+  height: 132px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 24px;
+  background: radial-gradient(circle, rgba(250, 204, 21, 0.44) 0%, rgba(168, 85, 247, 0.22) 55%, rgba(15, 23, 42, 0) 75%);
+}
+.clear-cardpack-showcase img {
+  width: 118px;
+  height: 118px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.72));
+  animation: heroFloat 2.1s ease-in-out infinite;
+}
+.clear-cardpack-badge {
+  position: absolute;
+  bottom: -2px;
+  background: linear-gradient(90deg, #db2777, #9333ea);
+  border: 2.5px solid #fde047;
+  outline: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 2px 11px;
+  font-size: 13px;
+  color: #fff;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.55);
+}
+
+/* 1) 드래그/스크롤 가능한 일러스트 대륙 월드맵 */
+.world-map-viewport {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  min-height: 430px;
+  border-radius: 22px;
+  border: 3.5px solid var(--ink);
+  box-shadow: 0 6px 0 #090d18, inset 0 0 24px rgba(0, 0, 0, 0.75);
+  overflow: auto;
+  background: #0d1629;
+  cursor: grab;
+  scrollbar-width: thin;
+}
+.world-map-viewport:active {
+  cursor: grabbing;
+}
+.world-map-canvas {
+  position: relative;
+  width: 510px;
+  height: 680px;
+  background: url('./assets/world_map_v7.jpg?v=7') center/100% 100% no-repeat;
+}
+.world-map-floating-hint {
+  position: sticky;
+  top: 8px;
+  left: 8px;
+  z-index: 9;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 8px 0 0 8px;
+  background: rgba(12, 18, 34, 0.88);
+  border: 2px solid #fde047;
+  outline: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 11px;
+  color: #fde68a;
+  pointer-events: none;
+}
+.world-route-dot {
+  position: absolute;
+  width: 18px;
+  height: 12px;
+  margin-left: -9px;
+  margin-top: -6px;
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.88;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.8));
+}
+.world-route-dot.locked-dot {
+  opacity: 0.42;
+  filter: grayscale(0.9) brightness(0.7);
+}
+.world-zone-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: rgba(15, 23, 42, 0.92);
+  border: 3px solid #60a5fa;
+  outline: 2.5px solid var(--ink);
+  border-radius: 17px;
+  padding: 4px 7px 5px;
+  min-width: 102px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: #fff;
+  font-family: 'Jua', sans-serif;
+  cursor: pointer;
+  z-index: 5;
+  box-shadow: 0 6px 0 #090d18, 0 8px 18px rgba(0, 0, 0, 0.72);
+  transition: transform 0.12s ease;
+}
+.world-zone-pin:active {
+  transform: translate(-50%, -47%) scale(0.96);
+}
+.world-zone-pin.current-zone {
+  box-shadow: 0 6px 0 #090d18, 0 0 0 3.5px #fde047, 0 0 22px rgba(250, 204, 21, 0.85);
+}
+.world-zone-pin.locked-zone {
+  opacity: 0.84;
+}
+.world-zone-pin .pin-pack-ico {
+  width: 44px;
+  height: 44px;
+  margin-top: -20px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.75));
+}
+.world-zone-pin .pin-danger-tag {
+  font-size: 9.5px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1.5px solid var(--ink);
+  line-height: 1.25;
+}
+.world-zone-pin.danger-0 { border-color: #4ade80; background: linear-gradient(180deg, rgba(20, 83, 45, 0.94), rgba(15, 23, 42, 0.94)); }
+.world-zone-pin.danger-0 .pin-danger-tag { background: #16a34a; color: #ecfdf5; }
+.world-zone-pin.danger-1 { border-color: #fbbf24; background: linear-gradient(180deg, rgba(120, 53, 15, 0.94), rgba(28, 25, 23, 0.95)); }
+.world-zone-pin.danger-1 .pin-danger-tag { background: #d97706; color: #fffbeb; }
+.world-zone-pin.danger-2 { border-color: #38bdf8; background: linear-gradient(180deg, rgba(30, 58, 138, 0.94), rgba(15, 23, 42, 0.95)); }
+.world-zone-pin.danger-2 .pin-danger-tag { background: #0284c7; color: #f0f9ff; }
+.world-zone-pin.danger-3 { border-color: #c084fc; background: linear-gradient(180deg, rgba(88, 28, 135, 0.95), rgba(24, 16, 48, 0.95)); }
+.world-zone-pin.danger-3 .pin-danger-tag { background: #9333ea; color: #faf5ff; }
+.world-zone-pin.danger-4 {
+  border-color: #f97316;
+  background: linear-gradient(180deg, rgba(153, 27, 27, 0.96), rgba(45, 12, 12, 0.96));
+  box-shadow: 0 6px 0 #090d18, 0 0 18px rgba(249, 115, 22, 0.72);
+}
+.world-zone-pin.danger-4 .pin-danger-tag { background: #ea580c; color: #fff7ed; }
+.world-zone-pin.danger-5 {
+  border-color: #fde047;
+  background: linear-gradient(180deg, rgba(180, 83, 9, 0.96), rgba(49, 16, 47, 0.96));
+  box-shadow: 0 6px 0 #090d18, 0 0 20px rgba(250, 204, 21, 0.75);
+}
+.world-zone-pin.danger-5 .pin-danger-tag { background: #dc2626; color: #fef08a; }
+.world-zone-pin.danger-6 {
+  border-color: #f43f5e;
+  background: linear-gradient(135deg, rgba(136, 19, 55, 0.97) 0%, rgba(59, 7, 100, 0.97) 55%, rgba(9, 9, 18, 0.98) 100%);
+  animation: worldDangerPulse 1.35s ease-in-out infinite alternate;
+}
+.world-zone-pin.danger-6 .pin-danger-tag {
+  background: linear-gradient(90deg, #e11d48, #7e22ce);
+  border-color: #fde047;
+  color: #fde047;
+}
+@keyframes worldDangerPulse {
+  0% { box-shadow: 0 6px 0 #090d18, 0 0 16px rgba(244, 63, 94, 0.75), 0 0 28px rgba(168, 85, 247, 0.55); }
+  100% { box-shadow: 0 6px 0 #090d18, 0 0 28px rgba(244, 63, 94, 1), 0 0 42px rgba(250, 204, 21, 0.78); }
+}
+
+/* 2) 조닝 내부 그래픽 '돌다리(Stepping-Stone)' 20스테이지 로드맵 */
+.stone-road-viewport {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  min-height: 280px;
+  border-radius: 20px;
+  border: 3px solid var(--ink);
+  box-shadow: 0 5px 0 #090d18, inset 0 0 22px rgba(0, 0, 0, 0.75);
+  overflow-y: auto;
+  overflow-x: hidden;
+  background-color: #10182b;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.stone-road-canvas {
+  position: relative;
+  width: 100%;
+  height: 1120px;
+}
+.stone-road-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(8, 12, 24, 0.30) 0%, rgba(8, 12, 24, 0.14) 50%, rgba(8, 12, 24, 0.34) 100%);
+  pointer-events: none;
+}
+.stone-bridge-pebble {
+  position: absolute;
+  width: 26px;
+  height: 19px;
+  margin-left: -13px;
+  margin-top: -9px;
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.92;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.75));
+}
+.stone-bridge-pebble.locked-pebble {
+  opacity: 0.38;
+  filter: grayscale(0.85) brightness(0.65);
+}
+.stepping-stone-node {
+  position: absolute;
+  width: 82px;
+  height: 70px;
+  margin-left: -41px;
+  margin-top: -35px;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Jua', sans-serif;
+  color: #fff;
+  transition: transform 0.12s ease;
+}
+.stepping-stone-node:active {
+  transform: scale(0.93);
+}
+.stepping-stone-node.selected-stone {
+  z-index: 7;
+  transform: scale(1.12);
+}
+.stepping-stone-node .stone-plat-img {
+  width: 78px;
+  height: 58px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.8));
+}
+.stepping-stone-node.boss-stone .stone-plat-img {
+  width: 88px;
+  height: 68px;
+}
+.stepping-stone-node.selected-stone .stone-plat-img {
+  filter: drop-shadow(0 0 10px #fde047) drop-shadow(0 6px 8px rgba(0, 0, 0, 0.85));
+}
+.stepping-stone-node .stone-num-pill {
+  margin-top: -12px;
+  background: rgba(12, 18, 34, 0.92);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 1px 7px;
+  font-size: 11px;
+  color: #fff;
+  z-index: 2;
+}
+.stepping-stone-node.selected-stone .stone-num-pill {
+  background: #f59e0b;
+  border-color: #fde047;
+  color: #fff;
+}
+.stepping-stone-node .stone-top-actor {
+  position: absolute;
+  top: -26px;
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.8));
+  animation: heroFloat 1.9s ease-in-out infinite;
+}
+.stepping-stone-node .stone-corner-ico {
+  position: absolute;
+  right: 3px;
+  top: 2px;
+  width: 17px;
+  height: 17px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* 3) 로비 펫 카드팩 소환 제단 & 한번에 까기 개봉 결과 그리드 */
+.card-shrine-banner {
+  position: relative;
+  border-radius: 20px;
+  border: 3px solid var(--ink);
+  overflow: hidden;
+  padding: 12px;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.45), rgba(15, 23, 42, 0.92)), url('./assets/gacha_shrine_bg.jpg?v=7') center/cover no-repeat;
+  box-shadow: 0 5px 0 #090d18;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.pack-grid-7 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 7px;
+}
+.pack-card-box {
+  background: rgba(17, 25, 45, 0.9);
+  border: 2.5px solid var(--ink);
+  border-radius: 16px;
+  padding: 7px 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 3px 0 #090d18;
+}
+.pack-card-box.has-cards {
+  border-color: #fde047;
+  background: linear-gradient(135deg, rgba(30, 58, 138, 0.92), rgba(17, 25, 45, 0.95));
+}
+.pack-card-box img.pack-art {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.65));
+}
+.card-reveal-modal {
+  max-width: 392px !important;
+  max-height: 82dvh;
+  display: flex;
+  flex-direction: column;
+}
+.card-reveal-grid {
+  margin-top: 9px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  overflow-y: auto;
+  max-height: 52dvh;
+  padding: 4px 2px;
+}
+.pulled-pet-card {
+  position: relative;
+  border-radius: 16px;
+  padding: 8px 5px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  border: 3px solid var(--rar-d);
+  outline: 2px solid var(--ink);
+  box-shadow: 0 4px 0 #090d18, inset 0 2px 0 rgba(255, 255, 255, 0.3);
+  animation: cardRevealPop 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
+}
+.pulled-pet-card img.pulled-art {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.6));
+}
+.pulled-tag-ribbon {
+  font-size: 9.5px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1.5px solid var(--ink);
+  color: #fff;
+}
+@keyframes cardRevealPop {
+  0% { transform: scale(0.45) rotateY(75deg); opacity: 0; }
+  100% { transform: scale(1) rotateY(0deg); opacity: 1; }
 }
