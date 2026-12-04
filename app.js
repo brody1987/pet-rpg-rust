@@ -294,6 +294,30 @@ function playSfx(kind) {
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
       osc.start(now);
       osc.stop(now + 0.16);
+    } else if (kind === 'boss_siren') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(220, now);
+      osc.frequency.linearRampToValueAtTime(520, now + 0.26);
+      osc.frequency.linearRampToValueAtTime(190, now + 0.44);
+      osc.frequency.linearRampToValueAtTime(540, now + 0.70);
+      osc.frequency.linearRampToValueAtTime(180, now + 0.86);
+      gain.gain.setValueAtTime(0.115, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.88);
+      osc.start(now);
+      osc.stop(now + 0.88);
+      const sub = ac.createOscillator();
+      const subG = ac.createGain();
+      sub.type = 'square';
+      sub.frequency.setValueAtTime(110, now);
+      sub.frequency.linearRampToValueAtTime(260, now + 0.26);
+      sub.frequency.linearRampToValueAtTime(95, now + 0.44);
+      sub.frequency.linearRampToValueAtTime(270, now + 0.70);
+      subG.gain.setValueAtTime(0.055, now);
+      subG.gain.exponentialRampToValueAtTime(0.001, now + 0.88);
+      sub.connect(subG);
+      subG.connect(ac.destination);
+      sub.start(now);
+      sub.stop(now + 0.88);
     } else if (kind === 'boss_warn') {
       osc.type = 'sawtooth';
       osc.frequency.setValueAtTime(145, now);
@@ -438,9 +462,12 @@ const dnaImages       = Array.from({ length: 20 }, (_, i) => loadImg(`./assets/d
 const uiImages        = Array.from({ length: 16 }, (_, i) => loadImg(`./assets/ui_${i}.png`));
 const kitImages       = Array.from({ length: 9 }, (_, i) => loadImg(`./assets/kit_${i}.png`));
 
-// ===== 전역 UI 상태 =====
-const SAVE_KEY = 'pet_rpg_v7_save';
-const LEGACY_SAVE_KEY = 'pet_rpg_v6_save';
+// ===== 전역 UI 상태 (v8.0 정식 출시 버전) =====
+const SAVE_KEY = 'pet_rpg_v8_official_save';
+const RANDOM_HERO_NAMES = [
+  '천마신군', '은빛조련사', '폭풍검성', '성운마스터',
+  '심연사냥꾼', '화룡요리왕', '네온게이머', '창공음유객',
+];
 let wasm = null;
 let uiState = null;
 let lastUltSeq = 0;
@@ -449,15 +476,17 @@ let lastHitSeq = 0;
 let lastDodgeSeq = 0;
 let lastCardRevealSeq = 0;
 let lastEquipSeq = 0;
+let lastBossWarnSeq = 0;
 let lastBossSpecies = -1;
 let lastSimMode = 0;
 let lastDraftSig = '';
 let autoSaveAcc = 0;
-let studioCollapsed = false;
 let cutinRemainSec = 0;
 let ultAwakeningTimer = 0;
 let ultAwakeningClass = 0;
 let equipBurstTimer = 0;
+let selectedCreateCls = 2;
+let recreateModalOpen = false;
 let currentTab = 'battle';
 let mapSubView = 'world';    // 'world' (대륙 월드맵) | 'road' (조닝 돌다리 20단계) | 'cards' (로비 한번에 까기 가챠)
 let petSubTab = 'tree';      // 'tree' | 'custom'
@@ -475,7 +504,6 @@ let lastBannerLogged = '';
 let lastToastMsg = '';
 let toastTimer = null;
 let prevLv = 1;
-const eventLogs = [];
 
 let camX = 1500;
 let camY = 1500;
@@ -487,6 +515,13 @@ function fmtCompact(n) {
   if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(1)}M`;
   if (v >= 1_000) return `${(v / 1_000).toFixed(v >= 100_000 ? 0 : 1)}K`;
   return v.toLocaleString();
+}
+
+function formatClearTime(sec) {
+  const s = Math.max(0.1, Number(sec || 0));
+  const mins = Math.floor(s / 60);
+  const rem = (s - mins * 60).toFixed(1).padStart(4, '0');
+  return `${String(mins).padStart(2, '0')}분 ${rem}초`;
 }
 
 function escHtml(s) {
@@ -508,17 +543,13 @@ function pushLog(msg) {
   const clean = (msg || '').trim();
   if (!clean || clean === lastBannerLogged) return;
   lastBannerLogged = clean;
-  showToast(clean);
-  const now = new Date();
-  const ts = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
-  eventLogs.unshift(`[${ts}] ${clean}`);
-  if (eventLogs.length > 35) eventLogs.pop();
-  const el = document.getElementById('event-log');
-  if (el) el.innerHTML = eventLogs.map((l) => `<div>${escHtml(l)}</div>`).join('');
+  if (uiState?.charCreated) {
+    showToast(clean);
+  }
 }
 
 function saveProgress() {
-  if (!wasm) return;
+  if (!wasm || !uiState?.charCreated) return;
   try {
     let rawSave = '';
     if (wasm.sim_export_save) {
@@ -532,20 +563,13 @@ function saveProgress() {
       rawSave,
       sfx: sfxEnabled,
       bgm: bgmEnabled,
-      studioCollapsed,
     }));
   } catch (_) {}
 }
 
-function applyStudioCollapseUi() {
-  document.body.classList.toggle('studio-collapsed', studioCollapsed);
-  const btn = document.getElementById('btn-toggle-studio');
-  if (btn) btn.textContent = studioCollapsed ? '스튜디오 펼치기' : '스튜디오 접기';
-}
-
 function restoreProgress() {
   try {
-    const raw = localStorage.getItem(SAVE_KEY) || localStorage.getItem(LEGACY_SAVE_KEY);
+    const raw = localStorage.getItem(SAVE_KEY);
     if (!raw || !wasm) return;
     const data = JSON.parse(raw);
     if (typeof data.sfx === 'boolean') {
@@ -553,17 +577,13 @@ function restoreProgress() {
       const lbl = document.getElementById('lbl-sfx');
       if (lbl) lbl.textContent = sfxEnabled ? '효과음 ON' : '효과음 OFF';
     }
-    if (typeof data.studioCollapsed === 'boolean') {
-      studioCollapsed = data.studioCollapsed;
-      applyStudioCollapseUi();
-    }
     if (typeof data.bgm === 'boolean') {
       bgmEnabled = data.bgm;
       updateBgmLoop();
     }
     if (
       typeof data.rawSave === 'string' &&
-      (data.rawSave.startsWith('V7_SAVE') || data.rawSave.startsWith('V6_SAVE')) &&
+      data.rawSave.startsWith('V8_SAVE') &&
       wasm.sim_import_save
     ) {
       const bytes = new TextEncoder().encode(data.rawSave);
@@ -679,8 +699,79 @@ function triggerDnfAwakening(clsId) {
   updateDnfOverlayTransforms();
 }
 
+function updateBossWarningOverlay() {
+  const ov = document.getElementById('boss-warning-overlay');
+  if (!ov) return;
+  const wt = uiState?.bossWarnTimer || 0;
+  if (wt <= 0.02 || uiState?.mode !== 0) {
+    ov.classList.add('hidden');
+    return;
+  }
+  ov.classList.remove('hidden');
+  const spId = uiState?.incomingBossSpecies ?? 0;
+  const bGrade = uiState?.incomingBossGrade || uiState?.zoneCode || 'D';
+  const bName = uiState?.incomingBossName || '수호 군주';
+
+  const sprEl = document.getElementById('boss-warn-sprite');
+  if (sprEl) {
+    const targetSrc = `./assets/pet_${spId}.png?v=7`;
+    if (!sprEl.getAttribute('src')?.endsWith(`pet_${spId}.png?v=7`)) {
+      sprEl.src = targetSrc;
+    }
+  }
+  const nmEl = document.getElementById('boss-warn-name');
+  if (nmEl) nmEl.textContent = `[${bGrade}등급 거대 보스] ${bName}`;
+  const subEl = document.getElementById('boss-warn-sub');
+  if (subEl) subEl.textContent = `전장 강림까지 ${wt.toFixed(1)}초 — 10배 초거대 보스 출현 임박!!`;
+
+  const p = 1.0 - Math.min(1, Math.max(0, wt / 2.30));
+  const pulse = Math.abs(Math.sin(p * Math.PI * 5.0));
+  const vigEl = ov.querySelector('.boss-warn-vignette');
+  if (vigEl) vigEl.style.opacity = (0.62 + pulse * 0.38).toFixed(3);
+
+  const topTape = document.getElementById('boss-warn-tape-top');
+  const botTape = document.getElementById('boss-warn-tape-bot');
+  if (topTape) topTape.style.transform = `translateX(${(-p * 120).toFixed(1)}px)`;
+  if (botTape) botTape.style.transform = `translateX(${(-90 + p * 120).toFixed(1)}px)`;
+
+  const embEl = ov.querySelector('.boss-warn-emblem');
+  if (embEl) embEl.style.transform = `scale(${(0.92 + p * 0.24 + pulse * 0.05).toFixed(3)})`;
+  if (sprEl) {
+    const br = (0.28 + p * 0.82).toFixed(2);
+    sprEl.style.filter = `brightness(${br}) drop-shadow(0 0 20px rgba(244, 63, 94, 0.98)) drop-shadow(0 8px 14px rgba(0, 0, 0, 0.85))`;
+  }
+}
+
+function syncCharCreatePreview() {
+  const cMeta = CLASS_META[selectedCreateCls] || CLASS_META[2];
+  const prevImg = document.getElementById('cc-hero-preview');
+  const badgeEl = document.getElementById('cc-cls-badge');
+  const titleEl = document.getElementById('cc-cls-title');
+  const descEl = document.getElementById('cc-cls-desc');
+  const ultEl = document.getElementById('cc-cls-ult');
+  if (prevImg) prevImg.src = `./assets/class_${cMeta.id}.png?v=7`;
+  if (badgeEl) badgeEl.textContent = cMeta.badge;
+  if (titleEl) titleEl.textContent = cMeta.name;
+  if (descEl) descEl.textContent = cMeta.desc;
+  if (ultEl) ultEl.textContent = `眞 각성기: ${cMeta.awkTitle}`;
+  document.querySelectorAll('#cc-class-grid .cc-cls-btn').forEach((btn) => {
+    btn.classList.toggle('selected', Number(btn.dataset.ccCls) === selectedCreateCls);
+  });
+}
+
+function syncCharCreateUi() {
+  const ccModal = document.getElementById('char-create-overlay');
+  if (!ccModal || !uiState) return;
+  const shouldShow = !uiState.charCreated || recreateModalOpen;
+  ccModal.classList.toggle('hidden', !shouldShow);
+  const cancelBtn = document.getElementById('btn-cancel-recreate');
+  if (cancelBtn) {
+    cancelBtn.classList.toggle('hidden', !uiState.charCreated);
+  }
+}
+
 async function loadWasmEngine() {
-  const resp = await fetch('./pet_rpg_rust.wasm?v=7.3');
+  const resp = await fetch('./pet_rpg_rust.wasm?v=8.0');
   const bytes = await resp.arrayBuffer();
   const { instance } = await WebAssembly.instantiate(bytes, {});
   wasm = instance.exports;
@@ -694,9 +785,13 @@ async function loadWasmEngine() {
   lastDodgeSeq = uiState?.dodgeSeq || 0;
   lastCardRevealSeq = uiState?.cardRevealSeq || 0;
   lastEquipSeq = uiState?.equipSeq || 0;
+  lastBossWarnSeq = uiState?.bossWarnSeq || 0;
   lastSimMode = uiState?.mode || 0;
   mapZoneSel = uiState?.zone || 0;
   mapStageSel = uiState?.stage || 1;
+  selectedCreateCls = uiState?.charCreated ? (uiState?.playerClass ?? 2) : 2;
+  syncCharCreatePreview();
+  syncCharCreateUi();
 }
 
 function syncUiSnapshot() {
@@ -718,6 +813,13 @@ function syncUiSnapshot() {
       playSfx('equip_epic');
     }
     lastEquipSeq = uiState.equipSeq;
+  }
+  if (typeof uiState.bossWarnSeq === 'number') {
+    if (uiState.bossWarnSeq > lastBossWarnSeq) {
+      playSfx('boss_siren');
+      shakeMag = Math.max(shakeMag, 8.5);
+    }
+    lastBossWarnSeq = uiState.bossWarnSeq;
   }
   if (typeof uiState.gemSeq === 'number') {
     if (uiState.gemSeq > lastGemSeq) {
@@ -754,6 +856,10 @@ function syncUiSnapshot() {
       fxEl?.classList.remove('active');
       fxEl?.classList.add('hidden');
     }
+    if (uiState.mode === 1) {
+      camInitialized = false;
+      shakeMag = Math.max(shakeMag, 9.0);
+    }
     if (uiState.mode === 6) playSfx('draft');
     else if (uiState.mode === 2 || uiState.mode === 4) {
       playSfx('capture_win');
@@ -775,6 +881,28 @@ function syncUiSnapshot() {
   pushLog(uiState.banner);
 }
 
+// ===== 모바일 하단 독/상단 헤더 위로 당김(Rubber-band Overscroll) 하얀 영역 노출 원천 차단 =====
+const SCROLLABLE_UI_SEL = '#page-body, .world-map-viewport, .stone-road-viewport, .dex-grid-4, .card-reveal-grid, .habby-modal-card, .char-create-card, #hud-drawer-menu, .storage-scroll-box';
+document.getElementById('habby-bottom-dock')?.addEventListener('touchmove', (e) => {
+  e.preventDefault();
+}, { passive: false });
+document.getElementById('habby-top-hud')?.addEventListener('touchmove', (e) => {
+  e.preventDefault();
+}, { passive: false });
+document.querySelector('.page-top-bar')?.addEventListener('touchmove', (e) => {
+  e.preventDefault();
+}, { passive: false });
+document.addEventListener('touchmove', (e) => {
+  if (!e.target.closest(SCROLLABLE_UI_SEL)) {
+    e.preventDefault();
+  }
+}, { passive: false });
+window.addEventListener('scroll', () => {
+  if (window.scrollY !== 0 || window.scrollX !== 0) {
+    window.scrollTo(0, 0);
+  }
+}, { passive: true });
+
 // ===== 다이나믹 스프라이트 조이스틱 (kit_7.png + kit_8.png) & WASD =====
 const keys = new Set();
 const battlePageEl = document.getElementById('battle-page');
@@ -784,6 +912,7 @@ let pointerOrigin = null;
 let joyVec = { x: 0, y: 0 };
 
 battlePageEl.addEventListener('pointerdown', (e) => {
+  if (!uiState?.charCreated || recreateModalOpen) return;
   if (
     e.target.closest('button') ||
     e.target.closest('.clickable-pill') ||
@@ -831,6 +960,7 @@ battlePageEl.addEventListener('pointercancel', releaseJoy);
 
 window.addEventListener('keydown', (e) => {
   if (document.activeElement?.tagName === 'INPUT') return;
+  if (!uiState?.charCreated || recreateModalOpen) return;
   keys.add(e.code);
   if (e.code === 'Space' && currentTab === 'battle') {
     wasm?.sim_trigger_ult();
@@ -858,8 +988,137 @@ function applyInputToRust() {
   wasm.sim_set_joystick(kx, ky);
 }
 
+// ===== 정식 버전 캐릭터 생성 & 직업 변경용 초기화/재생성 바인딩 =====
+document.querySelectorAll('#cc-class-grid .cc-cls-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    selectedCreateCls = Number(btn.dataset.ccCls || 0);
+    syncCharCreatePreview();
+    playSfx('click');
+  });
+});
+
+document.getElementById('btn-random-name')?.addEventListener('click', () => {
+  const inp = document.getElementById('inp-char-name');
+  const msgEl = document.getElementById('cc-name-msg');
+  if (inp) {
+    const pick = RANDOM_HERO_NAMES[Math.floor(Math.random() * RANDOM_HERO_NAMES.length)];
+    const suffix = String(Math.floor(10 + Math.random() * 89));
+    inp.value = `${pick}${suffix}`.slice(0, 10);
+  }
+  if (msgEl) {
+    msgEl.classList.remove('warn-error');
+    msgEl.textContent = '[안내] 생성 후 직업 중도 변경은 불가하며, 변경 시 처음부터 새 캐릭터를 만들어 육성해야 합니다.';
+  }
+  playSfx('click');
+});
+
+function submitCreateCharacter() {
+  if (!wasm) return;
+  const inp = document.getElementById('inp-char-name');
+  const msgEl = document.getElementById('cc-name-msg');
+  const rawName = (inp?.value || '').trim();
+  const charLen = Array.from(rawName).length;
+  if (charLen < 2 || charLen > 10) {
+    if (msgEl) {
+      msgEl.classList.add('warn-error');
+      msgEl.textContent = '[필수] 캐릭터 이름을 2글자 이상 10자 이내로 입력해 주세요!';
+    }
+    inp?.focus();
+    playSfx('click');
+    return;
+  }
+  if (msgEl) {
+    msgEl.classList.remove('warn-error');
+    msgEl.textContent = '[안내] 생성 후 직업 중도 변경은 불가하며, 변경 시 처음부터 새 캐릭터를 만들어 육성해야 합니다.';
+  }
+
+  const bytes = new TextEncoder().encode(rawName);
+  const ptr = wasm.sim_utf8_buf_ptr();
+  new Uint8Array(wasm.memory.buffer, ptr, bytes.length).set(bytes);
+  wasm.sim_create_character(selectedCreateCls, bytes.length);
+
+  recreateModalOpen = false;
+  prevLv = 1;
+  lastUltSeq = 0;
+  lastGemSeq = 0;
+  lastHitSeq = 0;
+  lastDodgeSeq = 0;
+  lastCardRevealSeq = 0;
+  lastEquipSeq = 0;
+  lastBossWarnSeq = 0;
+  lastBossSpecies = -1;
+  lastSimMode = 0;
+  lastDraftSig = '';
+  cutinRemainSec = 0;
+  ultAwakeningTimer = 0;
+  equipBurstTimer = 0;
+  mapSubView = 'world';
+  mapZoneSel = 0;
+  mapStageSel = 1;
+  selectedPetSlot = 0;
+  selectedGearSlot = 0;
+  selectedBagIdx = -1;
+  camInitialized = false;
+  document.getElementById('dnf-awakening-fx')?.classList.remove('active');
+  document.getElementById('dnf-awakening-fx')?.classList.add('hidden');
+  document.getElementById('boss-warning-overlay')?.classList.add('hidden');
+  document.getElementById('card-reveal-overlay')?.classList.add('hidden');
+  document.getElementById('recreate-confirm-overlay')?.classList.add('hidden');
+
+  playSfx('ult');
+  syncUiSnapshot();
+  saveProgress();
+  switchTab('battle');
+  updateHudAndMonitor(curFps, avgStepMs);
+}
+
+document.getElementById('btn-confirm-create-char')?.addEventListener('click', submitCreateCharacter);
+document.getElementById('inp-char-name')?.addEventListener('input', (e) => {
+  const clean = (e.target.value || '').trim();
+  const msgEl = document.getElementById('cc-name-msg');
+  if (msgEl && Array.from(clean).length >= 2) {
+    msgEl.classList.remove('warn-error');
+    msgEl.textContent = '[안내] 생성 후 직업 중도 변경은 불가하며, 변경 시 처음부터 새 캐릭터를 만들어 육성해야 합니다.';
+  }
+});
+document.getElementById('inp-char-name')?.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    submitCreateCharacter();
+  }
+});
+
+document.getElementById('btn-cancel-recreate')?.addEventListener('click', () => {
+  if (!uiState?.charCreated) return;
+  recreateModalOpen = false;
+  syncCharCreateUi();
+  playSfx('click');
+});
+
+document.getElementById('btn-recreate-cancel')?.addEventListener('click', () => {
+  document.getElementById('recreate-confirm-overlay')?.classList.add('hidden');
+  playSfx('click');
+});
+
+document.getElementById('btn-recreate-proceed')?.addEventListener('click', () => {
+  document.getElementById('recreate-confirm-overlay')?.classList.add('hidden');
+  recreateModalOpen = true;
+  selectedCreateCls = ((uiState?.playerClass ?? 0) + 1) % 5;
+  const inp = document.getElementById('inp-char-name');
+  if (inp) inp.value = '';
+  const msgEl = document.getElementById('cc-name-msg');
+  if (msgEl) {
+    msgEl.classList.remove('warn-error');
+    msgEl.textContent = '[안내] 새 캐릭터 이름과 직업을 선택해 생성하면 Lv.1부터 새롭게 출발합니다.';
+  }
+  syncCharCreatePreview();
+  syncCharCreateUi();
+  playSfx('click');
+});
+
 // ===== 독립 풀사이즈 페이지 전환 (#battle-page <-> #full-page-container) =====
 function switchTab(tab) {
+  if (!uiState?.charCreated) return;
   currentTab = tab;
   playSfx('click');
   releaseJoy();
@@ -881,6 +1140,7 @@ function switchTab(tab) {
 
 document.querySelectorAll('#habby-bottom-dock .dock-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
+    if (!uiState?.charCreated) return;
     if (btn.dataset.tab === 'map' && currentTab !== 'map') {
       mapSubView = 'world';
     }
@@ -888,7 +1148,7 @@ document.querySelectorAll('#habby-bottom-dock .dock-btn').forEach((btn) => {
   });
 });
 
-// ===== 인게임 전술 컨트롤 & 카드소환/상점/모달/스튜디오 바인딩 =====
+// ===== 인게임 전술 컨트롤 & 카드소환/상점/모달 바인딩 =====
 const speeds = [1.0, 2.0, 3.0];
 let speedIdx = 0;
 
@@ -917,13 +1177,6 @@ document.getElementById('btn-clean-hud')?.addEventListener('click', () => {
   }
   document.getElementById('hud-drawer-menu')?.classList.add('hidden');
   playSfx('click');
-});
-
-document.getElementById('btn-toggle-studio')?.addEventListener('click', () => {
-  studioCollapsed = !studioCollapsed;
-  applyStudioCollapseUi();
-  playSfx('click');
-  saveProgress();
 });
 
 document.getElementById('btn-open-cards')?.addEventListener('click', () => {
@@ -1051,11 +1304,15 @@ document.getElementById('btn-go-lobby')?.addEventListener('click', () => {
   switchTab('map');
 });
 
+// 보스 도전 시 반드시 2.3초 WARNING 어텐션 경고 후 10배 거대 보스 출현!
 document.getElementById('btn-quick-boss')?.addEventListener('click', () => {
   document.getElementById('hud-drawer-menu')?.classList.add('hidden');
   switchTab('battle');
-  wasm?.sim_start_duel(1);
-  camInitialized = false;
+  if (wasm?.sim_trigger_boss_warning) {
+    wasm.sim_trigger_boss_warning();
+  } else {
+    wasm?.sim_start_duel(1);
+  }
   syncUiSnapshot();
   updateHudAndMonitor(curFps, avgStepMs);
 });
@@ -1073,18 +1330,6 @@ document.getElementById('ult-circle-btn')?.addEventListener('click', () => {
   shakeMag = uiState?.zone >= 2 ? 8 : 2.5;
   syncUiSnapshot();
   updateHudAndMonitor(curFps, avgStepMs);
-});
-
-document.querySelectorAll('.inrun-tier-btn').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    if (!wasm) return;
-    const t = Number(btn.dataset.inrun || 1);
-    switchTab('battle');
-    wasm.sim_dev_set_inrun_tier?.(t);
-    playSfx('levelup');
-    syncUiSnapshot();
-    updateHudAndMonitor(curFps, avgStepMs);
-  });
 });
 
 document.querySelectorAll('.cap-ball-btn').forEach((btn) => {
@@ -1106,175 +1351,40 @@ document.getElementById('btn-skip-capture')?.addEventListener('click', () => {
   updateHudAndMonitor(curFps, avgStepMs);
 });
 
-document.getElementById('btn-clear-equip-gear')?.addEventListener('click', () => {
-  if (!uiState) return;
-  selectedBagIdx = (uiState.bagItems && uiState.bagItems.length > 0) ? uiState.bagItems.length - 1 : 0;
-  document.getElementById('stage-clear-overlay')?.classList.add('hidden');
-  switchTab('gear');
-});
-
-document.getElementById('btn-clear-open-cards')?.addEventListener('click', () => {
-  if (!uiState) return;
+// [v8.0] 맵 클리어 후 오직 2가지 선택지: '로비로 가기' / '다음 스테이지'
+document.getElementById('btn-clear-lobby')?.addEventListener('click', () => {
+  if (!uiState || !wasm) return;
   const nextSerial = Math.min(140, (uiState.clearedSerial || 0) + 1);
-  mapZoneSel = Math.floor((nextSerial - 1) / 20);
-  mapStageSel = ((nextSerial - 1) % 20) + 1;
-  mapSubView = 'cards';
-  document.getElementById('stage-clear-overlay')?.classList.add('hidden');
-  switchTab('map');
-});
-
-document.getElementById('btn-exit-to-map')?.addEventListener('click', () => {
-  if (!uiState) return;
-  const nextSerial = Math.min(140, (uiState.clearedSerial || 0) + 1);
-  mapZoneSel = Math.floor((nextSerial - 1) / 20);
-  mapStageSel = ((nextSerial - 1) % 20) + 1;
+  const nz = Math.floor((nextSerial - 1) / 20);
+  const ns = ((nextSerial - 1) % 20) + 1;
+  mapZoneSel = nz;
+  mapStageSel = ns;
   mapSubView = 'road';
+  wasm.sim_set_zone_stage(nz, ns);
+  camInitialized = false;
   document.getElementById('stage-clear-overlay')?.classList.add('hidden');
-  switchTab('map');
-});
-
-// Lv.1 ~ Lv.200 스튜디오 원클릭 레벨링 점프
-document.querySelectorAll('.lv-jump-btn').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    if (!wasm) return;
-    const lv = Number(btn.dataset.lv);
-    wasm.sim_dev_jump_level(lv);
-    prevLv = lv;
-    camInitialized = false;
-    playSfx('levelup');
-    syncUiSnapshot();
-    mapZoneSel = uiState.zone;
-    mapStageSel = uiState.stage;
-    saveProgress();
-    updateHudAndMonitor(curFps, avgStepMs);
-    if (currentTab !== 'battle') renderFullPage();
-  });
-});
-
-document.getElementById('dev-sandbox-unlock')?.addEventListener('click', () => {
-  if (!wasm || !uiState) return;
-  wasm.sim_set_sandbox_unlock(uiState.sandboxUnlock ? 0 : 1);
-  playSfx('click');
-  syncUiSnapshot();
-  updateHudAndMonitor(curFps, avgStepMs);
-  if (currentTab !== 'battle') renderFullPage();
-});
-
-document.querySelectorAll('.preset-btn').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    if (!wasm || !uiState) return;
-    if (!uiState.sandboxUnlock) {
-      wasm.sim_set_sandbox_unlock(1);
-    }
-    const p = btn.dataset.preset;
-    if (p === 'storm') {
-      wasm.sim_dev_grant_pet(17, 0, 0);
-      wasm.sim_set_pet_dna(0, 0, 2, 0);
-      wasm.sim_dev_grant_pet(97, 0, 1);
-      wasm.sim_set_pet_dna(1, 1, 4, 1);
-      wasm.sim_dev_grant_pet(18, 0, 2);
-      wasm.sim_set_pet_dna(2, 1, 2, 1);
-    } else if (p === 'gas') {
-      wasm.sim_dev_grant_pet(79, 0, 0);
-      wasm.sim_set_pet_dna(0, 4, 2, 0);
-      wasm.sim_dev_grant_pet(83, 0, 1);
-      wasm.sim_set_pet_dna(1, 2, 2, 2);
-      wasm.sim_dev_grant_pet(91, 0, 2);
-      wasm.sim_set_pet_dna(2, 2, 1, 2);
-    } else if (p === 'cryo') {
-      wasm.sim_dev_grant_pet(90, 0, 0);
-      wasm.sim_set_pet_dna(0, 3, 2, 3);
-      wasm.sim_dev_grant_pet(51, 0, 1);
-      wasm.sim_set_pet_dna(1, 3, 3, 3);
-      wasm.sim_dev_grant_pet(92, 0, 2);
-      wasm.sim_set_pet_dna(2, 0, 1, 3);
-    } else if (p === 'boss3') {
-      wasm.sim_dev_grant_pet(96, 1, 0);
-      wasm.sim_set_pet_dna(0, 0, 2, 2);
-      wasm.sim_dev_grant_pet(98, 1, 1);
-      wasm.sim_set_pet_dna(1, 0, 2, 4);
-      wasm.sim_dev_grant_pet(99, 1, 2);
-      wasm.sim_set_pet_dna(2, 0, 1, 5);
-    }
-    syncUiSnapshot();
-    if (uiState.zone < 4) {
-      wasm.sim_set_zone_stage(5, 10);
-      camInitialized = false;
-      syncUiSnapshot();
-    }
-    saveProgress();
-    switchTab('battle');
-    playSfx('ult');
-    shakeMag = 7;
-    updateHudAndMonitor(curFps, avgStepMs);
-  });
-});
-
-document.getElementById('dev-spawn-40')?.addEventListener('click', () => {
-  switchTab('battle');
-  wasm?.sim_spawn_stress_wave(40);
-  syncUiSnapshot();
-});
-document.getElementById('dev-spawn-elite')?.addEventListener('click', () => {
-  switchTab('battle');
-  wasm?.sim_dev_spawn_elite?.(1);
-  playSfx('boss_warn');
-  syncUiSnapshot();
-});
-document.getElementById('dev-force-duel')?.addEventListener('click', () => {
-  switchTab('battle');
-  wasm?.sim_start_duel(1);
-  camInitialized = false;
-  syncUiSnapshot();
-});
-document.getElementById('dev-force-wb')?.addEventListener('click', () => {
-  if (!wasm || !uiState) return;
-  if (!uiState.sandboxUnlock && uiState.lv < 30) wasm.sim_set_sandbox_unlock(1);
-  switchTab('battle');
-  wasm.sim_start_world_boss();
-  camInitialized = false;
-  syncUiSnapshot();
-});
-document.getElementById('dev-add-res')?.addEventListener('click', () => {
-  wasm?.sim_dev_add_resources();
-  playSfx('merge');
   syncUiSnapshot();
   saveProgress();
-  updateHudAndMonitor(curFps, avgStepMs);
-  if (currentTab !== 'battle') renderFullPage();
+  switchTab('map');
 });
-document.getElementById('dev-reset-save')?.addEventListener('click', () => {
-  try {
-    localStorage.removeItem(SAVE_KEY);
-    localStorage.removeItem(LEGACY_SAVE_KEY);
-  } catch (_) {}
-  wasm?.sim_init(20261203);
-  prevLv = 1;
-  lastUltSeq = 0;
-  lastGemSeq = 0;
-  lastHitSeq = 0;
-  lastDodgeSeq = 0;
-  lastCardRevealSeq = 0;
-  lastEquipSeq = 0;
-  lastBossSpecies = -1;
-  lastSimMode = 0;
-  lastDraftSig = '';
-  cutinRemainSec = 0;
-  ultAwakeningTimer = 0;
-  equipBurstTimer = 0;
-  document.getElementById('dnf-awakening-fx')?.classList.remove('active');
-  document.getElementById('dnf-awakening-fx')?.classList.add('hidden');
-  document.getElementById('card-reveal-overlay')?.classList.add('hidden');
-  mapSubView = 'world';
-  mapZoneSel = 0;
-  mapStageSel = 1;
-  selectedPetSlot = 0;
-  selectedBagIdx = -1;
+
+document.getElementById('btn-clear-next-stage')?.addEventListener('click', () => {
+  if (!uiState || !wasm) return;
+  const curSerial = (uiState.zone || 0) * 20 + (uiState.stage || 1);
+  const maxOpenSerial = Math.min(140, (uiState.clearedSerial || 0) + 1);
+  const targetSerial = Math.min(maxOpenSerial, Math.min(140, curSerial + 1));
+  const nz = Math.floor((targetSerial - 1) / 20);
+  const ns = ((targetSerial - 1) % 20) + 1;
+  mapZoneSel = nz;
+  mapStageSel = ns;
+  wasm.sim_set_zone_stage(nz, ns);
   camInitialized = false;
-  playSfx('click');
+  document.getElementById('stage-clear-overlay')?.classList.add('hidden');
+  playSfx('levelup');
   syncUiSnapshot();
+  saveProgress();
+  switchTab('battle');
   updateHudAndMonitor(curFps, avgStepMs);
-  if (currentTab !== 'battle') renderFullPage();
 });
 
 // ===== 독립 풀사이즈 6대 메뉴 페이지 렌더러 (영웅 · 펫DNA · 맵로비 · 장비 · 도감거래 · 상점패스미션) =====
@@ -1296,57 +1406,54 @@ function renderFullPage() {
   else if (currentTab === 'shop') renderShopPage(body);
 }
 
-// 1) [영웅] 풀사이즈 페이지: 단상 무대 + 5직업 타일 + Lv.1~200 마일스톤 + 3대 스탯 성장
+// 1) [영웅] 정식 버전 풀사이즈 페이지: 캐릭터명 + 귀속 고유 직업(중도 변경 불가) + Lv.1~200 마일스톤 + 스탯 투자 + 초기화 후 새 캐릭터 생성
 function renderHeroPage(body) {
   const curCls = CLASS_META[uiState.playerClass] || CLASS_META[0];
+  const heroName = uiState.playerName || '모험가';
   body.innerHTML = `
-    <div class="paperdoll-stage" style="grid-template-columns: 1fr 138px; padding: 12px 14px;">
-      <div style="display:flex;flex-direction:column;gap:5px;">
-        <div style="display:flex;align-items:center;gap:6px;">
-          <span class="habby-pill stage game-stroke" style="font-size:11px;padding:2px 8px;">${escHtml(curCls.badge)}</span>
-          <span style="font-size:12px;color:#fde047;" class="game-stroke">Lv.${uiState.lv}</span>
+    <div class="paperdoll-stage" style="grid-template-columns: 1fr 132px; padding: 12px 13px;">
+      <div style="display:flex;flex-direction:column;gap:5px;min-width:0;">
+        <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+          <span class="habby-pill stage game-stroke" style="font-size:10.5px;padding:2px 8px;">Lv.${uiState.lv} · ${escHtml(curCls.name)}</span>
+          <span class="habby-pill game-stroke" style="font-size:9.5px;color:#fda4af;border-color:#f43f5e;">직업 변경 불가</span>
         </div>
-        <div class="game-stroke" style="font-size:20px;color:#fff;">${escHtml(curCls.name)} · ${escHtml(uiState.classTitle)}</div>
-        <div style="font-size:11.5px;color:#cbd5e1;font-family:'Pretendard',sans-serif;line-height:1.35;">${escHtml(curCls.desc)}</div>
-        <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:3px;">
-          <span class="habby-pill game-stroke" style="font-size:11px;">ATK ${Number(uiState.atk).toLocaleString()}</span>
-          <span class="habby-pill game-stroke" style="font-size:11px;">HP ${Number(uiState.maxHp).toLocaleString()}</span>
-          <span class="habby-pill game-stroke" style="font-size:11px;">결투 x${uiState.duelMult.toFixed(2)}</span>
-          <span class="habby-pill game-stroke" style="font-size:11px;">카드운 +${uiState.capBonus.toFixed(1)}%</span>
+        <div class="game-stroke" style="font-size:19.5px;color:#fde047;word-break:keep-all;">${escHtml(heroName)}</div>
+        <div style="font-size:11px;color:#93c5fd;" class="game-stroke">${escHtml(uiState.classTitle)} · ${escHtml(curCls.badge)}</div>
+        <div style="font-size:11px;color:#cbd5e1;font-family:'Pretendard',sans-serif;line-height:1.34;word-break:keep-all;">${escHtml(curCls.desc)}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:2px;">
+          <span class="habby-pill game-stroke" style="font-size:10.5px;">전투력 ${Number(uiState.combatPower || 0).toLocaleString()}</span>
+          <span class="habby-pill game-stroke" style="font-size:10.5px;">ATK ${Number(uiState.atk).toLocaleString()}</span>
+          <span class="habby-pill game-stroke" style="font-size:10.5px;">HP ${Number(uiState.maxHp).toLocaleString()}</span>
+          <span class="habby-pill game-stroke" style="font-size:10.5px;">결투 x${uiState.duelMult.toFixed(2)}</span>
         </div>
       </div>
-      <div class="pd-center-hero" style="height:152px;">
-        <img class="pd-pedestal-img" src="./assets/kit_0.png" style="width:132px;height:64px;" alt="" />
-        <img class="pd-hero-img" src="./assets/class_${curCls.id}.png?v=7" style="width:104px;height:104px;bottom:28px;" alt="" />
+      <div class="pd-center-hero" style="height:148px;">
+        <img class="pd-pedestal-img" src="./assets/kit_0.png" style="width:126px;height:60px;" alt="" />
+        <img class="pd-hero-img" src="./assets/class_${curCls.id}.png?v=7" style="width:100px;height:100px;bottom:26px;" alt="" />
       </div>
     </div>
 
-    <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;">
-      ${CLASS_META.map((c) => {
-        const active = c.id === uiState.playerClass;
-        return `
-          <div class="sq-slot rar-${c.rar} ${active ? 'selected' : ''}" data-cls="${c.id}" style="width:100%;min-width:0;overflow:hidden;height:68px;flex-direction:column;gap:2px;">
-            <img class="slot-art" src="./assets/class_${c.id}.png?v=7" style="width:40px;height:40px;" alt="" />
-            <span class="game-stroke" style="font-size:10.5px;white-space:nowrap;">${c.name}</span>
-            ${active ? '<img src="./assets/kit_2.png" style="position:absolute;top:2px;right:2px;width:16px;height:16px;" alt="" />' : ''}
-          </div>
-        `;
-      }).join('')}
+    <div style="background:linear-gradient(90deg,rgba(88,28,135,0.45),rgba(15,23,42,0.92));border:2.5px solid #c084fc;border-radius:15px;padding:8px 11px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+      <div style="min-width:0;">
+        <div style="font-size:10px;color:#67e8f9;" class="game-stroke">${escHtml(curCls.awkTag)} · 고유 각성 필살기</div>
+        <div class="game-stroke" style="font-size:13.5px;color:#fde047;margin-top:1px;word-break:keep-all;">${escHtml(curCls.awkTitle)}</div>
+      </div>
+      <img src="./assets/ui_11.png" style="width:32px;height:32px;object-fit:contain;flex-shrink:0;" alt="" />
     </div>
 
     <div style="background:rgba(15,23,42,0.82);border:2.5px solid var(--ink);border-radius:16px;padding:9px 11px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
         <span class="game-stroke" style="font-size:13px;color:#fde047;">${escHtml(uiState.phaseTitle)}</span>
-        <span style="font-size:11px;color:#67e8f9;font-family:'Pretendard',sans-serif;">Lv.1 ~ Lv.200 로드맵</span>
+        <span style="font-size:11px;color:#67e8f9;font-family:'Pretendard',sans-serif;">Lv.1 ~ Lv.200 정규 성장</span>
       </div>
       <div style="font-size:11.5px;color:#fde68a;font-family:'Pretendard',sans-serif;margin-bottom:7px;">${escHtml(uiState.nextUnlockHint)}</div>
-      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:5px;">
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;">
         ${MILESTONES.map((m) => {
-          const unlocked = uiState.sandboxUnlock || uiState.lv >= m.lv;
+          const unlocked = uiState.lv >= m.lv;
           return `
             <div style="display:flex;align-items:center;gap:6px;background:#11192d;border:1.5px solid ${unlocked ? '#22c55e' : '#334155'};border-radius:10px;padding:4px 7px;font-size:11px;color:${unlocked ? '#fff' : '#94a3b8'};">
-              <img src="./assets/${unlocked ? 'kit_2.png' : 'kit_1.png'}" style="width:15px;height:15px;object-fit:contain;" alt="" />
-              <span>${m.label}</span>
+              <img src="./assets/${unlocked ? 'kit_2.png' : 'kit_1.png'}" style="width:15px;height:15px;object-fit:contain;flex-shrink:0;" alt="" />
+              <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${m.label}</span>
             </div>
           `;
         }).join('')}
@@ -1364,36 +1471,31 @@ function renderHeroPage(body) {
         { kind: 2, icon: 'ui_9.png',  name: '통찰 (INS)', val: uiState.statIns, desc: '치명타 +0.25% · 고성급 카드운 +0.15%' },
       ].map((st) => `
         <div class="stat-up-row">
-          <div style="display:flex;align-items:center;gap:8px;">
-            <img src="./assets/${st.icon}" style="width:30px;height:30px;object-fit:contain;" alt="" />
-            <div>
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <img src="./assets/${st.icon}" style="width:30px;height:30px;object-fit:contain;flex-shrink:0;" alt="" />
+            <div style="min-width:0;">
               <div class="game-stroke" style="font-size:13px;">${st.name} <span style="color:#fde047;">+${st.val}</span></div>
               <div style="font-size:10.5px;color:#94a3b8;font-family:'Pretendard',sans-serif;">${st.desc}</div>
             </div>
           </div>
-          <div style="display:flex;gap:4px;">
+          <div style="display:flex;gap:4px;flex-shrink:0;">
             <button class="juicy-btn ${uiState.statPts >= 1 ? 'green' : 'slate'} sm stat-alloc-btn" data-kind="${st.kind}" data-amt="1">+1</button>
             <button class="juicy-btn ${uiState.statPts >= 5 ? 'gold' : 'slate'} sm stat-alloc-btn" data-kind="${st.kind}" data-amt="5">+5</button>
           </div>
         </div>
       `).join('')}
     </div>
-  `;
 
-  body.querySelectorAll('[data-cls]').forEach((el) => {
-    el.addEventListener('click', () => {
-      wasm.sim_set_class(Number(el.dataset.cls));
-      cutinRemainSec = 0;
-      ultAwakeningTimer = 0;
-      document.getElementById('dnf-awakening-fx')?.classList.remove('active');
-      document.getElementById('dnf-awakening-fx')?.classList.add('hidden');
-      playSfx('click');
-      syncUiSnapshot();
-      saveProgress();
-      updateHudAndMonitor(curFps, avgStepMs);
-      renderFullPage();
-    });
-  });
+    <div style="background:rgba(28,16,32,0.86);border:2px solid #f43f5e;border-radius:16px;padding:9px 11px;display:flex;flex-direction:column;gap:6px;">
+      <div class="game-stroke" style="font-size:12.5px;color:#fda4af;">직업 변경 안내 (처음부터 새 캐릭터 육성)</div>
+      <div style="font-size:10.5px;color:#cbd5e1;font-family:'Pretendard',sans-serif;line-height:1.35;word-break:keep-all;">
+        정식 버전에서는 캐릭터의 직업을 중도에 변경할 수 없습니다. 다른 직업을 키우려면 현재 캐릭터를 초기화하고 Lv.1부터 새 캐릭터를 생성하세요.
+      </div>
+      <button id="btn-open-recreate" class="juicy-btn red sm" style="width:100%;">
+        다른 직업으로 새 캐릭터 만들기 (초기화)
+      </button>
+    </div>
+  `;
 
   body.querySelectorAll('.stat-alloc-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -1404,6 +1506,15 @@ function renderHeroPage(body) {
       updateHudAndMonitor(curFps, avgStepMs);
       renderFullPage();
     });
+  });
+
+  body.querySelector('#btn-open-recreate')?.addEventListener('click', () => {
+    const infoEl = document.getElementById('recreate-cur-info');
+    if (infoEl) {
+      infoEl.textContent = `현재 캐릭터: Lv.${uiState.lv} ${uiState.playerName || '모험가'} (${curCls.name})`;
+    }
+    document.getElementById('recreate-confirm-overlay')?.classList.remove('hidden');
+    playSfx('click');
   });
 }
 
@@ -1863,8 +1974,11 @@ function renderPaperDollGearPage(body) {
 
   body.querySelector('#btn-gear-go-boss')?.addEventListener('click', () => {
     switchTab('battle');
-    wasm?.sim_start_duel(1);
-    camInitialized = false;
+    if (wasm?.sim_trigger_boss_warning) {
+      wasm.sim_trigger_boss_warning();
+    } else {
+      wasm?.sim_start_duel(1);
+    }
     syncUiSnapshot();
     updateHudAndMonitor(curFps, avgStepMs);
   });
@@ -2424,15 +2538,7 @@ function renderPokedexWorldPage(body) {
             <div style="font-size:11px;color:#e2e8f0;font-family:'Pretendard',sans-serif;line-height:1.3;">${escHtml(sp.desc)}</div>
           </div>
         </div>
-        ${uiState.sandboxUnlock ? `
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;">
-            ${[0, 1, 2].map((slot) => `
-              <button class="juicy-btn gem sm dex-grant-btn" data-slot="${slot}">
-                슬롯${slot + 1} 즉시배치
-              </button>
-            `).join('')}
-          </div>
-        ` : ownedInStorage ? `
+        ${ownedInStorage ? `
           <button id="btn-dex-equip-owned" class="juicy-btn green sm" data-st-idx="${ownedInStorage.idx}" style="width:100%;margin-top:8px;">
             보관함 보유 개체 -> 슬롯 ${selectedPetSlot + 1} 즉시 장착
           </button>
@@ -2470,16 +2576,6 @@ function renderPokedexWorldPage(body) {
         renderFullPage();
       });
     });
-    body.querySelectorAll('.dex-grant-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        wasm.sim_dev_grant_pet(selectedDexId, 0, Number(btn.dataset.slot));
-        playSfx('merge');
-        syncUiSnapshot();
-        saveProgress();
-        updateHudAndMonitor(curFps, avgStepMs);
-        renderFullPage();
-      });
-    });
     body.querySelector('#btn-dex-equip-owned')?.addEventListener('click', (e) => {
       wasm.sim_equip_storage_pet(Number(e.currentTarget.dataset.stIdx), selectedPetSlot);
       playSfx('merge');
@@ -2495,7 +2591,7 @@ function renderPokedexWorldPage(body) {
       switchTab('map');
     });
   } else {
-    const wbUnlocked = uiState.sandboxUnlock || uiState.lv >= 30;
+    const wbUnlocked = uiState.lv >= 30;
     const list = uiState.storagePets || [];
     const marketList = uiState.shop?.market || [];
     body.innerHTML = `
@@ -2527,9 +2623,8 @@ function renderPokedexWorldPage(body) {
 
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <span class="game-stroke" style="font-size:13px;">내 펫 보관함 (${list.length}마리 · 수수료 10% 정산)</span>
-        ${uiState.sandboxUnlock ? '<button id="btn-mint-trade-pet" class="juicy-btn gem sm">[샌드박스] 밀봉 샘플</button>' : ''}
       </div>
-      <div style="display:flex;flex-direction:column;gap:6px;max-height:190px;overflow-y:auto;">
+      <div class="storage-scroll-box" style="display:flex;flex-direction:column;gap:6px;max-height:190px;overflow-y:auto;">
         ${list.length === 0 ? `
           <div class="stat-up-row" style="justify-content:center;padding:14px;color:#94a3b8;font-size:11.5px;">
             보관 중인 펫이 없습니다. 로비 [카드까기]에서 펫 카드팩을 한번에 개봉해 보세요!
@@ -2579,14 +2674,6 @@ function renderPokedexWorldPage(body) {
         updateHudAndMonitor(curFps, avgStepMs);
         renderFullPage();
       });
-    });
-    body.querySelector('#btn-mint-trade-pet')?.addEventListener('click', () => {
-      wasm.sim_dev_grant_pet(99, 1, 255);
-      playSfx('merge');
-      syncUiSnapshot();
-      saveProgress();
-      updateHudAndMonitor(curFps, avgStepMs);
-      renderFullPage();
     });
     body.querySelectorAll('.st-equip-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -2869,11 +2956,15 @@ function bindDexSubBar(body) {
   });
 }
 
-// ===== 인게임 상단 미니멀 HUD & 우측 스튜디오 모니터 갱신 =====
+// ===== 인게임 상단 미니멀 HUD & 클리어 리포트/보스 경보 갱신 =====
 function updateHudAndMonitor(fps, stepMs) {
   if (!uiState) return;
+  syncCharCreateUi();
+  updateBossWarningOverlay();
+
   document.getElementById('exp-bar-fill').style.width = `${Math.max(4, Math.round(uiState.expRatio * 100))}%`;
-  document.getElementById('exp-lv-label').textContent = `Lv.${uiState.lv}`;
+  const hName = (uiState.playerName || '').trim();
+  document.getElementById('exp-lv-label').textContent = hName ? `Lv.${uiState.lv} ${hName}` : `Lv.${uiState.lv}`;
   document.getElementById('txt-zone').textContent = `${uiState.zoneCode}-${uiState.stage}`;
 
   // 인런 1~5단계 도파민 각성 게이지 & 페이즈/보스 타이머
@@ -2890,9 +2981,11 @@ function updateHudAndMonitor(fps, stepMs) {
 
   const killEl = document.getElementById('txt-kills');
   if (uiState.mode === 1) {
-    killEl.textContent = `결투 ${uiState.duelTimer.toFixed(1)}s`;
+    killEl.textContent = `보스전 ${uiState.duelTimer.toFixed(1)}s`;
   } else if (uiState.mode === 3) {
     killEl.textContent = `레이드 ${uiState.wbTimer.toFixed(1)}s`;
+  } else if ((uiState.bossWarnTimer || 0) > 0.02) {
+    killEl.textContent = `보스경보 ${uiState.bossWarnTimer.toFixed(1)}s`;
   } else {
     const remSec = Math.max(0, Math.ceil(75 - (uiState.stageElapsed || 0)));
     killEl.textContent = `${uiState.wavePhase || 1}/5 · ${remSec}s`;
@@ -3071,14 +3164,19 @@ function updateHudAndMonitor(fps, stepMs) {
   if (clearModal) {
     if (uiState.mode === 4) {
       clearModal.classList.remove('hidden');
-      document.getElementById('clear-unlock-banner').textContent = uiState.unlockedLabel || '다음 돌다리 스테이지 해금 완료!';
+      const stgTitleEl = document.getElementById('clear-stage-title');
+      if (stgTitleEl) stgTitleEl.textContent = `[${uiState.zoneCode}-${uiState.stage}] 클리어 리포트`;
+      document.getElementById('clear-unlock-banner').textContent = uiState.unlockedLabel || '다음 스테이지 해금 완료!';
+      const timeValEl = document.getElementById('clear-time-val');
+      if (timeValEl) timeValEl.textContent = formatClearTime(uiState.lastClearTimeSec);
+
       document.getElementById('clear-cap-result').textContent = uiState.captureMsg || '';
       const packImg = document.getElementById('clear-cardpack-img');
       if (packImg) packImg.src = `./assets/cardpack_${uiState.lastClearCardZone || 0}.png?v=7`;
       const rwCardsEl = document.getElementById('clear-rw-cards');
-      if (rwCardsEl) rwCardsEl.textContent = `[${uiState.lastClearCardCode || 'D'}존 팩] +${uiState.lastClearCards || 1}장!`;
+      if (rwCardsEl) rwCardsEl.textContent = `[${uiState.lastClearCardCode || 'D'}존 팩] +${uiState.lastClearCards || 1}장`;
       const totCardsEl = document.getElementById('clear-total-cards');
-      if (totCardsEl) totCardsEl.textContent = `보유 ${uiState.totalCards || 0}장`;
+      if (totCardsEl) totCardsEl.textContent = `누적 보유 ${uiState.totalCards || 0}장`;
       const gTier = uiState.lastClearGearTier || uiState.zoneCode || 'D';
       const gTitle = uiState.lastClearGearTitle || `[${gTier}] 보스 전리품 장비`;
       const gSlotBox = document.getElementById('clear-gear-slot-box');
@@ -3093,63 +3191,11 @@ function updateHudAndMonitor(fps, stepMs) {
         const meta = GEAR_SLOTS[latestBag.slot] || GEAR_SLOTS[0];
         gIcoEl.src = `./assets/${meta.icon}`;
       }
-      document.getElementById('clear-rw-gold').textContent = `+${Number(uiState.lastClearGold || 0).toLocaleString()}`;
-      document.getElementById('clear-rw-stones').textContent = `+${uiState.lastClearStones || 1}`;
+      document.getElementById('clear-rw-gold').textContent = `+${Number(uiState.lastClearGold || 0).toLocaleString()} G`;
+      document.getElementById('clear-rw-stones').textContent = `+${uiState.lastClearStones || 1}개`;
     } else {
       clearModal.classList.add('hidden');
     }
-  }
-
-  // 데스크탑 밸런스 스튜디오 갱신
-  const monFps = document.getElementById('mon-fps-step');
-  if (monFps) {
-    monFps.textContent = currentTab === 'battle' ? `${fps} FPS · ${stepMs.toFixed(2)}ms` : '전투 일시정지 (풀페이지)';
-    document.getElementById('mon-entities').textContent = `${uiState.enemies} / ${uiState.projs} / ${uiState.zones}`;
-    document.getElementById('mon-lv-atk').textContent = `Lv.${uiState.lv} · ATK ${Number(uiState.atk).toLocaleString()}`;
-    document.getElementById('mon-dex-zone').textContent = `${uiState.pokedexCount}/100종 · ${uiState.highZone}-${uiState.highStage}`;
-    document.getElementById('mon-unlock-hint').textContent = `현재 단계: ${uiState.phaseTitle} · ${uiState.nextUnlockHint}`;
-
-    const sbBtn = document.getElementById('dev-sandbox-unlock');
-    if (sbBtn) {
-      sbBtn.textContent = uiState.sandboxUnlock ? '해금모드: 샌드박스 전체해금' : '해금모드: 정규 단계제';
-      sbBtn.className = `juicy-btn ${uiState.sandboxUnlock ? 'gem' : 'slate'} sm`;
-    }
-
-    document.getElementById('mon-wb-best').textContent = `최고 ${Number(uiState.bestWbDmg).toLocaleString()}`;
-    const pDps = uiState.dpsPlayer;
-    const [d0, d1, d2] = uiState.dpsPets;
-    const rDps = uiState.dpsReact;
-    const tot = Math.max(1, pDps + d0 + d1 + d2 + rDps);
-
-    document.getElementById('mon-total-dps').textContent = `총합 ${Math.round(pDps + d0 + d1 + d2 + rDps).toLocaleString()} DPS`;
-    document.getElementById('lbl-dps-player').textContent = `본체 (${uiState.className})`;
-    document.getElementById('lbl-dps-pet0').textContent = `1번: ${uiState.activePets[0]?.name || '-'}`;
-    document.getElementById('lbl-dps-pet1').textContent = `2번: ${uiState.slotUnlocked[1] ? (uiState.activePets[1]?.name || '-') : 'Lv.10 해금'}`;
-    document.getElementById('lbl-dps-pet2').textContent = `3번: ${uiState.slotUnlocked[2] ? (uiState.activePets[2]?.name || '-') : 'Lv.20 해금'}`;
-
-    document.getElementById('bar-dps-p').style.width = `${(pDps / tot) * 100}%`;
-    document.getElementById('bar-dps-0').style.width = `${(d0 / tot) * 100}%`;
-    document.getElementById('bar-dps-1').style.width = `${(d1 / tot) * 100}%`;
-    document.getElementById('bar-dps-2').style.width = `${(d2 / tot) * 100}%`;
-    document.getElementById('bar-dps-r').style.width = `${(rDps / tot) * 100}%`;
-
-    document.getElementById('num-dps-p').textContent = pDps.toLocaleString();
-    document.getElementById('num-dps-0').textContent = d0.toLocaleString();
-    document.getElementById('num-dps-1').textContent = d1.toLocaleString();
-    document.getElementById('num-dps-2').textContent = d2.toLocaleString();
-    document.getElementById('num-dps-r').textContent = rDps.toLocaleString();
-
-    document.getElementById('mon-react-wet').textContent = `젖음×번개 연쇄: ${uiState.cntWetShock.toLocaleString()}회`;
-    document.getElementById('mon-react-gas').textContent = `독·기름×화염 폭발: ${uiState.cntGasBlast.toLocaleString()}회`;
-    document.getElementById('mon-react-ice').textContent = `빙결×타격 파쇄: ${uiState.cntShatter.toLocaleString()}회`;
-
-    document.getElementById('bm-gold-val').textContent = `${uiState.bmGold.toLocaleString()} G`;
-    document.getElementById('bm-reset-val').textContent = `${uiState.bmGemsReset.toLocaleString()} 크리스탈`;
-    document.getElementById('bm-skin-val').textContent = `${uiState.bmGemsSkin.toLocaleString()} 크리스탈`;
-    document.getElementById('bm-rename-val').textContent = `${uiState.bmGemsRename.toLocaleString()} 크리스탈`;
-    const bmShopEl = document.getElementById('bm-shop-val');
-    if (bmShopEl) bmShopEl.textContent = `${Number(uiState.shop?.bmShopGems || 0).toLocaleString()} 크리스탈`;
-    document.getElementById('bm-market-val').textContent = `+${uiState.bmMarketGems.toLocaleString()} 크리스탈`;
   }
 }
 
@@ -3219,13 +3265,14 @@ function renderBattlefield(tSec, dt) {
   const pUltActive = rawSh >= 10.0;
   const pShieldRatio = rawSh % 10.0;
 
-  const desiredW = mode === 1 ? Math.min(targetViewW, 560) : targetViewW;
-  smoothViewW += (desiredW - smoothViewW) * Math.min(1, dt * 7.0);
+  const warnActive = (uiState?.bossWarnTimer || 0) > 0.02;
+  const desiredW = (mode === 1 || mode === 3) ? 880 : (warnActive ? 840 : targetViewW);
+  smoothViewW += (desiredW - smoothViewW) * Math.min(1, dt * 7.5);
   const viewW = smoothViewW;
   const viewH = viewW * (ch / Math.max(1, cw));
 
   const targetCamX = mode === 1 || mode === 3 ? arenaW * 0.5 : px;
-  const targetCamY = mode === 1 || mode === 3 ? arenaH * 0.5 : py;
+  const targetCamY = mode === 1 || mode === 3 ? arenaH * 0.5 - 20 : py;
   if (!camInitialized) {
     camX = targetCamX;
     camY = targetCamY;
@@ -3391,23 +3438,25 @@ function renderBattlefield(tSec, dt) {
 
   for (const act of actors) {
     if (act.kind === 'enemy') {
-      if (Math.abs(act.x - camX) > viewW * 0.72 || Math.abs(act.y - camY) > viewH * 0.72) continue;
       const hitFlash = (act.bf % 10) >= 1;
       const isBoss = (Math.floor(act.bf / 10) % 10) >= 1;
+      if (!isBoss && (Math.abs(act.x - camX) > viewW * 0.78 || Math.abs(act.y - camY) > viewH * 0.78)) continue;
       const faceLeft = (Math.floor(act.bf / 100) % 10) >= 1;
       const eliteKind = Math.floor(act.bf / 100000);
       const eAnimCode = Math.floor((act.bf % 100000) / 1000);
       const eState = Math.floor(eAnimCode / 10); // 0:보행, 1:공격3f, 2:크리티컬3f, 3:회피3f, 4:피격3f, 5:사망3f
       const eFrame = Math.min(2, eAnimCode % 10);
       const dir = faceLeft ? -1 : 1;
-      const sz = isBoss ? 126 : (eliteKind === 1 ? 82 : (eliteKind === 2 ? 72 : 56));
+      // [v8.0] 보스 크기 일반 몬스터(52) 대비 정확히 10배(520 / 월드보스 560) 초거대화!
+      const sz = isBoss ? (mode === 3 ? 560 : 520) : (eliteKind === 1 ? 84 : (eliteKind === 2 ? 74 : 52));
 
       if ((isBoss || eliteKind > 0) && fieldImages[5]?.complete && eState !== 5) {
         ctx.save();
-        ctx.globalAlpha = isBoss ? 0.55 : 0.42;
-        const ringW = isBoss ? 104 : 74;
-        const ringH = isBoss ? 42 : 30;
-        ctx.drawImage(fieldImages[5], act.x - ringW * 0.5, act.y + 8, ringW, ringH);
+        ctx.globalAlpha = isBoss ? 0.62 : 0.42;
+        const ringW = isBoss ? 420 : 74;
+        const ringH = isBoss ? 156 : 30;
+        const ringY = isBoss ? act.y + sz * 0.34 - ringH * 0.5 : act.y + 8;
+        ctx.drawImage(fieldImages[5], act.x - ringW * 0.5, ringY, ringW, ringH);
         ctx.restore();
       }
 
@@ -3478,9 +3527,15 @@ function renderBattlefield(tSec, dt) {
       ctx.scale(dir * scX, scY);
       const spImg = petImages[act.sid];
       if (spImg?.complete) {
-        ctx.filter = (hitFlash || (eState === 4 && eFrame === 0))
-          ? 'brightness(2.35) contrast(1.2)'
-          : 'drop-shadow(0 6px 4px rgba(0,0,0,0.48))';
+        if (hitFlash || (eState === 4 && eFrame === 0)) {
+          ctx.filter = isBoss
+            ? 'brightness(1.26) contrast(1.06) drop-shadow(0 12px 18px rgba(0,0,0,0.68))'
+            : 'brightness(2.25) contrast(1.2)';
+        } else {
+          ctx.filter = isBoss
+            ? 'drop-shadow(0 12px 18px rgba(0,0,0,0.68))'
+            : 'drop-shadow(0 6px 4px rgba(0,0,0,0.48))';
+        }
         ctx.drawImage(spImg, -sz * 0.5, -sz * 0.5, sz, sz);
         ctx.filter = 'none';
       }
@@ -3488,19 +3543,19 @@ function renderBattlefield(tSec, dt) {
 
       // 몬스터 3프레임 전투 오버레이 스프라이트 (발톱/크리티컬/회피연기/피격별/승천영혼!)
       if (fxIdx >= 0 && mobFxImages[fxIdx]?.complete) {
-        const fxSz = isBoss ? 72 : 44;
-        const fxY = eState === 5 && eFrame === 2 ? act.y - sz * 0.65 - 12 : act.y - sz * 0.36;
-        const fxX = (eState === 1 || eState === 2) ? act.x + 18 * dir : act.x;
+        const fxSz = isBoss ? 210 : 44;
+        const fxY = eState === 5 && eFrame === 2 ? act.y - sz * 0.58 : act.y - sz * 0.18;
+        const fxX = (eState === 1 || eState === 2) ? act.x + (isBoss ? 110 : 18) * dir : act.x;
         ctx.drawImage(mobFxImages[fxIdx], fxX - fxSz * 0.5, fxY - fxSz * 0.5, fxSz, fxSz);
         if (isBoss && eState === 5 && mobFxImages[15]?.complete) {
-          ctx.drawImage(mobFxImages[15], act.x - 28, act.y - sz * 0.72, 56, 56);
+          ctx.drawImage(mobFxImages[15], act.x - 64, act.y - sz * 0.58, 128, 128);
         }
       }
 
       if (eState !== 5 && (isBoss || eliteKind > 0 || act.hpR < 0.99)) {
-        const barW = isBoss ? 96 : (eliteKind > 0 ? 64 : 44);
-        const barH = isBoss ? 14 : (eliteKind > 0 ? 11 : 9);
-        drawSpriteHpBar(act.x, act.y - sz * 0.52, barW, barH, act.hpR, false);
+        const barW = isBoss ? 240 : (eliteKind > 0 ? 64 : 44);
+        const barH = isBoss ? 20 : (eliteKind > 0 ? 11 : 9);
+        drawSpriteHpBar(act.x, act.y - sz * 0.49, barW, barH, act.hpR, false);
       }
       if (eState !== 5 && eliteKind > 0) {
         const badgeImg = shopImages[eliteKind === 2 ? 4 : 3];
@@ -3686,6 +3741,18 @@ function renderBattlefield(tSec, dt) {
       }
 
       drawSpriteHpBar(px, py + 34, 58, 12, pHpRatio, true);
+      const customHeroName = (uiState?.playerName || '').trim();
+      if (customHeroName) {
+        ctx.save();
+        ctx.font = "12px 'Jua', sans-serif";
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 3.4;
+        ctx.strokeStyle = '#090d16';
+        ctx.fillStyle = '#fde047';
+        ctx.strokeText(customHeroName, px, py + 58);
+        ctx.fillText(customHeroName, px, py + 58);
+        ctx.restore();
+      }
     }
   }
 
@@ -4077,6 +4144,10 @@ function mainLoop(now) {
     }
 
     uiSyncAcc += dt;
+    if ((uiState?.bossWarnTimer || 0) > 0.01) {
+      syncUiSnapshot();
+      updateBossWarningOverlay();
+    }
     if (uiSyncAcc >= 0.2) {
       uiSyncAcc = 0;
       syncUiSnapshot();
