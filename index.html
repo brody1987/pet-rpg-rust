@@ -16,41 +16,43 @@
       <!-- [A] 전투 전용 풀페이지 (#battle-page) -->
       <main id="battle-page">
         <header id="habby-top-hud">
-          <div class="exp-bar-shell">
-            <div id="exp-bar-fill"></div>
-            <div id="exp-lv-label" class="game-stroke">Lv.1 · 1단계 각성기</div>
-          </div>
-          <!-- 인런(In-Run) 5단계 각성 도파민 게이지 바 (100% 도달 시 3택1 로그라이트 전술 카드 오픈!) -->
-          <div id="inrun-surge-strip">
-            <div class="surge-bar-track">
-              <div id="surge-bar-fill"></div>
-              <div class="surge-step-ticks">
-                <span class="surge-pip active" data-step="1">1단</span>
-                <span class="surge-pip" data-step="2">2단</span>
-                <span class="surge-pip" data-step="3">3단</span>
-                <span class="surge-pip" data-step="4">4단</span>
-                <span class="surge-pip" data-step="5">5단</span>
-              </div>
+          <div class="hud-bars-inline">
+            <div class="exp-bar-shell">
+              <div id="exp-bar-fill"></div>
+              <div id="exp-lv-label" class="game-stroke">Lv.1</div>
             </div>
-            <span id="txt-surge-label" class="habby-pill surge-pill game-stroke">인런 1/5단</span>
+            <!-- 인런(In-Run) 5단계 각성 도파민 게이지 바 (레벨바와 1줄 통합으로 상단 가림 최소화!) -->
+            <div id="inrun-surge-strip">
+              <div class="surge-bar-track">
+                <div id="surge-bar-fill"></div>
+                <div class="surge-step-ticks">
+                  <span class="surge-pip active" data-step="1">1</span>
+                  <span class="surge-pip" data-step="2">2</span>
+                  <span class="surge-pip" data-step="3">3</span>
+                  <span class="surge-pip" data-step="4">4</span>
+                  <span class="surge-pip" data-step="5">5</span>
+                </div>
+              </div>
+              <span id="txt-surge-label" class="habby-pill surge-pill game-stroke">1/5단</span>
+            </div>
           </div>
           <div class="hud-pills-row">
-            <div style="display:flex;gap:4px;">
+            <div style="display:flex;gap:3px;align-items:center;">
               <span id="hud-zone-pill" class="habby-pill stage game-stroke">
-                <img class="ico-inline" src="./assets/ui_2.png" alt="" /> <span id="txt-zone">D-1</span>
+                <img class="ico-inline" src="./assets/ui_2.png" alt="" /><span id="txt-zone">D-1</span>
               </span>
               <span id="hud-kill-pill" class="habby-pill game-stroke">
-                <span id="txt-kills">1/5페이즈 · 보스 75s</span>
+                <span id="txt-kills">1/5 · 75s</span>
               </span>
             </div>
-            <div style="display:flex;gap:4px;pointer-events:auto;">
+            <div style="display:flex;gap:3px;pointer-events:auto;">
               <span id="pill-open-shop-gold" class="habby-pill clickable-pill game-stroke" title="상점 열기"><img class="ico-inline" src="./assets/ui_5.png" alt="" /><span id="txt-gold">15K</span></span>
               <span id="pill-open-shop-gem" class="habby-pill clickable-pill game-stroke" title="상점 열기"><img class="ico-inline" src="./assets/ui_6.png" alt="" /><span id="txt-gems">1.5K</span></span>
               <span class="habby-pill game-stroke"><img class="ico-inline" src="./assets/ui_7.png" alt="" /><span id="txt-stones">12</span></span>
             </div>
           </div>
 
-          <!-- 보스 / 현상금 엘리트 출현 시 상단 전용 네임드 체력바 HUD (kit_4/kit_6 스프라이트 게이지) -->
+          <!-- 보스 / 현상금 엘리트 출현 시 슬림 상단 체력바 HUD -->
           <div id="boss-hud-bar" class="hidden">
             <div class="boss-portrait-ring">
               <img id="boss-hud-ico" src="./assets/pet_0.png" alt="" />
@@ -59,7 +61,7 @@
             <div class="boss-bar-col">
               <div class="boss-title-line">
                 <span id="boss-hud-name" class="game-stroke">[보스] 수호 군주</span>
-                <span id="boss-hud-hp" class="game-stroke" style="color:#fde047;font-size:11px;">100%</span>
+                <span id="boss-hud-hp" class="game-stroke" style="color:#fde047;font-size:10px;">100%</span>
               </div>
               <div class="sprite-hp-wrap">
                 <img class="sprite-hp-bg" src="./assets/kit_4.png" alt="" />
@@ -71,33 +73,36 @@
           </div>
         </header>
 
-        <!-- 좌측 상단 상용 퀵허브 (카드소환·상점·패스·일일미션 진입 & 실시간 콤보·극한회피 배지!) -->
+        <!-- 좌측 상단 초소형 아이콘 퀵허브 (넓은 텍스트 제거 -> 반투명 34px 아이콘 배지!) -->
         <div id="left-quick-hub">
-          <button id="btn-open-cards" class="juicy-btn blue sm quick-hub-btn">
-            <img class="ico-inline" src="./assets/cardpack_6.png" alt="" /> <span id="lbl-quick-cards">카드소환 (5)</span>
-            <span id="dot-cards" class="red-dot" style="display:none;"></span>
-          </button>
-          <button id="btn-open-shop" class="juicy-btn gem sm quick-hub-btn">
-            <img class="ico-inline" src="./assets/shop_5.png" alt="" /> 상점·패스
-            <span id="dot-shop" class="red-dot" style="display:none;"></span>
-          </button>
-          <button id="btn-open-missions" class="juicy-btn gold sm quick-hub-btn">
-            <img class="ico-inline" src="./assets/shop_12.png" alt="" /> 일일미션
-            <span id="dot-mission" class="red-dot" style="display:none;"></span>
-          </button>
+          <div class="quick-icon-row">
+            <button id="btn-open-cards" class="hud-icon-chip" title="카드소환">
+              <img src="./assets/cardpack_6.png" alt="카드소환" />
+              <span id="lbl-quick-cards" class="chip-cnt-badge game-stroke">5</span>
+              <span id="dot-cards" class="red-dot" style="display:none;"></span>
+            </button>
+            <button id="btn-open-shop" class="hud-icon-chip" title="상점·패스">
+              <img src="./assets/shop_5.png" alt="상점" />
+              <span id="dot-shop" class="red-dot" style="display:none;"></span>
+            </button>
+            <button id="btn-open-missions" class="hud-icon-chip" title="일일미션">
+              <img src="./assets/shop_12.png" alt="미션" />
+              <span id="dot-mission" class="red-dot" style="display:none;"></span>
+            </button>
+          </div>
           <div id="combo-badge" class="combo-pill game-stroke hidden">
             <img class="ico-inline" src="./assets/shop_9.png" alt="" />
-            <span id="txt-combo">12 COMBO · 골드+12%</span>
+            <span id="txt-combo">12 COMBO</span>
           </div>
           <div id="perfect-dodge-badge" class="pdodge-pill game-stroke hidden">
             <img class="ico-inline" src="./assets/shop_8.png" alt="" />
-            <span>극한회피! 치명+50%</span>
+            <span>극한회피!</span>
           </div>
         </div>
 
         <div id="milestone-toast" class="game-stroke hidden"></div>
 
-        <!-- 직업별 필살기 스페셜 화면 컷인 (게이머 RGB 게이밍 모니터 마우스 광속 컨트롤 등!) -->
+        <!-- 직업별 필살기 슬림 시네마틱 컷인 (전장을 가리지 않는 상단 컴팩트 연출!) -->
         <div id="ult-cutin-banner" class="hidden">
           <div class="cutin-monitor-frame">
             <div id="cutin-top-bezel" class="cutin-top-bezel game-stroke">SPECIAL OVERDRIVE // APM 999</div>
@@ -113,23 +118,31 @@
 
         <canvas id="game-canvas"></canvas>
 
-        <!-- 우측 상단 미니 전술 컨트롤 -->
+        <!-- 우측 상단 초슬림 전술 바 + 접이식 설정 드로어 (7줄 세로 버튼 기둥 완전 해소!) -->
         <div id="floating-toggles">
-          <button id="btn-go-lobby" class="juicy-btn gold sm">
-            <img class="ico-inline" src="./assets/zone_0.png" alt="" /> 맵 로비
-          </button>
-          <button id="btn-auto-hunt" class="juicy-btn green sm">AUTO ON</button>
-          <button id="btn-speed" class="juicy-btn blue sm">1x 배속</button>
-          <button id="btn-zoom" class="juicy-btn slate sm">광각시야</button>
-          <button id="btn-sfx" class="juicy-btn slate sm">
-            <img class="ico-inline" src="./assets/kit_3.png" alt="" /> <span id="lbl-sfx">효과음 ON</span>
-          </button>
-          <button id="btn-bgm" class="juicy-btn slate sm">
-            <img class="ico-inline" src="./assets/shop_15.png" alt="" /> <span id="lbl-bgm">BGM OFF</span>
-          </button>
-          <button id="btn-quick-boss" class="juicy-btn red sm">
-            <img class="ico-inline" src="./assets/zone_8.png" alt="" /> 보스호출
-          </button>
+          <div class="hud-mini-ctrl-row">
+            <button id="btn-auto-hunt" class="hud-mini-pill active-green game-stroke">AUTO</button>
+            <button id="btn-speed" class="hud-mini-pill active-blue game-stroke">1x</button>
+            <button id="btn-hud-drawer" class="hud-icon-chip" title="전투 옵션 열기/닫기">
+              <img src="./assets/kit_3.png" alt="옵션" />
+            </button>
+          </div>
+          <div id="hud-drawer-menu" class="hidden">
+            <button id="btn-go-lobby" class="juicy-btn gold sm">
+              <img class="ico-inline" src="./assets/zone_0.png" alt="" /> 맵 로비
+            </button>
+            <button id="btn-quick-boss" class="juicy-btn red sm">
+              <img class="ico-inline" src="./assets/zone_8.png" alt="" /> 보스호출
+            </button>
+            <button id="btn-zoom" class="juicy-btn slate sm">광각시야</button>
+            <button id="btn-sfx" class="juicy-btn slate sm">
+              <img class="ico-inline" src="./assets/kit_3.png" alt="" /> <span id="lbl-sfx">효과음 ON</span>
+            </button>
+            <button id="btn-bgm" class="juicy-btn slate sm">
+              <img class="ico-inline" src="./assets/shop_15.png" alt="" /> <span id="lbl-bgm">BGM OFF</span>
+            </button>
+            <button id="btn-clean-hud" class="juicy-btn blue sm">클린뷰 OFF</button>
+          </div>
         </div>
 
         <div id="dynamic-joy" class="hidden">
@@ -137,13 +150,13 @@
         </div>
 
         <button id="dodge-circle-btn" class="game-stroke">
-          <img src="./assets/mobfx_8.png" style="width:28px;height:28px;object-fit:contain;" alt="dodge" />
-          <span id="dodge-lbl" style="font-size:10.5px;margin-top:1px;">회피</span>
+          <img src="./assets/mobfx_8.png" style="width:22px;height:22px;object-fit:contain;" alt="dodge" />
+          <span id="dodge-lbl" style="font-size:9.5px;margin-top:0px;">회피</span>
         </button>
 
         <button id="ult-circle-btn" class="game-stroke">
-          <img id="ult-ico" src="./assets/ui_11.png" style="width:34px;height:34px;object-fit:contain;" alt="ult" />
-          <span id="ult-lbl" style="font-size:11px;margin-top:1px;">필살기!</span>
+          <img id="ult-ico" src="./assets/ui_11.png" style="width:26px;height:26px;object-fit:contain;" alt="ult" />
+          <span id="ult-lbl" style="font-size:10px;margin-top:0px;">필살기</span>
         </button>
 
         <!-- 1:1 스테이지 보스 제압 성공 -> 포획구 투척 모달 -->
