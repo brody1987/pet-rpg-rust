@@ -182,12 +182,12 @@ const MILESTONES = [
 ];
 
 const PAGE_HEADERS = {
-  classes: { title: '영웅 · 스탯', icon: './assets/ui_0.png' },
-  pets:    { title: '3펫 · DNA', icon: './assets/ui_1.png' },
-  map:     { title: '월드맵 · 카드팩', icon: './assets/zone_0.png' },
-  gear:    { title: '장비 · 합성', icon: './assets/ui_3.png' },
-  pokedex: { title: '100종 도감', icon: './assets/ui_4.png' },
-  shop:    { title: '상점 · 패스', icon: './assets/shop_5.png' },
+  classes: { title: '영웅 · 도술', icon: './assets/dk_ico_hero.png?v=9' },
+  pets:    { title: '신수 · DNA', icon: './assets/dk_ico_pet.png?v=9' },
+  map:     { title: '세계지도 · 소환', icon: './assets/dk_ico_map.png?v=9' },
+  gear:    { title: '장비 · 가방', icon: './assets/dk_ico_bag.png?v=9' },
+  pokedex: { title: '요귀 도감 · 거래', icon: './assets/dk_ico_dex.png?v=9' },
+  shop:    { title: '영석 상점 · 패스', icon: './assets/dk_ico_shop_gold.png?v=9' },
 };
 
 // ===== WebAudio 상용 도파민 효과음 & 신스 칩튠 BGM 엔진 (외부 파일 의존성 0) =====
@@ -376,7 +376,7 @@ function updateBgmLoop() {
   const lbl = document.getElementById('lbl-bgm');
   const btn = document.getElementById('btn-bgm');
   if (lbl) lbl.textContent = bgmEnabled ? 'BGM ON' : 'BGM OFF';
-  if (btn) btn.className = `juicy-btn ${bgmEnabled ? 'gem' : 'slate'} sm`;
+  if (btn) btn.classList.toggle('active-sys', bgmEnabled);
   if (!bgmEnabled) return;
 
   bgmTimer = setInterval(() => {
@@ -424,7 +424,12 @@ tileImg.onload = () => {
   const off = document.createElement('canvas');
   off.width = 256;
   off.height = 256;
-  off.getContext('2d').drawImage(tileImg, 0, 0, 256, 256);
+  const octx = off.getContext('2d');
+  octx.filter = 'saturate(0.45) brightness(0.76)';
+  octx.drawImage(tileImg, 0, 0, 256, 256);
+  octx.filter = 'none';
+  octx.fillStyle = 'rgba(32, 35, 29, 0.28)';
+  octx.fillRect(0, 0, 256, 256);
   tilePattern = off;
 };
 
@@ -436,7 +441,13 @@ const biomeImages = Array.from({ length: 8 }, (_, i) => {
     const off = document.createElement('canvas');
     off.width = 256;
     off.height = 256;
-    off.getContext('2d').drawImage(im, 0, 0, 256, 256);
+    const octx = off.getContext('2d');
+    // [v9.0 Layer-1 콘트라스트] 전장 바닥 채도를 동양풍 저채도 황토·청회색 석판 톤으로 차분하게 정제
+    octx.filter = 'saturate(0.48) brightness(0.78) contrast(0.94)';
+    octx.drawImage(im, 0, 0, 256, 256);
+    octx.filter = 'none';
+    octx.fillStyle = 'rgba(30, 32, 26, 0.26)';
+    octx.fillRect(0, 0, 256, 256);
     biomeCanvases[i] = off;
     biomeCtxPatterns[i] = null;
   };
@@ -461,6 +472,16 @@ const zoneImages      = Array.from({ length: 9 }, (_, i) => loadImg(`./assets/zo
 const dnaImages       = Array.from({ length: 20 }, (_, i) => loadImg(`./assets/dna_${i}.png`));
 const uiImages        = Array.from({ length: 16 }, (_, i) => loadImg(`./assets/ui_${i}.png`));
 const kitImages       = Array.from({ length: 9 }, (_, i) => loadImg(`./assets/kit_${i}.png`));
+// [v9.0] 《도깨비의 세계》 먹물 명도 반전 VFX · 소프트 장판 림 · 코랄 보스 예고 · 연무장 단상 프리로드
+const dkInkCraterImg     = loadImg('./assets/dk_vfx_ink_crater.png?v=9');
+const dkLavaCracksImg    = loadImg('./assets/dk_vfx_lava_cracks.png?v=9');
+const dkTempestVortexImg = loadImg('./assets/dk_vfx_tempest_vortex.png?v=9');
+const dkJadeRimImg       = loadImg('./assets/dk_vfx_jade_rim.png?v=9');
+const dkTelegraphRimImg  = loadImg('./assets/dk_vfx_telegraph_rim.png?v=9');
+const dkLotusStageImg    = loadImg('./assets/dk_lotus_stage.png?v=9');
+const dkSpotlightImg     = loadImg('./assets/dk_spotlight.png?v=9');
+const dkDummyImg         = loadImg('./assets/dk_dummy.png?v=9');
+const dkSilhouetteImg    = loadImg('./assets/dk_silhouette.png?v=9');
 
 // ===== 전역 UI 상태 (v8.0 정식 출시 버전) =====
 const SAVE_KEY = 'pet_rpg_v8_official_save';
@@ -488,6 +509,10 @@ let equipBurstTimer = 0;
 let selectedCreateCls = 2;
 let recreateModalOpen = false;
 let currentTab = 'battle';
+let heroSubTab = 'info';     // 'info' (내 정보·스탯) | 'arena' (도술 연무장 실시간 시연)
+let arenaSkillIdx = 2;       // 0: 기본 도술 | 1: 원소 연쇄 비기 | 2: 眞 각성 궁극기
+let arenaPvpMode = false;    // false: PVE 30인 범위 | true: 1:1 보스 결투 보정
+let bagCatOpen = { weapon: true, armor: true, relic: true };
 let mapSubView = 'world';    // 'world' (대륙 월드맵) | 'road' (조닝 돌다리 20단계) | 'cards' (로비 한번에 까기 가챠)
 let petSubTab = 'tree';      // 'tree' | 'custom'
 let pokedexSubTab = 'dex';   // 'dex' | 'market'
@@ -504,6 +529,26 @@ let lastBannerLogged = '';
 let lastToastMsg = '';
 let toastTimer = null;
 let prevLv = 1;
+let prevGoldVal = -1;
+let prevStonesVal = -1;
+let lastLootPillAt = 0;
+const inkCraters = [];       // 바닥 레이어 먹물 그을음 & 용암 균열 잔류 데칼 풀
+
+function spawnLootSidePill(iconSrc, text) {
+  const wrap = document.getElementById('loot-side-pills');
+  if (!wrap || currentTab !== 'battle') return;
+  const now = performance.now();
+  if (now - lastLootPillAt < 260 && wrap.childElementCount >= 2) return;
+  lastLootPillAt = now;
+  while (wrap.childElementCount >= 2) {
+    wrap.firstElementChild?.remove();
+  }
+  const pill = document.createElement('div');
+  pill.className = 'dk-loot-pill';
+  pill.innerHTML = `<img src="${iconSrc}" alt="" /><span>${escHtml(text)}</span>`;
+  wrap.appendChild(pill);
+  setTimeout(() => pill.remove(), 1650);
+}
 
 let camX = 1500;
 let camY = 1500;
@@ -771,7 +816,7 @@ function syncCharCreateUi() {
 }
 
 async function loadWasmEngine() {
-  const resp = await fetch('./pet_rpg_rust.wasm?v=8.0');
+  const resp = await fetch('./pet_rpg_rust.wasm?v=9.0');
   const bytes = await resp.arrayBuffer();
   const { instance } = await WebAssembly.instantiate(bytes, {});
   wasm = instance.exports;
@@ -882,7 +927,7 @@ function syncUiSnapshot() {
 }
 
 // ===== 모바일 하단 독/상단 헤더 위로 당김(Rubber-band Overscroll) 하얀 영역 노출 원천 차단 =====
-const SCROLLABLE_UI_SEL = '#page-body, .world-map-viewport, .stone-road-viewport, .dex-grid-4, .card-reveal-grid, .habby-modal-card, .char-create-card, #hud-drawer-menu, .storage-scroll-box';
+const SCROLLABLE_UI_SEL = '#page-body, .world-map-viewport, .stone-road-viewport, .dex-grid-4, .card-reveal-grid, .habby-modal-card, .char-create-card, #hud-drawer-menu, #autohunt-drawer, .dk-drawer-scroll, .storage-scroll-box';
 document.getElementById('habby-bottom-dock')?.addEventListener('touchmove', (e) => {
   e.preventDefault();
 }, { passive: false });
@@ -915,14 +960,17 @@ battlePageEl.addEventListener('pointerdown', (e) => {
   if (!uiState?.charCreated || recreateModalOpen) return;
   if (
     e.target.closest('button') ||
+    e.target.closest('input') ||
     e.target.closest('.clickable-pill') ||
     e.target.closest('#hud-drawer-menu') ||
+    e.target.closest('#autohunt-drawer') ||
     e.target.closest('#capture-overlay') ||
     e.target.closest('#stage-clear-overlay') ||
     e.target.closest('#tactic-draft-overlay') ||
     e.target.closest('#defeat-overlay')
   ) return;
   document.getElementById('hud-drawer-menu')?.classList.add('hidden');
+  document.getElementById('autohunt-drawer')?.classList.add('hidden');
   const rect = battlePageEl.getBoundingClientRect();
   pointerOrigin = { id: e.pointerId, x: e.clientX - rect.left, y: e.clientY - rect.top, rect };
   dynJoy.style.left = `${pointerOrigin.x}px`;
@@ -1163,8 +1211,138 @@ let smoothViewW = 780;
 let cleanHudMode = false;
 
 document.getElementById('btn-hud-drawer')?.addEventListener('click', () => {
+  document.getElementById('autohunt-drawer')?.classList.add('hidden');
   document.getElementById('hud-drawer-menu')?.classList.toggle('hidden');
   playSfx('click');
+});
+document.getElementById('btn-close-all-menu')?.addEventListener('click', () => {
+  document.getElementById('hud-drawer-menu')?.classList.add('hidden');
+  playSfx('click');
+});
+
+// [v9.0] 《도깨비의 세계》 우측 슬라이드 『자율 수행 설정』 드로어 연동
+function applyAutohuntConfig(nextPrio, nextRangeM, nextAutoUlt) {
+  if (!wasm || !uiState) return;
+  const prio = nextPrio ?? (uiState.autoPriority ?? 0);
+  const rangeM = Math.min(10, Math.max(4, nextRangeM ?? (uiState.autoRangeM ?? 7)));
+  const autoUlt = nextAutoUlt ?? (uiState.autoUlt !== false);
+  wasm.sim_set_autohunt_config?.(prio, rangeM, autoUlt ? 1 : 0);
+  syncUiSnapshot();
+  saveProgress();
+  updateHudAndMonitor(curFps, avgStepMs);
+}
+
+document.getElementById('btn-autohunt-cfg')?.addEventListener('click', () => {
+  document.getElementById('hud-drawer-menu')?.classList.add('hidden');
+  document.getElementById('autohunt-drawer')?.classList.toggle('hidden');
+  playSfx('click');
+  updateHudAndMonitor(curFps, avgStepMs);
+});
+document.getElementById('btn-close-autohunt')?.addEventListener('click', () => {
+  document.getElementById('autohunt-drawer')?.classList.add('hidden');
+  playSfx('click');
+});
+document.getElementById('btn-confirm-autohunt')?.addEventListener('click', () => {
+  document.getElementById('autohunt-drawer')?.classList.add('hidden');
+  playSfx('merge');
+});
+document.getElementById('ah-state-off')?.addEventListener('click', () => {
+  wasm?.sim_set_auto_hunt(0);
+  playSfx('click');
+  syncUiSnapshot();
+  updateHudAndMonitor(curFps, avgStepMs);
+});
+document.getElementById('ah-state-on')?.addEventListener('click', () => {
+  wasm?.sim_set_auto_hunt(1);
+  playSfx('click');
+  syncUiSnapshot();
+  updateHudAndMonitor(curFps, avgStepMs);
+});
+document.querySelectorAll('[data-ah-prio]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    playSfx('click');
+    applyAutohuntConfig(Number(btn.dataset.ahPrio), undefined, undefined);
+  });
+});
+document.getElementById('ah-range-slider')?.addEventListener('input', (e) => {
+  applyAutohuntConfig(undefined, Number(e.target.value), undefined);
+});
+document.getElementById('ah-range-minus')?.addEventListener('click', () => {
+  playSfx('click');
+  applyAutohuntConfig(undefined, (uiState?.autoRangeM ?? 7) - 1, undefined);
+});
+document.getElementById('ah-range-plus')?.addEventListener('click', () => {
+  playSfx('click');
+  applyAutohuntConfig(undefined, (uiState?.autoRangeM ?? 7) + 1, undefined);
+});
+document.getElementById('ah-toggle-ult')?.addEventListener('click', () => {
+  playSfx('click');
+  applyAutohuntConfig(undefined, undefined, !(uiState?.autoUlt !== false));
+});
+document.getElementById('ah-toggle-draft')?.addEventListener('click', () => {
+  if (!wasm || !uiState) return;
+  wasm.sim_set_auto_draft?.(uiState.autoDraft ? 0 : 1);
+  playSfx('click');
+  syncUiSnapshot();
+  saveProgress();
+  updateHudAndMonitor(curFps, avgStepMs);
+});
+
+// [v9.0] 《도깨비의 세계》 우측 『전체 메뉴』 단색 픽토그램 타일 네비게이션
+document.querySelectorAll('[data-menu-nav]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const dest = btn.dataset.menuNav;
+    document.getElementById('hud-drawer-menu')?.classList.add('hidden');
+    if (dest === 'autohunt') {
+      document.getElementById('autohunt-drawer')?.classList.remove('hidden');
+      playSfx('click');
+      updateHudAndMonitor(curFps, avgStepMs);
+      return;
+    }
+    if (dest === 'hero_info') {
+      heroSubTab = 'info';
+      switchTab('classes');
+    } else if (dest === 'skill_arena') {
+      heroSubTab = 'arena';
+      switchTab('classes');
+    } else if (dest === 'pet_dna') {
+      petSubTab = 'tree';
+      switchTab('pets');
+    } else if (dest === 'pet_skin') {
+      petSubTab = 'custom';
+      switchTab('pets');
+    } else if (dest === 'gear_bag') {
+      switchTab('gear');
+    } else if (dest === 'pokedex') {
+      pokedexSubTab = 'dex';
+      switchTab('pokedex');
+    } else if (dest === 'market') {
+      pokedexSubTab = 'market';
+      switchTab('pokedex');
+    } else if (dest === 'cards') {
+      mapSubView = 'cards';
+      switchTab('map');
+    } else if (dest === 'stone_road') {
+      if (uiState) {
+        mapZoneSel = uiState.zone;
+        mapStageSel = uiState.stage;
+      }
+      mapSubView = 'road';
+      switchTab('map');
+    } else if (dest === 'shop') {
+      shopSubTab = 'supply';
+      switchTab('shop');
+    } else if (dest === 'pass') {
+      shopSubTab = 'pass';
+      switchTab('shop');
+    } else if (dest === 'mission') {
+      shopSubTab = 'mission';
+      switchTab('shop');
+    } else if (dest === 'world_boss') {
+      pokedexSubTab = 'market';
+      switchTab('pokedex');
+    }
+  });
 });
 
 document.getElementById('btn-clean-hud')?.addEventListener('click', () => {
@@ -1173,7 +1351,7 @@ document.getElementById('btn-clean-hud')?.addEventListener('click', () => {
   const b = document.getElementById('btn-clean-hud');
   if (b) {
     b.textContent = cleanHudMode ? '클린뷰 ON' : '클린뷰 OFF';
-    b.className = `juicy-btn ${cleanHudMode ? 'green' : 'blue'} sm`;
+    b.classList.toggle('active-sys', cleanHudMode);
   }
   document.getElementById('hud-drawer-menu')?.classList.add('hidden');
   playSfx('click');
@@ -1406,53 +1584,363 @@ function renderFullPage() {
   else if (currentTab === 'shop') renderShopPage(body);
 }
 
-// 1) [영웅] 정식 버전 풀사이즈 페이지: 캐릭터명 + 귀속 고유 직업(중도 변경 불가) + Lv.1~200 마일스톤 + 스탯 투자 + 초기화 후 새 캐릭터 생성
+// [v9.0] 《도깨비의 세계》 도술 연무장: 어두운 연꽃 석판 단상 위 목인장 3기 실시간 타격 & 먹물 명도 반전 시연 엔진
+const CLASS_ARENA_SKILLS = [
+  [
+    { name: '황금 낚시찌 연사', tag: '기본 도술 · 원거리', cd: '0.4초', range: '6m', pve: '단일 145% · 3연발 관통', pvp: '1:1 보스 결투 피해 +18%', proj: 0, kind: 'bolt' },
+    { name: '심해 삼지창 파열', tag: '비기 · 수속성 제어', cd: '4.5초', range: '7m', pve: '범위(8인) 320% + [젖음] 부여', pvp: '보스 보호막 파쇄 +35%', proj: 2, kind: 'tempest' },
+    { name: '極義 · 심해 해일 레비아탄', tag: '궁극기 · 파멸', cd: '14.0초', range: '전역(30인)', pve: '범위 540% x 3회 + 수묵 소용돌이', pvp: '1:1 결투 최종 피해 780% 집중', proj: 2, kind: 'ult_tempest' },
+  ],
+  [
+    { name: '8분음표 음파 칼날', tag: '기본 도술 · 연타', cd: '0.35초', range: '6.5m', pve: '부채꼴 130% · 신수 공속 +35%', pvp: '1:1 보스 공명 중첩 +22%', proj: 4, kind: 'bolt' },
+    { name: '초음속 네온 화음진', tag: '비기 · 헌신/증폭', cd: '5.0초', range: '8m', pve: '아군 신수 가속 성역(투명도 85%)', pvp: '결투 시 치명타 피해 +40%', proj: 5, kind: 'jade' },
+    { name: '極義 · 초음속 앰프 오버드라이브', tag: '궁극기 · 파멸', cd: '14.0초', range: '전역(30인)', pve: '범위 530% x 3회 + 뇌격 기둥', pvp: '1:1 결투 음파 집중 760%', proj: 4, kind: 'ult_meteor' },
+  ],
+  [
+    { name: '태극 팔괘 기공권', tag: '기본 도술 · 근거리 강타', cd: '0.38초', range: '4.5m', pve: '전방 충격파 165% 관통 타격', pvp: '1:1 결투 최종 피해 +45%', proj: 8, kind: 'bolt' },
+    { name: '백호 대지 분쇄진', tag: '비기 · 강인/파쇄', cd: '4.8초', range: '5.5m', pve: '범위 360% + 먹물 균열 스턴', pvp: '보스 패턴 강인 슈퍼아머 0.8초', proj: 7, kind: 'meteor' },
+    { name: '極義 · 천지파쇄 황룡권', tag: '궁극기 · 절명', cd: '14.0초', range: '전역(30인)', pve: '560% x 3회 용암 운석 & 먹물 파열', pvp: '1:1 보스 단죄 890% 극대화', proj: 8, kind: 'ult_meteor' },
+  ],
+  [
+    { name: '열화 중식도 투척', tag: '기본 도술 · 화염', cd: '0.4초', range: '6m', pve: '회전 참격 150% + 화상 도트', pvp: '1:1 보스 화상 증폭 +30%', proj: 9, kind: 'bolt' },
+    { name: '홍고추 기름 분진폭발', tag: '비기 · 주술/기폭', cd: '5.2초', range: '7m', pve: '기름 장판 기폭 390% + 먹물 화구', pvp: '결투 회복 스테이크 확정 드랍', proj: 11, kind: 'meteor' },
+    { name: '極義 · 지옥불 화룡 플람베', tag: '궁극기 · 파멸', cd: '14.0초', range: '전역(30인)', pve: '거대 용암 구체 580% x 3회 낙하', pvp: '1:1 보스 지옥불 840% 소각', proj: 11, kind: 'ult_meteor' },
+  ],
+  [
+    { name: '기계식 키캡 고속탄', tag: '기본 도술 · 저격', cd: '0.32초', range: '7.5m', pve: 'W·A·S·D 탄막 140% · 치명 +20%', pvp: '1:1 보스 약점 조준 치명 +35%', proj: 12, kind: 'bolt' },
+    { name: '사건의 지평선 중력구', tag: '비기 · 제어/특이점', cd: '5.5초', range: '7.5m', pve: '암흑 구체 수축 후 청백 폭풍 해방', pvp: '보스 이동 둔화 및 연쇄 감전', proj: 14, kind: 'tempest' },
+    { name: '極義 · APM 999 위성 키캡폭격', tag: '궁극기 · 파멸', cd: '14.0초', range: '전역(30인)', pve: '초신성 돔 550% x 3회 + 위성 레이저', pvp: '1:1 결투 코어 과부하 860%', proj: 14, kind: 'ult_tempest' },
+  ],
+];
+
+let arenaPhaseStartSec = 0;
+
+function drawSkillArenaFrame(tSec) {
+  const cv = document.getElementById('skill-arena-canvas');
+  if (!cv || !uiState) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const cw = cv.clientWidth || 360;
+  const ch = cv.clientHeight || 214;
+  if (cv.width !== Math.round(cw * dpr) || cv.height !== Math.round(ch * dpr)) {
+    cv.width = Math.round(cw * dpr);
+    cv.height = Math.round(ch * dpr);
+  }
+  const c = cv.getContext('2d');
+  c.save();
+  c.scale(dpr, dpr);
+  c.clearRect(0, 0, cw, ch);
+
+  const cx = cw * 0.5;
+  const cy = ch * 0.62;
+  // 1. 어두운 연꽃 석판 연무장 단상
+  if (dkLotusStageImg?.complete && dkLotusStageImg.naturalWidth > 0) {
+    const sw = Math.min(cw * 0.92, 340);
+    const sh = sw * 0.58;
+    c.drawImage(dkLotusStageImg, cx - sw * 0.5, cy - sh * 0.44, sw, sh);
+  }
+
+  const clsId = uiState.playerClass || 0;
+  const skList = CLASS_ARENA_SKILLS[clsId] || CLASS_ARENA_SKILLS[2];
+  const sk = skList[arenaSkillIdx] || skList[2];
+  const cycle = (Math.max(0, tSec - arenaPhaseStartSec) * 0.78) % 1.0; // ~1.28s 시연 루프
+  const heroX = cx - 78;
+  const heroY = cy + 6;
+  const dummies = [
+    { x: cx + 52, y: cy - 18 },
+    { x: cx + 88, y: cy + 6 },
+    { x: cx + 56, y: cy + 26 },
+  ];
+  const impX = cx + 66;
+  const impY = cy + 4;
+
+  // 2. 바닥 레이어: 4단계 명도 반전(Flash-to-Ink) 먹물 그을음 크레이터 & 비취 성역 림
+  if (sk.kind === 'jade') {
+    if (dkJadeRimImg?.complete && dkJadeRimImg.naturalWidth > 0) {
+      const jr = 112 + Math.sin(tSec * 4) * 5;
+      c.save();
+      c.globalAlpha = 0.92;
+      c.drawImage(dkJadeRimImg, heroX - jr * 0.5, heroY - jr * 0.28, jr, jr * 0.58);
+      c.restore();
+    }
+  } else if (cycle > 0.34) {
+    const postP = (cycle - 0.34) / 0.66;
+    const inkAlpha = Math.max(0, 1.0 - postP * 1.05);
+    if (dkInkCraterImg?.complete && dkInkCraterImg.naturalWidth > 0) {
+      const ir = sk.kind.startsWith('ult') ? 168 : 124;
+      c.save();
+      c.globalAlpha = inkAlpha * 0.92;
+      c.drawImage(dkInkCraterImg, impX - ir * 0.5, impY - ir * 0.32, ir, ir * 0.64);
+      c.restore();
+    }
+    if ((sk.kind === 'meteor' || sk.kind === 'ult_meteor') && dkLavaCracksImg?.complete && dkLavaCracksImg.naturalWidth > 0) {
+      const lr = sk.kind.startsWith('ult') ? 142 : 104;
+      c.save();
+      c.globalAlpha = inkAlpha * 0.95;
+      c.drawImage(dkLavaCracksImg, impX - lr * 0.5, impY - lr * 0.32, lr, lr * 0.64);
+      c.restore();
+    }
+  }
+
+  // 3. 시연 캐릭터 (푸른 기운 결계 + 공격 모션)
+  if (cycle < 0.32 && dkJadeRimImg?.complete && dkJadeRimImg.naturalWidth > 0) {
+    c.save();
+    c.filter = 'hue-rotate(55deg) brightness(1.25)';
+    c.globalAlpha = 0.78;
+    c.drawImage(dkJadeRimImg, heroX - 34, heroY - 40, 68, 68);
+    c.restore();
+  }
+  const atkFrame = cycle < 0.38 ? Math.min(2, Math.floor((cycle / 0.38) * 3)) : 0;
+  const hImg = cycle < 0.38
+    ? (heroAnimImages[clsId]?.[4 + atkFrame] || classImages[clsId])
+    : classImages[clsId];
+  if (hImg?.complete && hImg.naturalWidth > 0) {
+    c.save();
+    c.filter = 'drop-shadow(0 6px 8px rgba(0,0,0,0.75))';
+    c.drawImage(hImg, heroX - 33, heroY - 46 - (cycle < 0.35 ? 4 : 0), 66, 66);
+    c.restore();
+  }
+
+  // 4. 방패 목인장 3기 (타격 순간 화이트 실루엣 플래시 & 넉백 흔들림!)
+  const isHitMoment = cycle >= 0.30 && cycle <= 0.48;
+  dummies.forEach((dm, idx) => {
+    if (dkDummyImg?.complete && dkDummyImg.naturalWidth > 0) {
+      const shakeX = isHitMoment ? Math.sin(tSec * 55 + idx) * 3.5 : 0;
+      c.save();
+      if (cycle >= 0.32 && cycle <= 0.41) {
+        c.filter = 'brightness(2.35) contrast(1.15) drop-shadow(0 5px 6px rgba(0,0,0,0.7))';
+      } else {
+        c.filter = 'drop-shadow(0 5px 6px rgba(0,0,0,0.7))';
+      }
+      c.drawImage(dkDummyImg, dm.x - 22 + shakeX, dm.y - 38, 44, 54);
+      c.restore();
+    }
+  });
+
+  // 5. 상층 VFX 시퀀스: 전조/응축(0~0.32) -> 0.15초 극점 섬광(0.32~0.44) -> 수묵 기류/파편 확산(0.40~0.75)
+  if (sk.kind === 'bolt' && cycle < 0.36) {
+    const bp = cycle / 0.36;
+    const prImg = classProjImages[sk.proj] || classProjImages[0];
+    if (prImg?.complete && prImg.naturalWidth > 0) {
+      const px = heroX + (impX - heroX) * bp;
+      const py = heroY - 14 + (impY - heroY) * bp;
+      c.drawImage(prImg, px - 16, py - 16, 32, 32);
+    }
+  } else if ((sk.kind === 'meteor' || sk.kind === 'ult_meteor') && cycle < 0.34) {
+    const fp = cycle / 0.34;
+    const fallY = impY - (1 - fp) * 95;
+    if (hdVfxImages[11]?.complete) {
+      const msz = sk.kind === 'ult_meteor' ? 84 : 62;
+      c.drawImage(hdVfxImages[11], impX - msz * 0.5, fallY - msz * 0.5, msz, msz);
+    }
+  } else if ((sk.kind === 'tempest' || sk.kind === 'ult_tempest') && cycle < 0.34) {
+    // 공허 구체 -> 폭발 직전 작은 씨앗으로 정적 응축(Implosion)!
+    const ip = cycle / 0.34;
+    const seedR = ip < 0.65 ? 26 : Math.max(7, 26 * (1 - (ip - 0.65) / 0.35));
+    c.save();
+    c.beginPath();
+    c.arc(impX, impY - 8, seedR, 0, Math.PI * 2);
+    c.fillStyle = '#09080f';
+    c.fill();
+    c.lineWidth = 2.2;
+    c.strokeStyle = ip < 0.65 ? '#c084fc' : '#67e8f9';
+    c.stroke();
+    c.restore();
+  }
+
+  // 극점 섬광 (단 0.14초만 고휘도 발광 후 즉시 감쇠!)
+  if (cycle >= 0.31 && cycle <= 0.45) {
+    const flashEnv = 1.0 - Math.abs((cycle - 0.37) / 0.08);
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    c.globalAlpha = Math.max(0, Math.min(0.95, flashEnv));
+    const grad = c.createRadialGradient(impX, impY - 6, 4, impX, impY - 6, sk.kind.startsWith('ult') ? 76 : 52);
+    if (sk.kind.includes('tempest')) {
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.45, '#67e8f9');
+      grad.addColorStop(1, 'rgba(14,165,233,0)');
+    } else {
+      grad.addColorStop(0, '#fef9c3');
+      grad.addColorStop(0.45, '#f59e0b');
+      grad.addColorStop(1, 'rgba(220,38,38,0)');
+    }
+    c.fillStyle = grad;
+    c.beginPath();
+    c.arc(impX, impY - 6, sk.kind.startsWith('ult') ? 76 : 52, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+  }
+
+  // 수묵 청람 소용돌이 리본 회전 소멸
+  if (sk.kind.includes('tempest') && cycle >= 0.36 && cycle <= 0.78 && dkTempestVortexImg?.complete && dkTempestVortexImg.naturalWidth > 0) {
+    const vp = (cycle - 0.36) / 0.42;
+    const vsz = (sk.kind.startsWith('ult') ? 136 : 98) * (0.85 + vp * 0.32);
+    c.save();
+    c.globalAlpha = Math.max(0, 1.0 - vp);
+    c.translate(impX, impY - 4);
+    c.scale(1, 0.58);
+    c.rotate(-vp * 2.6);
+    c.drawImage(dkTempestVortexImg, -vsz * 0.5, -vsz * 0.5, vsz, vsz);
+    c.restore();
+  }
+
+  // 이탤릭 플로팅 데미지 숫자 (먹물 베이스 위에서 선명하게 대비!)
+  if (cycle >= 0.34 && cycle <= 0.82) {
+    const dp = (cycle - 0.34) / 0.48;
+    const baseDmg = Math.max(1250, Math.round((uiState.atk || 120) * (sk.kind.startsWith('ult') ? 5.6 : 2.4) * (arenaPvpMode ? uiState.duelMult : 1.0)));
+    c.save();
+    c.globalAlpha = Math.max(0, 1.0 - dp * 0.95);
+    c.font = "italic 800 13.5px 'Pretendard', sans-serif";
+    c.textAlign = 'center';
+    c.lineWidth = 3;
+    c.strokeStyle = '#12130f';
+    dummies.forEach((dm, i) => {
+      const val = Math.round(baseDmg * (1 + i * 0.07));
+      const yOff = dm.y - 40 - dp * 22;
+      c.fillStyle = sk.kind.startsWith('ult') ? '#fde047' : '#ffffff';
+      c.strokeText(`${val}`, dm.x, yOff);
+      c.fillText(`${val}`, dm.x, yOff);
+    });
+    c.restore();
+  }
+
+  c.restore();
+}
+
+// 1) [영웅 · 도술] 풀사이즈 페이지: [기본 정보 · 스탯] + [도술 연무장 실시간 목인장 시연]
 function renderHeroPage(body) {
   const curCls = CLASS_META[uiState.playerClass] || CLASS_META[0];
   const heroName = uiState.playerName || '모험가';
+  const subSegHtml = `
+    <div class="seg-bar" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+      <button type="button" class="juicy-btn ${heroSubTab === 'info' ? 'gold' : 'slate'} sm" data-hero-sub="info">기본 정보 · 스탯</button>
+      <button type="button" class="juicy-btn ${heroSubTab === 'arena' ? 'gold' : 'slate'} sm" data-hero-sub="arena">도술 연무장 (실시간 시연)</button>
+    </div>
+  `;
+
+  if (heroSubTab === 'arena') {
+    const skList = CLASS_ARENA_SKILLS[curCls.id] || CLASS_ARENA_SKILLS[2];
+    const selSk = skList[arenaSkillIdx] || skList[2];
+    body.innerHTML = `
+      ${subSegHtml}
+      <div class="dk-skill-arena-box">
+        <canvas id="skill-arena-canvas"></canvas>
+        <div class="dk-arena-overlay-top">
+          <span class="habby-pill stage" style="font-size:9.5px;">${escHtml(curCls.name)} 전용 도술 시연</span>
+          <button type="button" id="btn-toggle-arena-pve" class="dk-pve-toggle">
+            ● ${arenaPvpMode ? '1:1 보스 결투' : 'PVE (30인 범위)'}
+          </button>
+        </div>
+      </div>
+
+      <div class="bottom-inspector" style="margin-top:0;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <div>
+            <div style="font-size:10px;color:#8ec5c9;font-weight:700;">${escHtml(selSk.tag)}</div>
+            <div style="font-size:15.5px;font-weight:800;color:#f3ead8;margin-top:1px;">${escHtml(selSk.name)}</div>
+          </div>
+          <span class="habby-pill surge-pill">${arenaPvpMode ? '결투 보정 적용' : '다중 타격 보정'}</span>
+        </div>
+        <div style="font-size:11px;color:#d4d0c8;margin-top:5px;line-height:1.35;">
+          ${escHtml(arenaPvpMode ? selSk.pvp : selSk.pve)}
+        </div>
+        <div class="dk-spec-2x2">
+          <div class="dk-spec-cell"><span class="k">사거리</span><span class="v">${escHtml(selSk.range)}</span></div>
+          <div class="dk-spec-cell"><span class="k">재사용 대기</span><span class="v">${escHtml(selSk.cd)}</span></div>
+          <div class="dk-spec-cell"><span class="k">피해 분산</span><span class="v">${arenaPvpMode ? '단일 100% 집중' : '5인+ 점감 보호'}</span></div>
+          <div class="dk-spec-cell"><span class="k">시전 보호</span><span class="v">슈퍼아머 0.7초</span></div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <div style="font-size:11.5px;font-weight:700;color:#b8b4ab;">· 보유 도술 목록 (터치 시 연무장 시연 즉시 전환)</div>
+        ${skList.map((s, idx) => `
+          <button type="button" class="stat-up-row" data-arena-sk="${idx}" style="cursor:pointer;text-align:left;border-color:${idx === arenaSkillIdx ? '#f2c45a' : 'rgba(255,255,255,0.12)'};background:${idx === arenaSkillIdx ? 'rgba(62,54,34,0.48)' : 'rgba(36,38,31,0.82)'};">
+            <div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;">
+              <div class="sq-slot ${idx === 2 ? 'rar-SSR' : (idx === 1 ? 'rar-A' : 'rar-B')}" style="width:42px;height:42px;flex-shrink:0;">
+                <img class="slot-art" src="./assets/${idx === 2 ? 'ui_11.png' : `cproj_${s.proj}.png`}" style="width:28px;height:28px;" alt="" />
+              </div>
+              <div style="min-width:0;flex:1;">
+                <div style="font-size:12.5px;font-weight:700;color:#f3ead8;">${escHtml(s.name)}</div>
+                <div style="font-size:10px;color:#a8a49c;">${escHtml(s.tag)} · 대기시간 ${escHtml(s.cd)}</div>
+              </div>
+            </div>
+            <span class="habby-pill ${idx === arenaSkillIdx ? 'stage' : ''}" style="font-size:9.5px;">${idx === arenaSkillIdx ? '시연 중' : '시연 보기'}</span>
+          </button>
+        `).join('')}
+      </div>
+    `;
+
+    body.querySelectorAll('[data-hero-sub]').forEach((b) => {
+      b.addEventListener('click', () => {
+        heroSubTab = b.dataset.heroSub;
+        if (heroSubTab === 'arena') arenaPhaseStartSec = performance.now() * 0.001 - (0.34 / 0.78);
+        playSfx('click');
+        renderFullPage();
+      });
+    });
+    body.querySelector('#btn-toggle-arena-pve')?.addEventListener('click', () => {
+      arenaPvpMode = !arenaPvpMode;
+      arenaPhaseStartSec = performance.now() * 0.001 - (0.34 / 0.78);
+      playSfx('click');
+      renderFullPage();
+    });
+    body.querySelectorAll('[data-arena-sk]').forEach((b) => {
+      b.addEventListener('click', () => {
+        arenaSkillIdx = Number(b.dataset.arenaSk);
+        arenaPhaseStartSec = performance.now() * 0.001 - (0.34 / 0.78);
+        playSfx('click');
+        renderFullPage();
+      });
+    });
+    if (arenaPhaseStartSec === 0) arenaPhaseStartSec = performance.now() * 0.001 - (0.34 / 0.78);
+    drawSkillArenaFrame(performance.now() * 0.001);
+    return;
+  }
+
   body.innerHTML = `
-    <div class="paperdoll-stage" style="grid-template-columns: 1fr 132px; padding: 12px 13px;">
+    ${subSegHtml}
+    <div class="paperdoll-stage" style="grid-template-columns: 1fr 132px; padding: 11px 12px;">
       <div style="display:flex;flex-direction:column;gap:5px;min-width:0;">
         <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
-          <span class="habby-pill stage game-stroke" style="font-size:10.5px;padding:2px 8px;">Lv.${uiState.lv} · ${escHtml(curCls.name)}</span>
-          <span class="habby-pill game-stroke" style="font-size:9.5px;color:#fda4af;border-color:#f43f5e;">직업 변경 불가</span>
+          <span class="habby-pill stage" style="font-size:10px;padding:2px 8px;">Lv.${uiState.lv} · ${escHtml(curCls.name)}</span>
+          <span class="habby-pill" style="font-size:9.5px;color:#fca5a5;border-color:rgba(244,63,94,0.45);">직업 변경 불가</span>
         </div>
-        <div class="game-stroke" style="font-size:19.5px;color:#fde047;word-break:keep-all;">${escHtml(heroName)}</div>
-        <div style="font-size:11px;color:#93c5fd;" class="game-stroke">${escHtml(uiState.classTitle)} · ${escHtml(curCls.badge)}</div>
-        <div style="font-size:11px;color:#cbd5e1;font-family:'Pretendard',sans-serif;line-height:1.34;word-break:keep-all;">${escHtml(curCls.desc)}</div>
+        <div style="font-size:18.5px;font-weight:800;color:#f3ead8;word-break:keep-all;">${escHtml(heroName)}</div>
+        <div style="font-size:11px;font-weight:700;color:#8ec5c9;">${escHtml(uiState.classTitle)} · ${escHtml(curCls.badge)}</div>
+        <div style="font-size:10.5px;color:#c8c4bc;line-height:1.34;word-break:keep-all;">${escHtml(curCls.desc)}</div>
         <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:2px;">
-          <span class="habby-pill game-stroke" style="font-size:10.5px;">전투력 ${Number(uiState.combatPower || 0).toLocaleString()}</span>
-          <span class="habby-pill game-stroke" style="font-size:10.5px;">ATK ${Number(uiState.atk).toLocaleString()}</span>
-          <span class="habby-pill game-stroke" style="font-size:10.5px;">HP ${Number(uiState.maxHp).toLocaleString()}</span>
-          <span class="habby-pill game-stroke" style="font-size:10.5px;">결투 x${uiState.duelMult.toFixed(2)}</span>
+          <span class="habby-pill" style="font-size:10px;">전투력 ${Number(uiState.combatPower || 0).toLocaleString()}</span>
+          <span class="habby-pill" style="font-size:10px;">ATK ${Number(uiState.atk).toLocaleString()}</span>
+          <span class="habby-pill" style="font-size:10px;">HP ${Number(uiState.maxHp).toLocaleString()}</span>
+          <span class="habby-pill" style="font-size:10px;">결투 x${uiState.duelMult.toFixed(2)}</span>
         </div>
       </div>
-      <div class="pd-center-hero" style="height:148px;">
-        <img class="pd-pedestal-img" src="./assets/kit_0.png" style="width:126px;height:60px;" alt="" />
-        <img class="pd-hero-img" src="./assets/class_${curCls.id}.png?v=7" style="width:100px;height:100px;bottom:26px;" alt="" />
+      <div class="pd-center-hero" style="height:142px;">
+        <img class="pd-pedestal-img" src="./assets/dk_lotus_stage.png?v=9" style="width:132px;height:66px;" alt="" />
+        <img class="pd-hero-img" src="./assets/class_${curCls.id}.png?v=7" style="width:94px;height:94px;bottom:26px;" alt="" />
       </div>
     </div>
 
-    <div style="background:linear-gradient(90deg,rgba(88,28,135,0.45),rgba(15,23,42,0.92));border:2.5px solid #c084fc;border-radius:15px;padding:8px 11px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+    <div class="stat-up-row" id="card-jump-arena" style="cursor:pointer;border-color:rgba(186,148,232,0.42);">
       <div style="min-width:0;">
-        <div style="font-size:10px;color:#67e8f9;" class="game-stroke">${escHtml(curCls.awkTag)} · 고유 각성 필살기</div>
-        <div class="game-stroke" style="font-size:13.5px;color:#fde047;margin-top:1px;word-break:keep-all;">${escHtml(curCls.awkTitle)}</div>
+        <div style="font-size:10px;color:#8ec5c9;font-weight:700;">${escHtml(curCls.awkTag)} · 터치 시 실시간 연무장 시연</div>
+        <div style="font-size:13px;font-weight:800;color:#f2c45a;margin-top:1px;word-break:keep-all;">${escHtml(curCls.awkTitle)}</div>
       </div>
-      <img src="./assets/ui_11.png" style="width:32px;height:32px;object-fit:contain;flex-shrink:0;" alt="" />
+      <img src="./assets/dk_ico_skill.png?v=9" style="width:26px;height:26px;object-fit:contain;flex-shrink:0;" alt="" />
     </div>
 
-    <div style="background:rgba(15,23,42,0.82);border:2.5px solid var(--ink);border-radius:16px;padding:9px 11px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
-        <span class="game-stroke" style="font-size:13px;color:#fde047;">${escHtml(uiState.phaseTitle)}</span>
-        <span style="font-size:11px;color:#67e8f9;font-family:'Pretendard',sans-serif;">Lv.1 ~ Lv.200 정규 성장</span>
+    <div style="background:rgba(24,26,21,0.86);border:1px solid var(--dk-border);border-radius:12px;padding:9px 11px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+        <span style="font-size:12.5px;font-weight:700;color:#f3ead8;">${escHtml(uiState.phaseTitle)}</span>
+        <span style="font-size:10.5px;color:#8ec5c9;">Lv.1 ~ Lv.200 정규 성장</span>
       </div>
-      <div style="font-size:11.5px;color:#fde68a;font-family:'Pretendard',sans-serif;margin-bottom:7px;">${escHtml(uiState.nextUnlockHint)}</div>
+      <div style="font-size:11px;color:#d4d0c8;margin-bottom:7px;">${escHtml(uiState.nextUnlockHint)}</div>
       <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;">
         ${MILESTONES.map((m) => {
           const unlocked = uiState.lv >= m.lv;
           return `
-            <div style="display:flex;align-items:center;gap:6px;background:#11192d;border:1.5px solid ${unlocked ? '#22c55e' : '#334155'};border-radius:10px;padding:4px 7px;font-size:11px;color:${unlocked ? '#fff' : '#94a3b8'};">
-              <img src="./assets/${unlocked ? 'kit_2.png' : 'kit_1.png'}" style="width:15px;height:15px;object-fit:contain;flex-shrink:0;" alt="" />
+            <div style="display:flex;align-items:center;gap:6px;background:rgba(16,18,14,0.8);border:1px solid ${unlocked ? 'rgba(94,178,128,0.55)' : 'rgba(255,255,255,0.09)'};border-radius:8px;padding:4px 7px;font-size:10.5px;color:${unlocked ? '#eae6df' : '#8c8880'};">
+              <img src="./assets/${unlocked ? 'kit_2.png' : 'kit_1.png'}" style="width:14px;height:14px;object-fit:contain;flex-shrink:0;" alt="" />
               <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${m.label}</span>
             </div>
           `;
@@ -1462,20 +1950,20 @@ function renderHeroPage(body) {
 
     <div style="display:flex;flex-direction:column;gap:6px;">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <span class="game-stroke" style="font-size:14px;color:#fff;">레벨업 스탯 투자</span>
-        <span class="habby-pill stage game-stroke" style="font-size:11.5px;">보유 포인트: ${uiState.statPts} PT</span>
+        <span style="font-size:13px;font-weight:700;color:#eae6df;">· 레벨업 내공 투자</span>
+        <span class="habby-pill stage" style="font-size:10.5px;">보유 포인트: ${uiState.statPts} PT</span>
       </div>
       ${[
         { kind: 0, icon: 'ui_12.png', name: '무력 (STR)', val: uiState.statStr, desc: '본체 공격력 +3.5% · 1:1 결투 +1.5%' },
-        { kind: 1, icon: 'ui_1.png',  name: '교감 (BND)', val: uiState.statBnd, desc: '동행 3펫 최종 스킬 피해 +3.8%' },
+        { kind: 1, icon: 'dk_ico_pet.png?v=9',  name: '교감 (BND)', val: uiState.statBnd, desc: '동행 신수 3기 스킬 피해 +3.8%' },
         { kind: 2, icon: 'ui_9.png',  name: '통찰 (INS)', val: uiState.statIns, desc: '치명타 +0.25% · 고성급 카드운 +0.15%' },
       ].map((st) => `
         <div class="stat-up-row">
           <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-            <img src="./assets/${st.icon}" style="width:30px;height:30px;object-fit:contain;flex-shrink:0;" alt="" />
+            <img src="./assets/${st.icon}" style="width:26px;height:26px;object-fit:contain;flex-shrink:0;" alt="" />
             <div style="min-width:0;">
-              <div class="game-stroke" style="font-size:13px;">${st.name} <span style="color:#fde047;">+${st.val}</span></div>
-              <div style="font-size:10.5px;color:#94a3b8;font-family:'Pretendard',sans-serif;">${st.desc}</div>
+              <div style="font-size:12.5px;font-weight:700;">${st.name} <span style="color:#f2c45a;">+${st.val}</span></div>
+              <div style="font-size:10px;color:#a8a49c;">${st.desc}</div>
             </div>
           </div>
           <div style="display:flex;gap:4px;flex-shrink:0;">
@@ -1486,9 +1974,9 @@ function renderHeroPage(body) {
       `).join('')}
     </div>
 
-    <div style="background:rgba(28,16,32,0.86);border:2px solid #f43f5e;border-radius:16px;padding:9px 11px;display:flex;flex-direction:column;gap:6px;">
-      <div class="game-stroke" style="font-size:12.5px;color:#fda4af;">직업 변경 안내 (처음부터 새 캐릭터 육성)</div>
-      <div style="font-size:10.5px;color:#cbd5e1;font-family:'Pretendard',sans-serif;line-height:1.35;word-break:keep-all;">
+    <div style="background:rgba(28,20,20,0.82);border:1px solid rgba(224,99,99,0.45);border-radius:12px;padding:9px 11px;display:flex;flex-direction:column;gap:6px;">
+      <div style="font-size:12px;font-weight:700;color:#fca5a5;">직업 변경 안내 (처음부터 새 캐릭터 육성)</div>
+      <div style="font-size:10.5px;color:#c8c4bc;line-height:1.35;word-break:keep-all;">
         정식 버전에서는 캐릭터의 직업을 중도에 변경할 수 없습니다. 다른 직업을 키우려면 현재 캐릭터를 초기화하고 Lv.1부터 새 캐릭터를 생성하세요.
       </div>
       <button id="btn-open-recreate" class="juicy-btn red sm" style="width:100%;">
@@ -1496,6 +1984,21 @@ function renderHeroPage(body) {
       </button>
     </div>
   `;
+
+  body.querySelectorAll('[data-hero-sub]').forEach((b) => {
+    b.addEventListener('click', () => {
+      heroSubTab = b.dataset.heroSub;
+      if (heroSubTab === 'arena') arenaPhaseStartSec = performance.now() * 0.001 - (0.34 / 0.78);
+      playSfx('click');
+      renderFullPage();
+    });
+  });
+  body.querySelector('#card-jump-arena')?.addEventListener('click', () => {
+    heroSubTab = 'arena';
+    arenaPhaseStartSec = performance.now() * 0.001 - (0.34 / 0.78);
+    playSfx('click');
+    renderFullPage();
+  });
 
   body.querySelectorAll('.stat-alloc-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -1679,50 +2182,60 @@ function renderPetsDnaPage(body) {
       renderFullPage();
     });
   } else {
-    // 1~5성 진화 · 보관함 중복/동급 펫 영혼 교배 · 전용 스킨(BM #2) · 커스텀 작명(BM #3)
+    // [v9.0] 《도깨비의 세계》 신수 제단 단상 쇼케이스 & 스킨 청백색 스포트라이트 연출
     const gradeOrder = { D: 0, C: 1, B: 2, A: 3, S: 4, SR: 5, SSR: 6 };
     const actG = gradeOrder[activePet.grade] ?? 0;
     const fuseCandidates = (uiState.storagePets || []).filter(
       (sp) => activePet.stage < 5 && (sp.species === activePet.species || (gradeOrder[sp.grade] ?? 0) >= actG)
     );
+    const curSkinObj = SKIN_DATA.find((s) => s.id === activePet.skin) || SKIN_DATA[0];
+    const skinHueFilter = [
+      'drop-shadow(0 8px 14px rgba(0,0,0,0.8))',
+      'drop-shadow(0 0 16px rgba(242,196,90,0.92)) brightness(1.08)',
+      'drop-shadow(0 0 18px rgba(56,189,248,0.95)) saturate(1.25)',
+      'drop-shadow(0 0 18px rgba(192,132,252,0.95)) contrast(1.08)',
+      'drop-shadow(0 0 20px rgba(244,114,182,0.95)) saturate(1.3)',
+    ][activePet.skin || 0];
+
     body.innerHTML = `
       ${topSlotsHtml}
-      <div class="paperdoll-stage" style="grid-template-columns:114px 1fr;padding:11px;">
-        <div class="pd-center-hero" style="height:136px;">
-          <img class="pd-pedestal-img" src="./assets/kit_0.png" style="width:114px;height:54px;" alt="" />
-          <img class="pd-hero-img" src="./assets/pet_${activePet.species}.png?v=7" style="width:88px;height:88px;bottom:22px;" alt="" />
-        </div>
-        <div style="display:flex;flex-direction:column;gap:5px;">
-          <div class="game-stroke" style="font-size:16.5px;color:#fde047;">[${activePet.grade}] ${escHtml(activePet.name)} (${activePet.stage}/5성)</div>
-          <div style="font-size:11px;color:#cbd5e1;font-family:'Pretendard',sans-serif;">역할: ${escHtml(activePet.role)} · 고유기: ${escHtml(activePet.skillName)}</div>
-          <button id="btn-evo-pet" class="juicy-btn ${activePet.stage >= 5 ? 'slate' : 'green'} sm">
-            <img class="ico-inline" src="./assets/ui_7.png" alt="" />
-            ${activePet.stage >= 5 ? '최종 5성 신화 각성 완료' : `${activePet.stage + 1}성 단계 진화 (진화의 돌 ${activePet.evoCost}개)`}
-          </button>
-          ${fuseCandidates.length > 0 ? `
-            <button id="btn-fuse-first" class="juicy-btn blue sm" data-st-idx="${fuseCandidates[0].idx}">
-              <img class="ico-inline" src="./assets/pet_${fuseCandidates[0].species}.png?v=7" alt="" />
-              영혼 교배 +1성 (${escHtml(fuseCandidates[0].name)} 흡수)
-            </button>
-          ` : `
-            <div style="font-size:10px;color:#93c5fd;font-family:'Pretendard',sans-serif;">
-              보관함에 동일 종 또는 [${activePet.grade}등급+] 보유 시 즉시 교배 승급 가능!
-            </div>
-          `}
+      <div class="dk-shinsu-stage">
+        <img class="dk-shinsu-spotlight" src="./assets/dk_spotlight.png?v=9" alt="" />
+        <img class="dk-shinsu-altar-img" src="./assets/dk_lotus_stage.png?v=9" alt="" />
+        <img class="dk-shinsu-pet-actor" src="./assets/pet_${activePet.species}.png?v=7" style="filter:${skinHueFilter};" alt="" />
+        <div class="dk-shinsu-hdr-pill">
+          <span class="habby-pill stage">[${activePet.grade}] ${escHtml(activePet.name)} · ${activePet.stage}/5성</span>
+          <span class="habby-pill" style="color:#f2c45a;">외형: ${escHtml(curSkinObj.name)}</span>
         </div>
       </div>
 
-      <div style="background:rgba(15,23,42,0.82);border:2.5px solid var(--ink);border-radius:16px;padding:10px;">
-        <div class="game-stroke" style="font-size:13.5px;margin-bottom:7px;color:#f472b6;">펫 전용 외형 스킨 장착 (BM #2)</div>
+      <div style="display:grid;grid-template-columns:${fuseCandidates.length > 0 ? '1fr 1fr' : '1fr'};gap:6px;">
+        <button id="btn-evo-pet" class="juicy-btn ${activePet.stage >= 5 ? 'slate' : 'green'} sm">
+          <img class="ico-inline" src="./assets/ui_7.png" alt="" />
+          ${activePet.stage >= 5 ? '최종 5성 신화 각성 완료' : `${activePet.stage + 1}성 단계 진화 (진화석 ${activePet.evoCost}개)`}
+        </button>
+        ${fuseCandidates.length > 0 ? `
+          <button id="btn-fuse-first" class="juicy-btn blue sm" data-st-idx="${fuseCandidates[0].idx}" style="font-size:10.5px;padding:5.5px 7px;">
+            <img class="ico-inline" src="./assets/pet_${fuseCandidates[0].species}.png?v=7" alt="" />
+            영혼 교배 +1성 (${escHtml(fuseCandidates[0].name)})
+          </button>
+        ` : ''}
+      </div>
+
+      <div style="background:var(--dk-card);border:1px solid var(--dk-border);border-radius:12px;padding:9px 10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span style="font-size:12px;font-weight:700;color:#eae6df;">· 신수 스킨 단상 선택</span>
+          <span style="font-size:10px;color:#8ec5c9;">선택 시 단상 스포트라이트 전환</span>
+        </div>
         <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;">
           ${SKIN_DATA.map((sk) => {
             const eq = activePet.skin === sk.id;
             return `
-              <div class="sq-slot ${eq ? 'rar-SSR selected' : 'rar-B'}" data-skin="${sk.id}" style="width:100%;min-width:0;overflow:hidden;height:74px;flex-direction:column;gap:2px;">
-                <img class="slot-art" src="./assets/${sk.icon}" style="width:32px;height:32px;" alt="" />
-                <span class="game-stroke" style="font-size:9.5px;white-space:nowrap;">${sk.name}</span>
-                <span style="font-size:8px;color:#fde047;white-space:nowrap;">${sk.cost}</span>
-                ${eq ? '<img src="./assets/kit_2.png" style="position:absolute;top:2px;right:2px;width:15px;height:15px;" alt="" />' : ''}
+              <div class="sq-slot ${eq ? 'rar-SSR selected' : 'rar-B'}" data-skin="${sk.id}" style="width:100%;min-width:0;overflow:hidden;height:68px;flex-direction:column;gap:2px;">
+                <img class="slot-art" src="./assets/${sk.icon}" style="width:28px;height:28px;" alt="" />
+                <span style="font-size:9px;font-weight:700;white-space:nowrap;">${sk.name}</span>
+                <span style="font-size:7.5px;color:#f2c45a;white-space:nowrap;">${sk.cost}</span>
+                ${eq ? '<img src="./assets/kit_2.png" style="position:absolute;top:2px;right:2px;width:13px;height:13px;" alt="" />' : ''}
               </div>
             `;
           }).join('')}
@@ -1730,11 +2243,11 @@ function renderPetsDnaPage(body) {
       </div>
 
       <div class="bottom-inspector">
-        <div class="game-stroke" style="font-size:13.5px;color:#fde047;margin-bottom:6px;">펫 커스텀 이름 각인권 (BM #3 · 전장 머리 위 상시 노출)</div>
+        <div style="font-size:12px;font-weight:700;color:#f3ead8;margin-bottom:6px;">· 신수 호칭 각인 (전장 상시 표시)</div>
         <div style="display:flex;gap:7px;">
           <input id="inp-pet-rename" class="game-input" maxlength="12" placeholder="새 이름 입력 (최대 12자)" value="${escHtml(activePet.name)}" />
           <button id="btn-rename-pet" class="juicy-btn gem sm">
-            <img class="ico-inline" src="./assets/ui_6.png" alt="" /> 100 작명
+            <img class="ico-inline" src="./assets/ui_6.png" alt="" /> 100 각인
           </button>
         </div>
       </div>
@@ -1801,28 +2314,34 @@ function bindPetTopBar(body) {
   });
 }
 
-// 3) [장비 v7.3] 보스 전리품 전용 4단 장비 시스템 (기본옵션 + 추가옵션 2~4줄 + 고유 장비효과 + 2/4/5 세트효과 + 즉각 장착 피드백!)
+// 3) [장비 v9.0] 《도깨비의 세계》 미니멀 인체 실루엣 1px 지시선 도식 + 빈 칸 없는 카테고리 아코디언 가방 + 양방향(장착 vs 선택) 스탯 비교 카드!
 function renderPaperDollGearPage(body) {
   const bagList = uiState.bagItems || [];
   if (selectedBagIdx >= bagList.length) selectedBagIdx = bagList.length > 0 ? 0 : -1;
 
-  const renderEquipSlot = (sIdx) => {
+  const renderEquipSlot = (sIdx, sideCls) => {
     const meta = GEAR_SLOTS[sIdx];
     const g = uiState.gears[sIdx];
     const sel = selectedBagIdx < 0 && selectedGearSlot === sIdx;
     return `
-      <div class="sq-slot ${g ? `rar-${g.tier}` : 'empty'} ${sel ? 'selected' : ''}" data-eq-slot="${sIdx}">
-        <span class="slot-tier-tag">${g ? (g.mythic ? `${g.tier}신화` : g.tier) : meta.name}</span>
-        <img class="slot-art" src="./assets/${meta.icon}" alt="" />
-        ${g ? `<span class="slot-bot-lvl game-stroke">CP ${fmtCompact(g.cp)}</span>` : ''}
+      <div class="dk-pd-slot-row ${sideCls}">
+        <div class="sq-slot ${g ? `rar-${g.tier}` : 'empty'} ${sel ? 'selected' : ''}" data-eq-slot="${sIdx}">
+          <span class="slot-tier-tag">${g ? (g.mythic ? `${g.tier}신화` : g.tier) : meta.name}</span>
+          <img class="slot-art" src="./assets/${meta.icon}" alt="" />
+          ${g ? `<span class="slot-bot-lvl">CP ${fmtCompact(g.cp)}</span>` : ''}
+        </div>
       </div>
     `;
   };
 
-  const bagSlotTotal = Math.max(6, Math.min(18, Math.ceil(bagList.length / 6) * 6));
-  const bagCells = Array.from({ length: bagSlotTotal }, (_, i) => {
-    const item = bagList[i];
-    if (!item) return '<div class="sq-slot empty"></div>';
+  // 빈 격자 슬롯 0개! 보유 아이템만 부위 카테고리별 접이식 아코디언으로 자동 분류
+  const catDefs = [
+    { key: 'weapon', label: '무기 · 공명 반지', slots: [0, 2] },
+    { key: 'armor',  label: '방어구 · 전투복',   slots: [1] },
+    { key: 'relic',  label: '고대 유물 · 카드 코어', slots: [3, 4] },
+  ];
+  const indexedBag = bagList.map((item, i) => ({ item, i }));
+  const renderBagCell = ({ item, i }) => {
     const meta = GEAR_SLOTS[item.slot] || GEAR_SLOTS[0];
     const isSel = selectedBagIdx === i;
     const curEq = uiState.gears[item.slot];
@@ -1831,10 +2350,35 @@ function renderPaperDollGearPage(body) {
       <div class="sq-slot rar-${item.tier} ${isSel ? 'selected' : ''}" data-bag-idx="${i}">
         <span class="slot-tier-tag">${item.mythic ? `${item.tier}!` : item.tier}</span>
         <img class="slot-art" src="./assets/${meta.icon}" alt="" />
-        <span class="slot-bot-lvl game-stroke" style="color:${isUpgrade ? '#4ade80' : '#fff'};">${isUpgrade ? 'UP' : fmtCompact(item.cp)}</span>
+        <span class="slot-bot-lvl" style="color:${isUpgrade ? '#6ee7b7' : '#eae6df'};">${isUpgrade ? 'UP' : fmtCompact(item.cp)}</span>
       </div>
     `;
-  }).join('');
+  };
+
+  const accordionHtml = bagList.length === 0
+    ? `
+      <div class="dk-bag-accordion" style="text-align:center;padding:14px 10px;color:#9e9a91;font-size:11px;">
+        보유 중인 미장착 전리품이 없습니다. 스테이지 보스를 토벌해 4단 장비를 획득하세요.
+      </div>
+    `
+    : `
+      <div class="dk-bag-accordion">
+        ${catDefs.map((cd) => {
+          const entries = indexedBag.filter((eb) => cd.slots.includes(eb.item.slot));
+          if (entries.length === 0) return '';
+          const isOpen = bagCatOpen[cd.key] !== false;
+          return `
+            <div class="dk-bag-cat-block">
+              <button type="button" class="dk-bag-cat-hdr" data-bag-cat="${cd.key}">
+                <span>· ${cd.label} (${entries.length})</span>
+                <span>${isOpen ? '▾' : '▸'}</span>
+              </button>
+              ${isOpen ? `<div class="dk-bag-cat-grid">${entries.map(renderBagCell).join('')}</div>` : ''}
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
 
   const pickedBag = selectedBagIdx >= 0 ? bagList[selectedBagIdx] : null;
   const activeSlotIdx = pickedBag ? pickedBag.slot : selectedGearSlot;
@@ -1843,16 +2387,56 @@ function renderPaperDollGearPage(body) {
   const targetItem = pickedBag || selGear;
   const activeSets = uiState.activeSets || [];
 
+  const fmtDelta = (newVal, oldVal, suffix = '') => {
+    const d = Number(newVal || 0) - Number(oldVal || 0);
+    if (Math.abs(d) < 0.05) return '';
+    const absStr = Number.isInteger(d) ? Math.abs(d).toLocaleString() : Math.abs(d).toFixed(1);
+    return d > 0
+      ? `<span class="dk-delta-up">${absStr}${suffix} ▲</span>`
+      : `<span class="dk-delta-down">${absStr}${suffix} ▼</span>`;
+  };
+
+  const dualCompareHtml = pickedBag ? `
+    <div class="dk-dual-compare-wrap">
+      <div class="dk-compare-vs-badge">비교</div>
+      <div class="dk-compare-card">
+        <div class="dk-compare-hdr ${selGear ? `rar-hdr-${selGear.tier}` : ''}">
+          <div style="font-size:9px;color:#9e9a91;">현재 장착 · ${escHtml(selMeta.name)}</div>
+          <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${selGear ? escHtml(selGear.title) : '장착 없음 (빈 슬롯)'}</div>
+        </div>
+        <div class="dk-compare-body">
+          <div class="dk-stat-cmp-line"><span>전투력</span><b>${selGear ? Number(selGear.cp).toLocaleString() : '0'}</b></div>
+          <div class="dk-stat-cmp-line"><span>공격력</span><span>+${selGear ? Number(selGear.atk).toLocaleString() : '0'}</span></div>
+          <div class="dk-stat-cmp-line"><span>체력</span><span>+${selGear ? Number(selGear.hp).toLocaleString() : '0'}</span></div>
+          <div class="dk-stat-cmp-line"><span>결투피해</span><span>+${selGear ? selGear.duelPct : 0}%</span></div>
+        </div>
+      </div>
+
+      <div class="dk-compare-card selected-side">
+        <div class="dk-compare-hdr rar-hdr-${pickedBag.tier}">
+          <div style="font-size:9px;color:#8ec5c9;">선택 전리품 · ${pickedBag.tier}등급</div>
+          <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(pickedBag.title)}</div>
+        </div>
+        <div class="dk-compare-body">
+          <div class="dk-stat-cmp-line"><span>전투력</span><span><b>${Number(pickedBag.cp).toLocaleString()}</b> ${fmtDelta(pickedBag.cp, selGear?.cp)}</span></div>
+          <div class="dk-stat-cmp-line"><span>공격력</span><span>+${Number(pickedBag.atk).toLocaleString()} ${fmtDelta(pickedBag.atk, selGear?.atk)}</span></div>
+          <div class="dk-stat-cmp-line"><span>체력</span><span>+${Number(pickedBag.hp).toLocaleString()} ${fmtDelta(pickedBag.hp, selGear?.hp)}</span></div>
+          <div class="dk-stat-cmp-line"><span>결투피해</span><span>+${pickedBag.duelPct}% ${fmtDelta(pickedBag.duelPct, selGear?.duelPct, '%')}</span></div>
+        </div>
+      </div>
+    </div>
+  ` : '';
+
   const render4LayerSpec = (item, compareEquipped) => {
     if (!item) {
       return `
         <div class="gear-sec-box" style="text-align:center;padding:10px 8px;">
-          <div class="game-stroke" style="font-size:13px;color:#fde047;margin-bottom:4px;">[${selMeta.name}] 슬롯이 비어 있습니다</div>
-          <div style="font-size:11px;color:#cbd5e1;font-family:'Pretendard',sans-serif;line-height:1.38;word-break:keep-all;">
-            장비는 일반 사냥 중 드랍되지 않으며, <b>[스테이지 보스]</b> 또는 <b>[월드 보스]</b> 격파 시에만 확정 획득됩니다! 보스 장비 1점만 착용해도 고유 전투 이펙트와 전투력이 즉시 폭발합니다.
+          <div style="font-size:12.5px;font-weight:700;color:#f3ead8;margin-bottom:4px;">[${selMeta.name}] 슬롯이 비어 있습니다</div>
+          <div style="font-size:10.5px;color:#b8b4ab;line-height:1.38;word-break:keep-all;">
+            장비는 일반 사냥 중 드랍되지 않으며, <b>[스테이지 보스]</b> 또는 <b>[월드 보스]</b> 격파 시에만 확정 획득됩니다.
           </div>
           <button id="btn-gear-go-boss" class="juicy-btn red sm" style="width:100%;margin-top:8px;">
-            <img class="ico-inline" src="./assets/zone_8.png" alt="" /> 스테이지 보스 즉시 토벌하러 출격!
+            <img class="ico-inline" src="./assets/dk_ico_boss.png?v=9" alt="" /> 스테이지 보스 즉시 토벌하러 출격
           </button>
         </div>
       `;
@@ -1861,44 +2445,44 @@ function renderPaperDollGearPage(body) {
     const previewCnt = pickedBag
       ? eqCnt + (compareEquipped && compareEquipped.setId === item.setId ? 0 : 1)
       : eqCnt;
-    const cpDelta = pickedBag ? (item.cp - (compareEquipped ? compareEquipped.cp : 0)) : 0;
     return `
+      ${dualCompareHtml}
       <div class="gear-4layer-card">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px;">
-          <span class="game-stroke" style="font-size:13.5px;color:${item.mythic ? '#f472b6' : '#fde047'};word-break:keep-all;">
-            ${pickedBag ? '[보스 전리품 선택]' : `[장착 중 · ${selMeta.name}]`} ${escHtml(item.title)}
-          </span>
-          <span class="habby-pill stage game-stroke" style="font-size:10.5px;">
-            장비 CP ${Number(item.cp).toLocaleString()}${pickedBag ? (cpDelta >= 0 ? ` (+${cpDelta.toLocaleString()} UP!)` : ` (${cpDelta.toLocaleString()})`) : ''}
-          </span>
+        ${!pickedBag ? `
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px;">
+            <span style="font-size:13px;font-weight:800;color:#f3ead8;word-break:keep-all;">
+              [장착 중 · ${selMeta.name}] ${escHtml(item.title)}
+            </span>
+            <span class="habby-pill stage" style="font-size:10px;">장비 CP ${Number(item.cp).toLocaleString()}</span>
+          </div>
+        ` : ''}
+
+        <div class="gear-sec-box">
+          <div style="font-size:10.5px;font-weight:700;color:#f2c45a;">[1] 기본옵션 (${item.tier}등급${item.mythic ? ' · 신화변이 x1.58' : ''})</div>
+          <div style="font-size:11px;color:#eae6df;margin-top:2px;word-break:keep-all;">${escHtml(item.baseOpt)}</div>
         </div>
 
         <div class="gear-sec-box">
-          <div class="game-stroke" style="font-size:11px;color:#fde047;">[1] 기본옵션 (${item.tier}등급${item.mythic ? ' · 신화변이 x1.58' : ''})</div>
-          <div style="font-size:11.5px;color:#fff;font-family:'Pretendard',sans-serif;margin-top:2px;word-break:keep-all;">${escHtml(item.baseOpt)}</div>
-        </div>
-
-        <div class="gear-sec-box">
-          <div class="game-stroke" style="font-size:11px;color:#67e8f9;">[2] 추가옵션 (${(item.subOpts || []).length}줄 부여)</div>
+          <div style="font-size:10.5px;font-weight:700;color:#8ec5c9;">[2] 추가옵션 (${(item.subOpts || []).length}줄 부여)</div>
           <div class="gear-sub-grid">
             ${(item.subOpts || []).map((so) => `<div class="gear-sub-chip">+ ${escHtml(so)}</div>`).join('')}
           </div>
         </div>
 
         <div class="gear-sec-box eff-box">
-          <div class="game-stroke" style="font-size:11.5px;color:#f472b6;">[3] 고유 장비효과 — &lt;${escHtml(item.effName)}&gt;</div>
-          <div style="font-size:11px;color:#f8fafc;font-family:'Pretendard',sans-serif;line-height:1.32;margin-top:2px;word-break:keep-all;">${escHtml(item.effDesc)}</div>
+          <div style="font-size:10.5px;font-weight:700;color:#e9d5ff;">[3] 고유 장비효과 — &lt;${escHtml(item.effName)}&gt;</div>
+          <div style="font-size:10.5px;color:#dcd8d0;line-height:1.32;margin-top:2px;word-break:keep-all;">${escHtml(item.effDesc)}</div>
         </div>
 
         <div class="gear-sec-box set-box">
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span class="game-stroke" style="font-size:11.5px;color:#38bdf8;">[4] ${escHtml(item.setName)}</span>
-            <span class="game-stroke" style="font-size:10.5px;color:${previewCnt >= 2 ? '#4ade80' : '#94a3b8'};">장착 ${eqCnt}/5피스${pickedBag && previewCnt > eqCnt ? ` (장착 시 ${previewCnt}/5)` : ''}</span>
+            <span style="font-size:10.5px;font-weight:700;color:#99e2e7;">[4] ${escHtml(item.setName)}</span>
+            <span style="font-size:10px;font-weight:700;color:${previewCnt >= 2 ? '#6ee7b7' : '#9e9a91'};">장착 ${eqCnt}/5${pickedBag && previewCnt > eqCnt ? ` (장착 시 ${previewCnt}/5)` : ''}</span>
           </div>
-          <div style="display:flex;flex-direction:column;gap:2px;margin-top:3px;font-size:10.5px;font-family:'Pretendard',sans-serif;line-height:1.3;">
-            <div style="color:${previewCnt >= 2 ? '#4ade80' : '#94a3b8'};">• (2세트) ${escHtml(item.set2)}</div>
-            <div style="color:${previewCnt >= 4 ? '#4ade80' : '#94a3b8'};">• (4세트) ${escHtml(item.set4)}</div>
-            <div style="color:${previewCnt >= 5 ? '#fde047' : '#94a3b8'};">• (5세트) ${escHtml(item.set5)}</div>
+          <div style="display:flex;flex-direction:column;gap:2px;margin-top:3px;font-size:10px;line-height:1.3;">
+            <div style="color:${previewCnt >= 2 ? '#6ee7b7' : '#9e9a91'};">• (2세트) ${escHtml(item.set2)}</div>
+            <div style="color:${previewCnt >= 4 ? '#6ee7b7' : '#9e9a91'};">• (4세트) ${escHtml(item.set4)}</div>
+            <div style="color:${previewCnt >= 5 ? '#f2c45a' : '#9e9a91'};">• (5세트) ${escHtml(item.set5)}</div>
           </div>
         </div>
       </div>
@@ -1907,70 +2491,80 @@ function renderPaperDollGearPage(body) {
 
   body.innerHTML = `
     ${uiState.equipFeedback ? `
-      <div class="equip-shockwave-banner game-stroke">
+      <div class="equip-shockwave-banner">
         <img class="ico-inline" src="./assets/ui_11.png" alt="" /> ${escHtml(uiState.equipFeedback)}
       </div>
     ` : ''}
 
-    <div class="paperdoll-stage ${equipBurstTimer > 0.05 ? 'equip-burst' : ''}">
+    <div class="dk-paperdoll-wrap ${equipBurstTimer > 0.05 ? 'equip-burst' : ''}">
       <div class="pd-side-col">
-        ${renderEquipSlot(0)}
-        ${renderEquipSlot(2)}
-        ${renderEquipSlot(3)}
+        ${renderEquipSlot(0, 'left-side')}
+        ${renderEquipSlot(2, 'left-side')}
+        ${renderEquipSlot(3, 'left-side')}
       </div>
-      <div class="pd-center-hero">
-        <div class="habby-pill stage game-stroke" style="position:absolute;top:0;font-size:11.5px;">
-          총 전투력 CP ${Number(uiState.combatPower || 0).toLocaleString()}
+      <div class="dk-mannequin-center">
+        <div class="habby-pill stage" style="position:absolute;top:0;font-size:10.5px;">
+          전투력 ${Number(uiState.combatPower || 0).toLocaleString()}
         </div>
-        <div style="position:absolute;top:24px;font-size:10px;color:#fde68a;" class="game-stroke">
+        <div style="position:absolute;top:22px;font-size:9.5px;color:#b8b4ab;">
           ATK ${Number(uiState.atk).toLocaleString()} · 결투 x${uiState.duelMult.toFixed(2)}
         </div>
-        <img class="pd-pedestal-img" src="./assets/kit_0.png" alt="" />
-        <img class="pd-hero-img" src="./assets/class_${uiState.playerClass}.png?v=7" alt="" />
+        <img class="dk-silhouette-img" src="./assets/dk_silhouette.png?v=9" alt="" />
       </div>
       <div class="pd-side-col">
-        ${renderEquipSlot(1)}
-        ${renderEquipSlot(4)}
-        <div id="slot-go-shop-chest" class="sq-slot rar-SSR" title="보스 유물 성물함">
-          <span class="slot-tier-tag">유물상자</span>
-          <img class="slot-art" src="./assets/shop_5.png" alt="" />
-          <span class="slot-bot-lvl game-stroke">${uiState.shop?.pity || 0}/10</span>
+        ${renderEquipSlot(1, 'right-side')}
+        ${renderEquipSlot(4, 'right-side')}
+        <div class="dk-pd-slot-row right-side">
+          <div id="slot-go-shop-chest" class="sq-slot rar-SSR" title="영석 성물함">
+            <span class="slot-tier-tag">성물함</span>
+            <img class="slot-art" src="./assets/dk_ico_shop_gold.png?v=9" alt="" />
+            <span class="slot-bot-lvl">${uiState.shop?.pity || 0}/10</span>
+          </div>
         </div>
       </div>
     </div>
 
-    <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;background:#11192d;border:2px solid var(--ink);border-radius:12px;padding:5px 9px;font-size:10.5px;">
-      <span class="game-stroke" style="color:#fde047;">활성 세트효과:</span>
+    <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;background:rgba(20,22,18,0.82);border:1px solid var(--dk-border);border-radius:9px;padding:5px 9px;font-size:10px;">
+      <span style="color:#f2c45a;font-weight:700;">활성 세트:</span>
       ${activeSets.length === 0
-        ? '<span style="color:#94a3b8;">보스 장비를 장착해 2/4/5세트 각성을 발동하세요!</span>'
+        ? '<span style="color:#9e9a91;">보스 장비를 장착해 2/4/5세트 효과를 발동하세요</span>'
         : activeSets.map((as) => `
-            <span class="habby-pill ${as.cnt >= 2 ? 'stage' : ''} game-stroke" style="font-size:9.5px;padding:1px 6px;">
+            <span class="habby-pill ${as.cnt >= 2 ? 'stage' : ''}" style="font-size:9.5px;padding:1px 6px;">
               ${escHtml(as.name)} (${as.cnt}/5)
             </span>
           `).join('')}
     </div>
 
     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px;padding:0 2px;">
-      <span class="game-stroke" style="font-size:13px;">보스 전리품 가방 (${uiState.bagCount}점 · 보스 처치 전용 드랍)</span>
-      <span style="font-size:10.5px;color:#93c5fd;font-family:'Pretendard',sans-serif;">D ~ SSR 등급 차등 · 2개 상위합성</span>
+      <span style="font-size:12px;font-weight:700;">· 가방 카테고리 (${uiState.bagCount}점 보유 · 빈 슬롯 자동 압축)</span>
+      <span style="font-size:10px;color:#8ec5c9;">보스 전리품 전용</span>
     </div>
 
-    <div class="bag-grid-6">${bagCells}</div>
+    ${accordionHtml}
 
     <div class="bottom-inspector">
       ${render4LayerSpec(targetItem, selGear)}
       ${pickedBag ? `
-        <div style="display:grid;grid-template-columns:1.25fr 0.85fr;gap:6px;margin-top:7px;">
-          <button id="btn-equip-bag" class="juicy-btn green sm" style="font-size:12.5px;">선택 보스장비 즉시 장착!</button>
-          <button id="btn-dismantle-bag" class="juicy-btn red sm" style="font-size:11.5px;">분해 (+골드/돌)</button>
+        <div style="display:grid;grid-template-columns:1.25fr 0.85fr;gap:6px;margin-top:8px;">
+          <button id="btn-equip-bag" class="juicy-btn green sm" style="font-size:12px;">장착</button>
+          <button id="btn-dismantle-bag" class="juicy-btn slate sm" style="font-size:11.5px;">분해 (+골드/돌)</button>
         </div>
       ` : ''}
       <button id="btn-merge-gear" class="juicy-btn ${uiState.bagCount >= 2 ? 'gold' : 'slate'} sm" style="width:100%;margin-top:6px;">
-        <img class="ico-inline" src="./assets/ui_3.png" alt="" />
-        ${uiState.bagCount >= 2 ? `보스 장비 2개 상위 합성! (보유 ${uiState.bagCount}개 · 대성공 +2등급/신화변이)` : `장비 상위 합성 (${uiState.bagCount}/2개 — 스테이지 보스 처치 시 획득)`}
+        <img class="ico-inline" src="./assets/dk_ico_bag.png?v=9" alt="" />
+        ${uiState.bagCount >= 2 ? `보스 장비 2개 상위 합성 (보유 ${uiState.bagCount}개)` : `상위 합성 (${uiState.bagCount}/2개 — 보스 처치 시 획득)`}
       </button>
     </div>
   `;
+
+  body.querySelectorAll('[data-bag-cat]').forEach((hdrBtn) => {
+    hdrBtn.addEventListener('click', () => {
+      const k = hdrBtn.dataset.bagCat;
+      bagCatOpen[k] = !(bagCatOpen[k] !== false);
+      playSfx('click');
+      renderFullPage();
+    });
+  });
 
   body.querySelector('#btn-gear-go-boss')?.addEventListener('click', () => {
     switchTab('battle');
@@ -2999,11 +3593,73 @@ function updateHudAndMonitor(fps, stepMs) {
   autoBtn.textContent = uiState.autoHunt ? 'AUTO' : '수동';
   autoBtn.className = `hud-mini-pill ${uiState.autoHunt ? 'active-green' : ''} game-stroke`;
 
+  // [v9.0] 자율 수행 드로어 실시간 상태 동기화
+  document.getElementById('ah-state-on')?.classList.toggle('active', !!uiState.autoHunt);
+  document.getElementById('ah-state-off')?.classList.toggle('active', !uiState.autoHunt);
+  const curPrio = uiState.autoPriority ?? 0;
+  document.querySelectorAll('[data-ah-prio]').forEach((b) => {
+    b.classList.toggle('active', Number(b.dataset.ahPrio) === curPrio);
+  });
+  const curRangeM = uiState.autoRangeM ?? 7;
+  const rngLbl = document.getElementById('ah-range-val');
+  if (rngLbl) {
+    const tag = curRangeM <= 5 ? '밀착' : (curRangeM >= 9 ? '광역' : '표준');
+    rngLbl.textContent = `${curRangeM}m (${tag})`;
+  }
+  const rngInp = document.getElementById('ah-range-slider');
+  if (rngInp && Number(rngInp.value) !== curRangeM) rngInp.value = String(curRangeM);
+  const ultAutoOn = uiState.autoUlt !== false;
+  const ahUltBtn = document.getElementById('ah-toggle-ult');
+  if (ahUltBtn) {
+    ahUltBtn.textContent = ultAutoOn ? '사용' : '사용 안 함';
+    ahUltBtn.classList.toggle('active', ultAutoOn);
+  }
+  const ahDraftBtn = document.getElementById('ah-toggle-draft');
+  if (ahDraftBtn) {
+    ahDraftBtn.textContent = uiState.autoDraft ? '사용' : '사용 안 함';
+    ahDraftBtn.classList.toggle('active', !!uiState.autoDraft);
+  }
+
+  // [v9.0] 하단 중앙 스탠스/직업 연동 코어 영옥 게이지 & 초슬림 생명력 바 갱신
+  const stanceHud = document.getElementById('stance-core-orb');
+  if (stanceHud) {
+    stanceHud.className = `stance-core-hud stance-${uiState.playerClass || 0}`;
+  }
+  const stTierEl = document.getElementById('stance-tier-tag');
+  if (stTierEl) stTierEl.textContent = `${rTier}단`;
+  const hpPct = Math.max(0, Math.min(100, Math.round(((uiState.hp || 0) / Math.max(1, uiState.maxHp || 1)) * 100)));
+  const slimHpFill = document.getElementById('hud-slim-hp-fill');
+  if (slimHpFill) slimHpFill.style.width = `${hpPct}%`;
+  const slimHpTxt = document.getElementById('hud-slim-hp-txt');
+  if (slimHpTxt) slimHpTxt.textContent = `${Number(uiState.hp || 0).toLocaleString()} / ${Number(uiState.maxHp || 1).toLocaleString()}`;
+
+  // [v9.0] 캐릭터 우측 근접 전리품 캡슐 알림 (골드·진화석 획득 시 은은하게 표시)
+  if (uiState.charCreated) {
+    if (prevGoldVal >= 0 && uiState.gold > prevGoldVal) {
+      const diffG = uiState.gold - prevGoldVal;
+      if (diffG >= 15) spawnLootSidePill('./assets/ui_5.png', `엽전 +${diffG.toLocaleString()}`);
+    }
+    if (prevStonesVal >= 0 && uiState.evoStones > prevStonesVal) {
+      spawnLootSidePill('./assets/ui_7.png', `진화의 돌 +${uiState.evoStones - prevStonesVal}`);
+    }
+    prevGoldVal = uiState.gold;
+    prevStonesVal = uiState.evoStones;
+  }
+
+  const ultBtnEl = document.getElementById('ult-circle-btn');
+  const dodgeBtnEl = document.getElementById('dodge-circle-btn');
+  const ultOnCd = (uiState.ultCd || 0) > 0.05;
+  const dodgeOnCd = (uiState.dodgeCd || 0) > 0.05;
+  ultBtnEl?.classList.toggle('on-cd', ultOnCd);
+  dodgeBtnEl?.classList.toggle('on-cd', dodgeOnCd);
+  const autoCBadge = document.getElementById('ult-auto-c');
+  if (autoCBadge) autoCBadge.classList.toggle('off', !(uiState.autoHunt && ultAutoOn));
+
   document.getElementById('ult-ico').src = './assets/ui_11.png';
-  document.getElementById('ult-lbl').textContent = uiState.ultCd > 0.05 ? `${uiState.ultCd.toFixed(1)}s` : '필살기';
+  document.getElementById('ult-lbl').textContent = ultOnCd ? `${uiState.ultCd.toFixed(1)}` : '필살기';
   const dodgeLbl = document.getElementById('dodge-lbl');
   if (dodgeLbl) {
-    dodgeLbl.textContent = (uiState.dodgeCd || 0) > 0.05 ? `${uiState.dodgeCd.toFixed(1)}s` : '회피';
+    dodgeLbl.textContent = dodgeOnCd ? `${uiState.dodgeCd.toFixed(1)}` : '회피';
   }
 
   // 상점·패스·미션·카드팩 레드닷 & 인게임 콤보/극한회피/보스체력바 HUD
@@ -3365,58 +4021,142 @@ function renderBattlefield(tSec, dt) {
   actors.push({ kind: 'hero', x: px, y: py });
   actors.sort((a, b) => a.y - b.y);
 
+  // [v9.0] 1) 《도깨비의 세계》 먹물 그을음 크레이터 & 적색 용암 균열 바닥 레이어 (액터 아래에 깔려 캐릭터·데미지 가독성 2배 증폭!)
+  for (const fx of vfxs) {
+    if (fx.kind === 1 || fx.kind === 4 || fx.kind === 5 || fx.kind === 7 || fx.kind === 8 || fx.kind === 10) {
+      const prog = 1.0 - Math.min(1, fx.ea % 10);
+      if (prog >= 0.14 && prog <= 0.36) {
+        const nearExist = inkCraters.some((ic) => Math.hypot(ic.x - fx.x1, ic.y - fx.y1) < 58 && ic.ttl > 0.72);
+        if (!nearExist) {
+          if (inkCraters.length >= 16) inkCraters.shift();
+          inkCraters.push({
+            x: fx.x1,
+            y: fx.y1,
+            r: Math.max(76, fx.r * 2.15),
+            lava: fx.kind === 1 || fx.kind === 10 || fx.kind === 4,
+            ttl: 1.15,
+            maxTtl: 1.15,
+          });
+        }
+      }
+    }
+  }
+  if (ultAwakeningTimer > 1.15) {
+    const nearHeroCrater = inkCraters.some((ic) => Math.hypot(ic.x - px, ic.y - py) < 90 && ic.ttl > 1.1);
+    if (!nearHeroCrater) {
+      inkCraters.push({ x: px, y: py, r: 320, lava: ultAwakeningClass === 2 || ultAwakeningClass === 3, ttl: 1.85, maxTtl: 1.85 });
+    }
+  }
+  for (let ci = inkCraters.length - 1; ci >= 0; ci--) {
+    const ic = inkCraters[ci];
+    ic.ttl -= dt;
+    if (ic.ttl <= 0) {
+      inkCraters.splice(ci, 1);
+      continue;
+    }
+    if (Math.abs(ic.x - camX) > viewW && Math.abs(ic.y - camY) > viewH) continue;
+    const life = Math.min(1, ic.ttl / ic.maxTtl);
+    if (dkInkCraterImg?.complete && dkInkCraterImg.naturalWidth > 0) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(0.95, life * 0.94);
+      ctx.drawImage(dkInkCraterImg, ic.x - ic.r * 0.5, ic.y - ic.r * 0.36, ic.r, ic.r * 0.72);
+      ctx.restore();
+    }
+    if (ic.lava && dkLavaCracksImg?.complete && dkLavaCracksImg.naturalWidth > 0) {
+      ctx.save();
+      ctx.globalAlpha = Math.pow(life, 1.25) * 0.95;
+      const lr = ic.r * 0.86;
+      ctx.drawImage(dkLavaCracksImg, ic.x - lr * 0.5, ic.y - lr * 0.36, lr, lr * 0.72);
+      ctx.restore();
+    } else if (!ic.lava && dkTempestVortexImg?.complete && dkTempestVortexImg.naturalWidth > 0 && ic.r >= 160) {
+      ctx.save();
+      ctx.globalAlpha = Math.pow(life, 1.35) * 0.78;
+      const tr = ic.r * 0.82;
+      ctx.translate(ic.x, ic.y);
+      ctx.scale(1, 0.62);
+      ctx.rotate(-tSec * 1.8);
+      ctx.drawImage(dkTempestVortexImg, -tr * 0.5, -tr * 0.5, tr, tr);
+      ctx.restore();
+    }
+  }
+
+  // [v9.0] 2) 지속 장판(Zones): 내부 투명도 85%+ 유지 & 외곽 소프트 림(Rim) 발광으로 바닥·몬스터 가림 0%!
+  const zoneRimFilter = [
+    'hue-rotate(55deg) brightness(1.12)',   // 0: 수속성 청록 림
+    'none',                                 // 1: 맹독/생명 비취 림
+    'hue-rotate(-72deg) saturate(1.3)',     // 2: 기름 호박 림
+    'hue-rotate(-115deg) saturate(1.5)',    // 3: 용암 주홍 림
+    'hue-rotate(138deg) saturate(1.4)',     // 4: 중력 심연 퍼플 림
+    'hue-rotate(72deg) brightness(1.2)',    // 5: 시공 시안 림
+  ];
   for (const z of zones) {
     if (Math.abs(z.x - camX) > viewW && Math.abs(z.y - camY) > viewH) continue;
     if (z.kind === 6) {
       const meatImg = fieldImages[9];
       if (meatImg?.complete) ctx.drawImage(meatImg, z.x - 22, z.y - 22 + Math.sin(tSec * 6 + z.x) * 3, 44, 44);
     } else {
+      const d = z.r * 2.06;
       const fImg = fieldImages[z.kind] || fieldImages[0];
       if (fImg?.complete) {
         ctx.save();
-        ctx.globalAlpha = Math.min(isHumbleZone ? 0.62 : 0.84, 0.32 + z.ttl * 0.24);
+        // 내부 채움 불투명도를 14%로 억제하여 장판 안쪽 시야 86% 확보!
+        ctx.globalAlpha = Math.min(0.16, 0.08 + z.ttl * 0.06);
         ctx.translate(z.x, z.y);
-        if (z.kind === 0 || z.kind === 4 || z.kind === 5) ctx.rotate(tSec * (z.kind === 4 ? -1.8 : 0.7));
-        const d = z.r * 2.05;
+        if (z.kind === 0 || z.kind === 4 || z.kind === 5) ctx.rotate(tSec * (z.kind === 4 ? -1.4 : 0.6));
         ctx.drawImage(fImg, -d * 0.5, -d * 0.5, d, d);
+        ctx.restore();
+      }
+      if (dkJadeRimImg?.complete && dkJadeRimImg.naturalWidth > 0) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(0.92, 0.45 + z.ttl * 0.35);
+        ctx.filter = zoneRimFilter[z.kind] || 'none';
+        ctx.drawImage(dkJadeRimImg, z.x - d * 0.5, z.y - d * 0.5, d, d);
+        ctx.filter = 'none';
         ctx.restore();
       }
     }
   }
 
-  // [v6.0] 보스 & 현상금 엘리트 위험 예고 패턴 렌더링 (100% shop_0 / shop_1 스프라이트 데칼!)
+  // [v9.0] 3) 보스 & 현상금 엘리트 패턴 예고(Telegraph): 2px 고명도 코랄-화이트 고정 외곽선 + 내장형 면적 차오름 타이머!
   for (const tg of telegraphs) {
+    const pFill = Math.max(0.04, Math.min(1.0, tg.prog));
     if (tg.kind === 0) {
-      const ringImg = shopImages[0];
-      if (ringImg?.complete && ringImg.naturalWidth > 0) {
-        const dOuter = tg.r * 2.12;
-        const dInner = dOuter * (0.28 + tg.prog * 0.72);
-        ctx.save();
-        ctx.translate(tg.x, tg.y);
-        ctx.globalAlpha = 0.50;
-        ctx.drawImage(ringImg, -dOuter * 0.5, -dOuter * 0.5, dOuter, dOuter);
-        ctx.rotate(tSec * 2.4);
-        ctx.globalAlpha = Math.min(0.95, 0.42 + tg.prog * 0.55);
-        ctx.drawImage(ringImg, -dInner * 0.5, -dInner * 0.5, dInner, dInner);
-        ctx.restore();
+      const dOuter = tg.r * 2.08;
+      ctx.save();
+      ctx.translate(tg.x, tg.y);
+      // 내장형 원형 차오름 면적 (0% -> 100%)
+      ctx.beginPath();
+      ctx.arc(0, 0, (dOuter * 0.46) * pFill, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(244, 68, 78, ${(0.16 + pFill * 0.18).toFixed(3)})`;
+      ctx.fill();
+      // 2px 고명도 코랄-화이트 고정 외곽선 스프라이트
+      if (dkTelegraphRimImg?.complete && dkTelegraphRimImg.naturalWidth > 0) {
+        ctx.globalAlpha = 0.94;
+        ctx.drawImage(dkTelegraphRimImg, -dOuter * 0.5, -dOuter * 0.5, dOuter, dOuter);
+      } else {
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#ffd8d2';
+        ctx.beginPath();
+        ctx.arc(0, 0, tg.r, 0, Math.PI * 2);
+        ctx.stroke();
       }
+      ctx.restore();
     } else {
-      const laneImg = shopImages[1];
-      if (laneImg?.complete && laneImg.naturalWidth > 0) {
-        const ang = Math.atan2(tg.dy, tg.dx);
-        const h = tg.r * 1.95;
-        const step = 54;
-        const count = Math.max(2, Math.ceil(tg.len / step));
-        ctx.save();
-        ctx.translate(tg.x, tg.y);
-        ctx.rotate(ang);
-        for (let k = 0; k < count; k++) {
-          const wave = ((tSec * 4.0 - k * 0.25) % 1 + 1) % 1;
-          ctx.globalAlpha = Math.min(0.96, 0.45 + tg.prog * 0.35 + wave * 0.2);
-          ctx.drawImage(laneImg, k * step, -h * 0.5, step * 1.15, h);
-        }
-        ctx.restore();
-      }
+      const ang = Math.atan2(tg.dy, tg.dx);
+      const h = tg.r * 1.9;
+      ctx.save();
+      ctx.translate(tg.x, tg.y);
+      ctx.rotate(ang);
+      // 전체 레인 바탕(투명도 90%) + 진행 방향으로 차오르는 레드 차징 면적
+      ctx.fillStyle = 'rgba(244, 68, 78, 0.10)';
+      ctx.fillRect(0, -h * 0.5, tg.len, h);
+      ctx.fillStyle = `rgba(248, 88, 92, ${(0.22 + pFill * 0.18).toFixed(3)})`;
+      ctx.fillRect(0, -h * 0.5, tg.len * pFill, h);
+      // 2px 고명도 코랄-화이트 칼선 테두리
+      ctx.lineWidth = 2.4;
+      ctx.strokeStyle = '#ffd8d2';
+      ctx.strokeRect(0, -h * 0.5, tg.len, h);
+      ctx.restore();
     }
   }
 
@@ -3696,14 +4436,9 @@ function renderBattlefield(tSec, dt) {
       if (pUltActive && hdVfxImages[15]?.complete) {
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
-        const auraSz = isHumbleZone ? 96 : 132;
-        ctx.globalAlpha = (isHumbleZone ? 0.52 : 0.80) + Math.sin(tSec * 16) * 0.14;
-        ctx.drawImage(hdVfxImages[15], px - auraSz * 0.5, py - auraSz * 0.58, auraSz, auraSz);
-        if (!isHumbleZone && hdVfxImages[14]?.complete) {
-          const pulse = 94 + Math.sin(tSec * 12) * 14;
-          ctx.globalAlpha = 0.45;
-          ctx.drawImage(hdVfxImages[14], px - pulse * 0.5, py - pulse * 0.32, pulse, pulse * 0.64);
-        }
+        const auraSz = isHumbleZone ? 86 : 114;
+        ctx.globalAlpha = (isHumbleZone ? 0.24 : 0.34) + Math.sin(tSec * 14) * 0.06;
+        ctx.drawImage(hdVfxImages[15], px - auraSz * 0.5, py - auraSz * 0.56, auraSz, auraSz);
         ctx.restore();
       }
 
@@ -3847,8 +4582,11 @@ function renderBattlefield(tSec, dt) {
   const sparkImg = hdVfxImages[13];
 
   for (const fx of vfxs) {
-    const alpha = Math.min(1, (fx.ea % 10) + (isHumbleZone ? 0.02 : 0.15)) * (isHumbleZone ? 0.78 : 1.0);
+    const rawAlpha = Math.min(1, (fx.ea % 10) + (isHumbleZone ? 0.02 : 0.10)) * (isHumbleZone ? 0.72 : 0.88);
     const prog = 1.0 - Math.min(1, fx.ea % 10);
+    // [v9.0 Flash-to-Ink 곡선] 폭발성 광역기는 초반 0.18 구간만 고휘도 발광하고 이후 눈부심을 즉시 걷어내 먹물 크레이터·캐릭터 대비를 살림!
+    const isBurstKind = fx.kind === 1 || fx.kind === 4 || fx.kind === 5 || fx.kind === 8 || fx.kind === 10;
+    const alpha = isBurstKind && prog > 0.20 ? rawAlpha * Math.max(0.18, 1.0 - (prog - 0.20) * 1.45) : rawAlpha;
     ctx.save();
     ctx.globalAlpha = alpha;
 
@@ -3868,11 +4606,14 @@ function renderBattlefield(tSec, dt) {
         }
       }
     } else if (fx.kind === 1) {
-      if (!isHumbleZone && alpha > 0.82) shakeMag = Math.max(shakeMag, 5.0);
-      const d = fx.r * (1.55 + prog * 0.75);
-      if (haloImg?.complete) {
-        const hd = d * 1.28;
+      if (!isHumbleZone && alpha > 0.78) shakeMag = Math.max(shakeMag, 5.0);
+      const d = fx.r * (1.48 + prog * 0.68);
+      if (prog < 0.18 && haloImg?.complete) {
+        ctx.save();
+        ctx.globalAlpha = alpha * 0.42;
+        const hd = d * 1.18;
         ctx.drawImage(haloImg, fx.x1 - hd * 0.5, fx.y1 - hd * 0.5, hd, hd);
+        ctx.restore();
       }
       const fireCore = hdVfxImages[2] || vfxImages[9];
       if (fireCore?.complete) {
@@ -3909,7 +4650,7 @@ function renderBattlefield(tSec, dt) {
       if (!isHumbleZone && alpha > 0.80) shakeMag = Math.max(shakeMag, 5.5);
       const pw = Math.max(isHumbleZone ? 78 : 120, fx.r * 1.6);
       const ph = pw * 1.85;
-      if (haloImg?.complete) {
+      if (prog < 0.28 && haloImg?.complete) {
         const rw = pw * (0.9 + prog * 0.6);
         ctx.drawImage(haloImg, fx.x1 - rw * 0.5, fx.y1 - rw * 0.28, rw, rw * 0.56);
       }
@@ -3918,8 +4659,15 @@ function renderBattlefield(tSec, dt) {
       }
     } else if (fx.kind === 5) {
       const d = fx.r * (1.75 + prog * 0.55);
-      if (haloImg?.complete) ctx.drawImage(haloImg, fx.x1 - d * 0.55, fx.y1 - d * 0.55, d * 1.1, d * 1.1);
-      if (hdVfxImages[3]?.complete) ctx.drawImage(hdVfxImages[3], fx.x1 - d * 0.5, fx.y1 - d * 0.5, d, d);
+      if (dkTempestVortexImg?.complete && dkTempestVortexImg.naturalWidth > 0) {
+        ctx.save();
+        ctx.translate(fx.x1, fx.y1);
+        ctx.rotate(-prog * 2.2);
+        ctx.drawImage(dkTempestVortexImg, -d * 0.52, -d * 0.52, d * 1.04, d * 1.04);
+        ctx.restore();
+      } else if (hdVfxImages[3]?.complete) {
+        ctx.drawImage(hdVfxImages[3], fx.x1 - d * 0.5, fx.y1 - d * 0.5, d, d);
+      }
     } else if (fx.kind === 6) {
       const d = fx.r * (1.7 + prog * 0.6);
       if (hdVfxImages[4]?.complete) {
@@ -3928,8 +4676,25 @@ function renderBattlefield(tSec, dt) {
         ctx.drawImage(hdVfxImages[4], -d * 0.5, -d * 0.5, d, d);
       }
     } else if (fx.kind === 7) {
-      const d = fx.r * (1.95 - prog * 0.25);
-      if (hdVfxImages[5]?.complete) {
+      // [v9.0] 공허 특이점: 초반 수축(Implosion) 정적 -> 수묵 청람 폭풍 해방!
+      if (prog < 0.26) {
+        const shrinkR = Math.max(10, fx.r * (1.0 - (prog / 0.26) * 0.72));
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.beginPath();
+        ctx.arc(fx.x1, fx.y1, shrinkR, 0, Math.PI * 2);
+        ctx.fillStyle = '#09070f';
+        ctx.fill();
+        ctx.lineWidth = 2.6;
+        ctx.strokeStyle = prog < 0.16 ? '#c084fc' : '#67e8f9';
+        ctx.stroke();
+      } else if (dkTempestVortexImg?.complete && dkTempestVortexImg.naturalWidth > 0) {
+        const ep = (prog - 0.26) / 0.74;
+        const d = fx.r * (1.35 + ep * 0.85);
+        ctx.translate(fx.x1, fx.y1);
+        ctx.rotate(-ep * 3.2);
+        ctx.drawImage(dkTempestVortexImg, -d * 0.5, -d * 0.5, d, d);
+      } else if (hdVfxImages[5]?.complete) {
+        const d = fx.r * (1.95 - prog * 0.25);
         ctx.translate(fx.x1, fx.y1);
         ctx.rotate(tSec * 4.2);
         ctx.drawImage(hdVfxImages[5], -d * 0.5, -d * 0.5, d, d);
@@ -4085,17 +4850,23 @@ function renderBattlefield(tSec, dt) {
 
   for (const pop of popups) {
     ctx.save();
-    const sc = pop.kind === 3 ? 1.32 : (pop.ttl > 0.4 ? 1.28 : 1.0);
+    const sc = pop.kind === 3 ? 1.28 : (pop.ttl > 0.4 ? 1.22 : 1.0);
     ctx.translate(pop.x, pop.y);
     ctx.scale(sc, sc);
     ctx.globalAlpha = Math.min(1, pop.ttl * 2.4);
-    ctx.font = pop.kind === 3 ? "17px 'Jua', sans-serif" : pop.kind === 2 ? "16px 'Jua', sans-serif" : pop.kind === 1 ? "15px 'Jua', sans-serif" : "12.5px 'Jua', sans-serif";
+    ctx.font = pop.kind === 3
+      ? "italic 800 16px 'Pretendard', sans-serif"
+      : pop.kind === 2
+      ? "italic 800 15.5px 'Pretendard', sans-serif"
+      : pop.kind === 1
+      ? "italic 800 14.5px 'Pretendard', sans-serif"
+      : "italic 700 12.5px 'Pretendard', sans-serif";
     ctx.textAlign = 'center';
-    ctx.lineWidth = 3.8;
+    ctx.lineWidth = 3.2;
     ctx.lineJoin = 'round';
-    ctx.strokeStyle = '#111522';
-    ctx.fillStyle = pop.kind === 3 ? '#67e8f9' : pop.kind === 2 ? '#f472b6' : pop.kind === 1 ? '#fde047' : '#ffffff';
-    const txt = pop.kind === 3 ? '극한 회피!!' : pop.kind === 2 ? `${Math.round(pop.val)}!!` : pop.kind === 1 ? `${Math.round(pop.val)}!` : `${Math.round(pop.val)}`;
+    ctx.strokeStyle = '#12130f';
+    ctx.fillStyle = pop.kind === 3 ? '#86efac' : pop.kind === 2 ? '#f87171' : pop.kind === 1 ? '#fde047' : '#f4f1ea';
+    const txt = pop.kind === 3 ? '극한 회피' : pop.kind === 2 ? `${Math.round(pop.val)}!` : pop.kind === 1 ? `${Math.round(pop.val)}` : `${Math.round(pop.val)}`;
     ctx.strokeText(txt, 0, 0);
     ctx.fillText(txt, 0, 0);
     ctx.restore();
@@ -4104,7 +4875,7 @@ function renderBattlefield(tSec, dt) {
   ctx.restore();
 }
 
-// ===== 메인 루프 (풀페이지 메뉴 활동 중에는 전투 시뮬 자동 일시정지!) =====
+// ===== 메인 루프 (풀페이지 메뉴 활동 중에는 전투 시뮬 자동 일시정지 & 도술 연무장은 실시간 60fps 렌더링!) =====
 let lastTs = performance.now();
 let frameCnt = 0;
 let fpsTimer = 0;
@@ -4115,6 +4886,10 @@ let uiSyncAcc = 0;
 function mainLoop(now) {
   const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
   lastTs = now;
+
+  if (currentTab === 'classes' && heroSubTab === 'arena') {
+    drawSkillArenaFrame(now * 0.001);
+  }
 
   if (wasm && currentTab === 'battle') {
     applyInputToRust();
@@ -4168,6 +4943,7 @@ updateHudAndMonitor(60, 0.05);
 window.__petRpgDebug = {
   getUi: () => uiState,
   wasm: () => wasm,
+  getInkCraters: () => inkCraters,
   getRenderBuf: () => {
     if (!wasm) return [];
     const ptr = wasm.sim_render_buf_ptr();
