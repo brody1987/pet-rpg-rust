@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>몬스터=펫 & DNA 서바이버 v7.2 — 모바일 개방형 시야 & 무결점 반응형 UI</title>
-  <link rel="stylesheet" href="./styles.css?v=7.2" />
+  <title>몬스터=펫 & DNA 서바이버 v7.3 — 던파식 진 각성기 이펙트 · 4단 보스장비 · 무짤림 UI</title>
+  <link rel="stylesheet" href="./styles.css?v=7.3" />
 </head>
 <body>
   <button id="btn-toggle-studio" class="juicy-btn slate sm game-stroke" title="개발자 스튜디오 패널 접기/펼치기">
@@ -104,17 +104,16 @@
 
         <div id="milestone-toast" class="game-stroke hidden"></div>
 
-        <!-- 직업별 필살기 슬림 시네마틱 컷인 (전장을 가리지 않는 상단 컴팩트 연출!) -->
-        <div id="ult-cutin-banner" class="hidden">
-          <div class="cutin-monitor-frame">
-            <div id="cutin-top-bezel" class="cutin-top-bezel game-stroke">SPECIAL OVERDRIVE // APM 999</div>
-            <div class="cutin-screen-wrap">
-              <img id="cutin-art-img" src="./assets/cutin_4.jpg" alt="special cutin" />
-              <div class="cutin-caption-bar">
-                <span id="cutin-cls-badge" class="habby-pill stage game-stroke">게이머 필살기</span>
-                <span id="cutin-ult-title" class="game-stroke">치트코드: 키캡 미사일 폭격!</span>
-              </div>
-            </div>
+        <!-- [v7.3] 던전앤파이터 스타일 무박스(Frameless) 진 각성기 이펙트 (사각형 배너 박스 0%!) -->
+        <div id="dnf-awakening-fx" class="hidden">
+          <img id="dnf-slash-beam" class="dnf-slash-streak" src="./assets/hd_vfx_8.png" alt="" />
+          <div class="dnf-hero-silhouette">
+            <img class="dnf-hero-aura" src="./assets/hd_vfx_15.png" alt="" />
+            <img id="dnf-hero-pose" class="dnf-hero-sprite" src="./assets/class_2.png?v=7" alt="" />
+          </div>
+          <div class="dnf-calligraphy-wrap">
+            <span id="dnf-awk-tag" class="dnf-awk-sub game-stroke">眞 각성 · 무도사</span>
+            <div id="dnf-awk-title" class="dnf-awk-main game-stroke">極義 · 천지파쇄 황룡권!!</div>
           </div>
         </div>
 
@@ -192,27 +191,40 @@
           </div>
         </div>
 
-        <!-- [v7.0] 스테이지 보스 클리어 정산 -> 조닝 펫 카드팩 획득 & 로비 복귀 모달 -->
+        <!-- [v7.3] 스테이지 보스 클리어 정산 -> 확정 보스 전리품 장비 + 조닝 펫 카드팩 동시 쇼케이스 모달 -->
         <div id="stage-clear-overlay" class="hidden">
           <div class="habby-modal-card">
-            <div class="game-stroke" style="font-size:20px;color:#fde047;">보스 토벌 & 스테이지 클리어!</div>
-            <div id="clear-unlock-banner" class="game-stroke" style="font-size:13px;color:#4ade80;margin-top:3px;">다음 돌다리 스테이지 해금 완료!</div>
-            <div class="clear-cardpack-showcase">
-              <img id="clear-cardpack-img" src="./assets/cardpack_0.png" alt="card pack" />
-              <div class="clear-cardpack-badge game-stroke" id="clear-rw-cards">+3장 획득!</div>
+            <div class="game-stroke" style="font-size:19px;color:#fde047;">보스 토벌 & 전리품 획득!</div>
+            <div id="clear-unlock-banner" class="game-stroke" style="font-size:12.5px;color:#4ade80;margin-top:2px;">다음 돌다리 스테이지 해금 완료!</div>
+            <div class="clear-dual-loot-row">
+              <div class="clear-loot-box boss-gear-loot">
+                <div id="clear-gear-slot-box" class="sq-slot rar-C" style="width:62px;height:62px;cursor:default;">
+                  <span id="clear-gear-tier-tag" class="slot-tier-tag">C보스</span>
+                  <img id="clear-gear-ico" class="slot-art" src="./assets/ui_12.png" alt="" />
+                </div>
+                <div class="game-stroke" id="clear-rw-gear" style="font-size:11.5px;color:#fde047;line-height:1.25;">[보스 전리품 장비]</div>
+                <div style="font-size:9.5px;color:#67e8f9;">4단 옵션 · 고유효과 내장!</div>
+              </div>
+              <div class="clear-loot-box cardpack-loot">
+                <img id="clear-cardpack-img" src="./assets/cardpack_0.png" style="width:66px;height:66px;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,0.7));" alt="card pack" />
+                <div class="game-stroke" id="clear-rw-cards" style="font-size:11.5px;color:#f472b6;line-height:1.25;">+3장 획득!</div>
+                <div style="font-size:9.5px;color:#cbd5e1;" id="clear-total-cards">보유 8장</div>
+              </div>
             </div>
-            <div id="clear-cap-result" style="font-size:12px;color:#fde68a;font-family:'Pretendard',sans-serif;margin-bottom:8px;line-height:1.35;"></div>
-            <div style="display:flex;justify-content:center;gap:7px;margin-bottom:11px;flex-wrap:wrap;">
+            <div id="clear-cap-result" style="font-size:11px;color:#fde68a;font-family:'Pretendard',sans-serif;margin-bottom:7px;line-height:1.35;"></div>
+            <div style="display:flex;justify-content:center;gap:6px;margin-bottom:9px;flex-wrap:wrap;">
               <span class="habby-pill game-stroke"><img class="ico-inline" src="./assets/ui_5.png" alt="" /><span id="clear-rw-gold">+850</span></span>
               <span class="habby-pill game-stroke"><img class="ico-inline" src="./assets/ui_7.png" alt="" /><span id="clear-rw-stones">+2</span></span>
-              <span class="habby-pill stage game-stroke"><img class="ico-inline" src="./assets/cardpack_6.png" alt="" /><span id="clear-total-cards">보유 8장</span></span>
             </div>
-            <div style="display:flex;flex-direction:column;gap:7px;">
-              <button id="btn-clear-open-cards" class="juicy-btn gem" style="width:100%;font-size:14.5px;">
-                <img class="ico-md" src="./assets/cardpack_6.png" alt="" /> 로비 카드소환소에서 한번에 까보기!
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <button id="btn-clear-equip-gear" class="juicy-btn gold" style="width:100%;font-size:13.5px;padding:8px 10px;">
+                <img class="ico-inline" src="./assets/ui_3.png" alt="" /> 획득한 보스 장비 즉시 확인 · 장착하기!
               </button>
-              <button id="btn-exit-to-map" class="juicy-btn green sm" style="width:100%;font-size:13.5px;">
-                <img class="ico-inline" src="./assets/stone_2.png" alt="" /> 돌다리 스테이지 로비로 나가기 (계속 모으기)
+              <button id="btn-clear-open-cards" class="juicy-btn gem sm" style="width:100%;font-size:13px;">
+                <img class="ico-inline" src="./assets/cardpack_6.png" alt="" /> 로비 카드소환소에서 한번에 까보기!
+              </button>
+              <button id="btn-exit-to-map" class="juicy-btn green sm" style="width:100%;font-size:12.5px;">
+                <img class="ico-inline" src="./assets/stone_2.png" alt="" /> 돌다리 스테이지 로비로 나가기
               </button>
             </div>
           </div>
@@ -337,7 +349,7 @@
             대륙 월드맵 · 돌다리 20단계 로드맵 · 조닝 펫 카드팩 한번에 까기 · 셀셰이딩 화풍 리마스터
           </div>
         </div>
-        <span class="habby-pill stage game-stroke">v7.0 · REMASTER</span>
+        <span class="habby-pill stage game-stroke">v7.3 · OVERHAUL</span>
       </div>
 
       <div class="kpi-row">
@@ -470,6 +482,6 @@
     </aside>
   </div>
 
-      <script type="module" src="./app.js?v=7.2"></script>
+      <script type="module" src="./app.js?v=7.3"></script>
 </body>
 </html>

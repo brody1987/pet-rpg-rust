@@ -199,87 +199,80 @@ html, body {
   font-size: 9.5px;
 }
 
-/* 직업별 필살기 슬림 시네마틱 컷인 (전투 가시성을 해치지 않는 상단 컴팩트 스트립!) */
-#ult-cutin-banner {
+/* [v7.3] 던전앤파이터 스타일 무박스(Frameless) 진 각성기 이펙트 (사각형 프레임/배너 박스 0%!) */
+#dnf-awakening-fx {
   position: absolute;
-  left: 16px;
-  right: 16px;
-  top: 52px;
-  z-index: 26;
+  inset: 0;
+  z-index: 24;
   pointer-events: none;
-  opacity: 0.92;
-  animation: cutinSlam 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+  overflow: hidden;
 }
-#ult-cutin-banner.hidden {
+#dnf-awakening-fx.hidden {
   display: none;
 }
-#battle-page.cutin-showing #floating-toggles,
-#battle-page.cutin-showing #left-quick-hub {
-  opacity: 0;
+
+.dnf-slash-streak {
+  position: absolute;
+  left: -15%;
+  top: 20%;
+  width: 135%;
+  height: 110px;
+  object-fit: fill;
+  mix-blend-mode: screen;
+  filter: drop-shadow(0 0 18px rgba(253, 224, 71, 0.95));
   pointer-events: none;
 }
 
-@keyframes cutinSlam {
-  0% { transform: scale(0.88) translateY(-12px) skewX(-5deg); opacity: 0; }
-  100% { transform: scale(1) translateY(0) skewX(0deg); opacity: 0.92; }
-}
-
-.cutin-monitor-frame {
-  background: linear-gradient(180deg, rgba(30, 41, 59, 0.92) 0%, rgba(15, 23, 42, 0.94) 100%);
-  border: 2.5px solid #fde047;
-  outline: 2px solid var(--ink);
-  border-radius: 14px;
-  padding: 3px 5px 4px;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.72), 0 0 14px rgba(250, 204, 21, 0.5);
-}
-
-#ult-cutin-banner.gamer-monitor .cutin-monitor-frame {
-  border-color: #22d3ee;
-  box-shadow:
-    0 8px 20px rgba(0, 0, 0, 0.75),
-    0 0 14px rgba(34, 211, 238, 0.7),
-    0 0 24px rgba(236, 72, 153, 0.5);
-}
-
-.cutin-top-bezel {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 6px 2px;
-  font-size: 9px;
-  color: #67e8f9;
-  letter-spacing: 0.3px;
-}
-
-.cutin-screen-wrap {
-  position: relative;
-  width: 100%;
-  height: 76px;
-  border-radius: 10px;
-  overflow: hidden;
-  border: 2px solid var(--ink);
-  background: #090d16;
-}
-
-#cutin-art-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.cutin-caption-bar {
+.dnf-hero-silhouette {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 3px 7px;
-  background: linear-gradient(180deg, rgba(9, 13, 22, 0.0) 0%, rgba(9, 13, 22, 0.88) 60%, rgba(9, 13, 22, 0.96) 100%);
+  left: 6px;
+  top: 12%;
+  width: 196px;
+  height: 196px;
   display: flex;
   align-items: center;
-  gap: 5px;
-  font-size: 11.5px;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.dnf-hero-aura {
+  position: absolute;
+  width: 214px;
+  height: 214px;
+  object-fit: contain;
+  mix-blend-mode: screen;
+  opacity: 0.92;
+}
+.dnf-hero-sprite {
+  position: relative;
+  width: 164px;
+  height: 164px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 14px rgba(253, 224, 71, 0.95)) drop-shadow(6px 8px 0 rgba(9, 13, 24, 0.85));
+}
+
+.dnf-calligraphy-wrap {
+  position: absolute;
+  right: 12px;
+  left: 12px;
+  top: 22%;
+  text-align: right;
+  pointer-events: none;
+}
+.dnf-awk-sub {
+  display: inline-block;
+  font-size: 13px;
+  color: #67e8f9;
+  letter-spacing: 0.8px;
+  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.95));
+}
+.dnf-awk-main {
+  font-size: 21.5px;
+  line-height: 1.15;
   color: #fde047;
+  letter-spacing: 0.3px;
+  word-break: keep-all;
+  filter: drop-shadow(0 0 14px rgba(249, 115, 22, 0.95)) drop-shadow(0 4px 0 #090d16);
 }
 
 .habby-pill {
@@ -496,10 +489,15 @@ html, body {
   width: 100%;
   overflow-x: hidden;
   overflow-y: auto;
-  padding: 8px 10px;
+  padding: 8px 10px 12px;
   display: flex;
   flex-direction: column;
   gap: 7px;
+}
+
+/* [v7.3] 핵심 짤림 방지 규칙: #page-body 내부 박스들이 모바일 세로 폭 부족으로 절대 찌그러지거나 내부 컨텐츠가 잘리지 않도록 보장! */
+#page-body > * {
+  flex-shrink: 0;
 }
 
 /* ===== 상용 게임 핵심 레이아웃 1: 페이퍼돌(Paper-Doll) 무대 ===== */
@@ -1441,8 +1439,8 @@ body.studio-collapsed #dev-monitor-panel {
 .world-map-viewport {
   position: relative;
   width: 100%;
-  flex: 1;
-  min-height: 240px;
+  flex: 1 0 235px;
+  min-height: 235px;
   border-radius: 18px;
   border: 3px solid var(--ink);
   box-shadow: 0 4px 0 #090d18, inset 0 0 18px rgba(0, 0, 0, 0.7);
@@ -1576,7 +1574,7 @@ body.studio-collapsed #dev-monitor-panel {
 .stone-road-viewport {
   position: relative;
   width: 100%;
-  flex: 1;
+  flex: 1 0 220px;
   min-height: 220px;
   border-radius: 18px;
   border: 3px solid var(--ink);
@@ -1691,47 +1689,133 @@ body.studio-collapsed #dev-monitor-panel {
   pointer-events: none;
 }
 
-/* 3) 로비 펫 카드팩 소환 제단 & 한번에 까기 개봉 결과 그리드 */
+/* 3) 로비 펫 카드팩 소환 제단 & 무짤림 1열 조닝 카드팩 박스 & 한번에 까기 그리드 */
 .card-shrine-banner {
   position: relative;
   border-radius: 20px;
   border: 3px solid var(--ink);
-  overflow: hidden;
   padding: 12px;
-  background: linear-gradient(180deg, rgba(15, 23, 42, 0.45), rgba(15, 23, 42, 0.92)), url('./assets/gacha_shrine_bg.jpg?v=7') center/cover no-repeat;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.48), rgba(15, 23, 42, 0.94)), url('./assets/gacha_shrine_bg.jpg?v=7') center/cover no-repeat;
+  background-clip: padding-box;
   box-shadow: 0 5px 0 #090d18;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
 }
 .pack-grid-7 {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
+  flex-direction: column;
   gap: 6px;
-  overflow-x: hidden;
 }
 .pack-card-box {
   min-width: 0;
-  overflow: hidden;
-  background: rgba(17, 25, 45, 0.9);
+  background: rgba(17, 25, 45, 0.92);
   border: 2.5px solid var(--ink);
   border-radius: 15px;
-  padding: 6px 7px;
+  padding: 8px 10px;
   display: flex;
   align-items: center;
-  gap: 6px;
+  justify-content: space-between;
+  gap: 9px;
   box-shadow: 0 3px 0 #090d18;
 }
 .pack-card-box.has-cards {
   border-color: #fde047;
-  background: linear-gradient(135deg, rgba(30, 58, 138, 0.92), rgba(17, 25, 45, 0.95));
+  background: linear-gradient(135deg, rgba(30, 58, 138, 0.94), rgba(17, 25, 45, 0.96));
 }
 .pack-card-box img.pack-art {
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   object-fit: contain;
   flex-shrink: 0;
   filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.65));
+}
+
+/* [v7.3] 보스 클리어 2대 전리품(보스장비 + 카드팩) 쇼케이스 & 4단 보스장비 인스펙터 & 장착 피드백 */
+.clear-dual-loot-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 8px 0 9px;
+}
+.clear-loot-box {
+  background: rgba(13, 19, 34, 0.88);
+  border: 2px solid #475569;
+  border-radius: 16px;
+  padding: 8px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.clear-loot-box.boss-gear-loot {
+  border-color: #fde047;
+  background: radial-gradient(circle at 50% 35%, rgba(250, 204, 21, 0.28) 0%, rgba(15, 23, 42, 0.92) 80%);
+}
+.clear-loot-box.cardpack-loot {
+  border-color: #c084fc;
+  background: radial-gradient(circle at 50% 35%, rgba(192, 132, 252, 0.25) 0%, rgba(15, 23, 42, 0.92) 80%);
+}
+
+.equip-shockwave-banner {
+  background: linear-gradient(90deg, rgba(180, 83, 9, 0.95) 0%, rgba(147, 51, 234, 0.95) 52%, rgba(21, 128, 61, 0.95) 100%);
+  border: 2.5px solid #fde047;
+  outline: 2px solid var(--ink);
+  border-radius: 14px;
+  padding: 7px 10px;
+  font-size: 11.5px;
+  color: #fff;
+  line-height: 1.32;
+  box-shadow: 0 4px 0 #090d18, 0 0 16px rgba(250, 204, 21, 0.65);
+  animation: equipBannerPop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+@keyframes equipBannerPop {
+  0% { transform: scale(0.92) translateY(-6px); opacity: 0.3; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+.paperdoll-stage.equip-burst {
+  animation: equipStageFlash 0.55s ease-out;
+}
+@keyframes equipStageFlash {
+  0% { box-shadow: 0 0 0 4px #fde047, 0 0 32px rgba(250, 204, 21, 0.95), inset 0 0 28px rgba(250, 204, 21, 0.75); }
+  100% { box-shadow: inset 0 2px 0 rgba(255,255,255,0.15), 0 5px 0 #0c111f; }
+}
+
+.gear-4layer-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.gear-sec-box {
+  background: rgba(11, 17, 32, 0.86);
+  border: 1.5px solid #334155;
+  border-radius: 11px;
+  padding: 6px 8px;
+}
+.gear-sec-box.eff-box {
+  border-color: #c084fc;
+  background: linear-gradient(90deg, rgba(88, 28, 135, 0.42), rgba(15, 23, 42, 0.9));
+}
+.gear-sec-box.set-box {
+  border-color: #38bdf8;
+  background: linear-gradient(90deg, rgba(12, 74, 110, 0.38), rgba(15, 23, 42, 0.9));
+}
+.gear-sub-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 3px;
+}
+.gear-sub-chip {
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid #475569;
+  border-radius: 7px;
+  padding: 2px 6px;
+  font-size: 10.5px;
+  color: #bae6fd;
+  font-family: 'Pretendard', sans-serif;
 }
 .card-reveal-modal {
   max-width: min(384px, calc(100vw - 20px)) !important;
