@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>몬스터=펫 & DNA 서바이버 v7.0 — 대륙 월드맵 · 돌다리 캠페인 · 카드팩 가챠 리마스터</title>
-  <link rel="stylesheet" href="./styles.css?v=7" />
+  <title>몬스터=펫 & DNA 서바이버 v7.2 — 모바일 개방형 시야 & 무결점 반응형 UI</title>
+  <link rel="stylesheet" href="./styles.css?v=7.2" />
 </head>
 <body>
   <button id="btn-toggle-studio" class="juicy-btn slate sm game-stroke" title="개발자 스튜디오 패널 접기/펼치기">
@@ -90,13 +90,15 @@
               <span id="dot-mission" class="red-dot" style="display:none;"></span>
             </button>
           </div>
-          <div id="combo-badge" class="combo-pill game-stroke hidden">
-            <img class="ico-inline" src="./assets/shop_9.png" alt="" />
-            <span id="txt-combo">12 COMBO</span>
-          </div>
-          <div id="perfect-dodge-badge" class="pdodge-pill game-stroke hidden">
-            <img class="ico-inline" src="./assets/shop_8.png" alt="" />
-            <span>극한회피!</span>
+          <div style="display:flex;gap:4px;align-items:center;">
+            <div id="combo-badge" class="combo-pill game-stroke hidden">
+              <img class="ico-inline" src="./assets/shop_9.png" alt="" />
+              <span id="txt-combo">12 COMBO</span>
+            </div>
+            <div id="perfect-dodge-badge" class="pdodge-pill game-stroke hidden">
+              <img class="ico-inline" src="./assets/shop_8.png" alt="" />
+              <span>극한회피!</span>
+            </div>
           </div>
         </div>
 
@@ -260,11 +262,11 @@
       <!-- [B] 독립 풀사이즈 전용 메뉴 페이지 (#full-page-container: 영웅 / 펫·DNA / 맵·로비 / 장비 / 도감100) -->
       <section id="full-page-container" class="hidden">
         <header class="page-top-bar">
-          <div style="display:flex;align-items:center;gap:7px;">
-            <img id="page-top-ico" class="ico-md" src="./assets/ui_0.png" alt="" />
+          <div class="page-top-left">
+            <img id="page-top-ico" class="ico-md" src="./assets/ui_0.png" alt="" style="flex-shrink:0;" />
             <span id="page-title" class="page-top-title game-stroke">맵 · 캠페인</span>
           </div>
-          <div id="page-top-res" style="display:flex;gap:4px;">
+          <div id="page-top-res">
             <span id="pg-pill-shop" class="habby-pill clickable-pill game-stroke" title="상점·패스 열기"><img class="ico-inline" src="./assets/shop_5.png" alt="" />상점</span>
             <span class="habby-pill game-stroke"><img class="ico-inline" src="./assets/ui_5.png" alt="" /><span id="pg-gold">15K</span></span>
             <span class="habby-pill game-stroke"><img class="ico-inline" src="./assets/ui_6.png" alt="" /><span id="pg-gems">1.5K</span></span>
@@ -468,6 +470,6 @@
     </aside>
   </div>
 
-      <script type="module" src="./app.js?v=7"></script>
+      <script type="module" src="./app.js?v=7.2"></script>
 </body>
 </html>

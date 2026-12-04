@@ -167,12 +167,12 @@ const MILESTONES = [
 ];
 
 const PAGE_HEADERS = {
-  classes: { title: '영웅 · 스탯 성장', icon: './assets/ui_0.png' },
-  pets:    { title: '3펫 · DNA · 5성교배', icon: './assets/ui_1.png' },
-  map:     { title: '월드맵 · 돌다리 · 카드팩', icon: './assets/zone_0.png' },
-  gear:    { title: '장비 · 장착 · 합성소', icon: './assets/ui_3.png' },
-  pokedex: { title: '100종 도감 · 유저거래', icon: './assets/ui_4.png' },
-  shop:    { title: '상점 · 패스 · 미션', icon: './assets/shop_5.png' },
+  classes: { title: '영웅 · 스탯', icon: './assets/ui_0.png' },
+  pets:    { title: '3펫 · DNA', icon: './assets/ui_1.png' },
+  map:     { title: '월드맵 · 카드팩', icon: './assets/zone_0.png' },
+  gear:    { title: '장비 · 합성', icon: './assets/ui_3.png' },
+  pokedex: { title: '100종 도감', icon: './assets/ui_4.png' },
+  shop:    { title: '상점 · 패스', icon: './assets/shop_5.png' },
 };
 
 // ===== WebAudio 상용 도파민 효과음 & 신스 칩튠 BGM 엔진 (외부 파일 의존성 0) =====
@@ -433,9 +433,10 @@ let camInitialized = false;
 let shakeMag = 0;
 
 function fmtCompact(n) {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
-  if (n >= 10_000) return `${(n / 1_000).toFixed(1)}K`;
-  return Number(n || 0).toLocaleString();
+  const v = Number(n || 0);
+  if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(1)}M`;
+  if (v >= 1_000) return `${(v / 1_000).toFixed(v >= 100_000 ? 0 : 1)}K`;
+  return v.toLocaleString();
 }
 
 function escHtml(s) {
@@ -594,7 +595,7 @@ function showUltCutin(clsId) {
 }
 
 async function loadWasmEngine() {
-  const resp = await fetch('./pet_rpg_rust.wasm?v=7');
+  const resp = await fetch('./pet_rpg_rust.wasm?v=7.2');
   const bytes = await resp.arrayBuffer();
   const { instance } = await WebAssembly.instantiate(bytes, {});
   wasm = instance.exports;
@@ -1208,14 +1209,14 @@ function renderHeroPage(body) {
       </div>
     </div>
 
-    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:7px;">
+    <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;">
       ${CLASS_META.map((c) => {
         const active = c.id === uiState.playerClass;
         return `
-          <div class="sq-slot rar-${c.rar} ${active ? 'selected' : ''}" data-cls="${c.id}" style="width:100%;height:68px;flex-direction:column;gap:2px;">
+          <div class="sq-slot rar-${c.rar} ${active ? 'selected' : ''}" data-cls="${c.id}" style="width:100%;min-width:0;overflow:hidden;height:68px;flex-direction:column;gap:2px;">
             <img class="slot-art" src="./assets/class_${c.id}.png?v=7" style="width:40px;height:40px;" alt="" />
-            <span class="game-stroke" style="font-size:11px;">${c.name}</span>
-            ${active ? '<img src="./assets/kit_2.png" style="position:absolute;top:-5px;right:-5px;width:19px;height:19px;" alt="" />' : ''}
+            <span class="game-stroke" style="font-size:10.5px;white-space:nowrap;">${c.name}</span>
+            ${active ? '<img src="./assets/kit_2.png" style="position:absolute;top:2px;right:2px;width:16px;height:16px;" alt="" />' : ''}
           </div>
         `;
       }).join('')}
@@ -1299,14 +1300,14 @@ function renderPetsDnaPage(body) {
   const activePet = uiState.activePets[selectedPetSlot];
 
   const topSlotsHtml = `
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;">
       ${[0, 1, 2].map((idx) => {
         const unlocked = uiState.slotUnlocked[idx];
         const p = uiState.activePets[idx];
         const reqLv = idx === 1 ? 10 : 20;
         if (!unlocked) {
           return `
-            <div class="sq-slot empty" style="width:100%;height:70px;flex-direction:column;gap:3px;opacity:0.85;">
+            <div class="sq-slot empty" style="width:100%;min-width:0;overflow:hidden;height:70px;flex-direction:column;gap:3px;opacity:0.85;">
               <img src="./assets/kit_1.png" style="width:24px;height:24px;object-fit:contain;" alt="" />
               <span class="game-stroke" style="font-size:11px;color:#94a3b8;">Lv.${reqLv} 해금</span>
             </div>
@@ -1314,7 +1315,7 @@ function renderPetsDnaPage(body) {
         }
         const sel = idx === selectedPetSlot;
         return `
-          <div class="sq-slot ${p ? `rar-${p.grade}` : 'empty'} ${sel ? 'selected' : ''}" data-pet-slot="${idx}" style="width:100%;height:70px;flex-direction:column;gap:2px;">
+          <div class="sq-slot ${p ? `rar-${p.grade}` : 'empty'} ${sel ? 'selected' : ''}" data-pet-slot="${idx}" style="width:100%;min-width:0;overflow:hidden;height:70px;flex-direction:column;gap:2px;">
             ${p ? `
               <span class="slot-tier-tag">${p.grade} · ${p.stage}성</span>
               <img class="slot-art" src="./assets/pet_${p.species}.png?v=7" style="width:42px;height:42px;" alt="" />
@@ -1324,11 +1325,11 @@ function renderPetsDnaPage(body) {
         `;
       }).join('')}
     </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;background:#121b31;border:2px solid var(--ink);border-radius:12px;padding:5px 10px;font-size:11.5px;">
-      <span style="color:#93c5fd;">${escHtml(uiState.synergyNormal.split(' · ')[0])}</span>
-      <span style="color:#fde047;" class="game-stroke">${escHtml(uiState.synergyHiddenName || '히든 조합 대기')}</span>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;background:#121b31;border:2px solid var(--ink);border-radius:12px;padding:5px 10px;font-size:11px;overflow:hidden;">
+      <span style="color:#93c5fd;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(uiState.synergyNormal.split(' · ')[0])}</span>
+      <span style="color:#fde047;flex-shrink:0;" class="game-stroke">${escHtml(uiState.synergyHiddenName || '히든 조합 대기')}</span>
     </div>
-    <div class="seg-bar" style="grid-template-columns:1fr 1fr;">
+    <div class="seg-bar" style="grid-template-columns:repeat(2,minmax(0,1fr));">
       <button class="juicy-btn ${petSubTab === 'tree' ? 'gold' : 'slate'} sm" data-pet-sub="tree">DNA 아이콘 트리</button>
       <button class="juicy-btn ${petSubTab === 'custom' ? 'gold' : 'slate'} sm" data-pet-sub="custom">진화 · 스킨 · 작명</button>
     </div>
@@ -1342,12 +1343,14 @@ function renderPetsDnaPage(body) {
 
   if (petSubTab === 'tree') {
     const eqMap = { elem: activePet.dnaElem, morph: activePet.dnaMorph, trig: activePet.dnaTrig };
-    const rootX = 50, rootY = 32;
+    const boardH = window.innerHeight < 740 ? 248 : 308;
+    const yScale = boardH / 332;
+    const boardW = Math.max(280, Math.min(390, (body.clientWidth || 356) - 24));
+    const rootX = 50, rootY = Math.round(32 * yScale);
     const eqElemNode = DNA_TREE_NODES.elem[eqMap.elem] || DNA_TREE_NODES.elem[0];
     const eqMorphNode = DNA_TREE_NODES.morph[eqMap.morph] || DNA_TREE_NODES.morph[0];
 
     const makeBeam = (x1Pct, y1Px, x2Pct, y2Px, active, beamAsset) => {
-      const boardW = 368;
       const dx = ((x2Pct - x1Pct) / 100) * boardW;
       const dy = y2Px - y1Px;
       const len = Math.hypot(dx, dy);
@@ -1356,9 +1359,9 @@ function renderPetsDnaPage(body) {
     };
 
     const beams = [
-      ...DNA_TREE_NODES.elem.map((n) => makeBeam(rootX, rootY, n.xPct, n.yPx, n.val === eqMap.elem, 'vfx_8.png')),
-      ...DNA_TREE_NODES.morph.map((n) => makeBeam(eqElemNode.xPct, eqElemNode.yPx, n.xPct, n.yPx, n.val === eqMap.morph, 'vfx_10.png')),
-      ...DNA_TREE_NODES.trig.map((n) => makeBeam(eqMorphNode.xPct, eqMorphNode.yPx, n.xPct, n.yPx, n.val === eqMap.trig, 'vfx_8.png')),
+      ...DNA_TREE_NODES.elem.map((n) => makeBeam(rootX, rootY, n.xPct, Math.round(n.yPx * yScale), n.val === eqMap.elem, 'vfx_8.png')),
+      ...DNA_TREE_NODES.morph.map((n) => makeBeam(eqElemNode.xPct, Math.round(eqElemNode.yPx * yScale), n.xPct, Math.round(n.yPx * yScale), n.val === eqMap.morph, 'vfx_10.png')),
+      ...DNA_TREE_NODES.trig.map((n) => makeBeam(eqMorphNode.xPct, Math.round(eqMorphNode.yPx * yScale), n.xPct, Math.round(n.yPx * yScale), n.val === eqMap.trig, 'vfx_8.png')),
     ].join('');
 
     const renderTierNodes = (tierKey) => DNA_TREE_NODES[tierKey].map((n) => {
@@ -1374,7 +1377,7 @@ function renderPetsDnaPage(body) {
         ? '<img class="node-badge" src="./assets/kit_2.png" alt="" />'
         : (locked ? '<img class="node-badge" src="./assets/kit_1.png" alt="" />' : '');
       return `
-        <button class="${cls}" data-dna-tier="${tierKey}" data-dna-val="${n.val}" style="left:${n.xPct}%;top:${n.yPx}px;">
+        <button class="${cls}" data-dna-tier="${tierKey}" data-dna-val="${n.val}" style="left:${n.xPct}%;top:${Math.round(n.yPx * yScale)}px;">
           <img class="node-main" src="./assets/${n.icon}" alt="" />
           ${badge}
         </button>
@@ -1388,10 +1391,10 @@ function renderPetsDnaPage(body) {
 
     body.innerHTML = `
       ${topSlotsHtml}
-      <div class="dna-tree-board">
-        <span class="tier-side-tag game-stroke" style="top:60px;">1단계 원소</span>
-        <span class="tier-side-tag game-stroke" style="top:148px;">2단계 기전</span>
-        <span class="tier-side-tag game-stroke" style="top:236px;">3단계 키스톤</span>
+      <div class="dna-tree-board" style="height:${boardH}px;">
+        <span class="tier-side-tag game-stroke" style="top:${Math.round(60 * yScale)}px;">1단계 원소</span>
+        <span class="tier-side-tag game-stroke" style="top:${Math.round(148 * yScale)}px;">2단계 기전</span>
+        <span class="tier-side-tag game-stroke" style="top:${Math.round(236 * yScale)}px;">3단계 키스톤</span>
         ${beams}
         <button class="dna-node-btn root-pet" style="left:${rootX}%;top:${rootY}px;">
           <img class="node-main" src="./assets/pet_${activePet.species}.png?v=7" alt="" />
@@ -1487,15 +1490,15 @@ function renderPetsDnaPage(body) {
 
       <div style="background:rgba(15,23,42,0.82);border:2.5px solid var(--ink);border-radius:16px;padding:10px;">
         <div class="game-stroke" style="font-size:13.5px;margin-bottom:7px;color:#f472b6;">펫 전용 외형 스킨 장착 (BM #2)</div>
-        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;">
+        <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;">
           ${SKIN_DATA.map((sk) => {
             const eq = activePet.skin === sk.id;
             return `
-              <div class="sq-slot ${eq ? 'rar-SSR selected' : 'rar-B'}" data-skin="${sk.id}" style="width:100%;height:74px;flex-direction:column;gap:2px;">
-                <img class="slot-art" src="./assets/${sk.icon}" style="width:34px;height:34px;" alt="" />
-                <span class="game-stroke" style="font-size:10px;">${sk.name}</span>
-                <span style="font-size:8.5px;color:#fde047;">${sk.cost}</span>
-                ${eq ? '<img src="./assets/kit_2.png" style="position:absolute;top:-5px;right:-5px;width:18px;height:18px;" alt="" />' : ''}
+              <div class="sq-slot ${eq ? 'rar-SSR selected' : 'rar-B'}" data-skin="${sk.id}" style="width:100%;min-width:0;overflow:hidden;height:74px;flex-direction:column;gap:2px;">
+                <img class="slot-art" src="./assets/${sk.icon}" style="width:32px;height:32px;" alt="" />
+                <span class="game-stroke" style="font-size:9.5px;white-space:nowrap;">${sk.name}</span>
+                <span style="font-size:8px;color:#fde047;white-space:nowrap;">${sk.cost}</span>
+                ${eq ? '<img src="./assets/kit_2.png" style="position:absolute;top:2px;right:2px;width:15px;height:15px;" alt="" />' : ''}
               </div>
             `;
           }).join('')}
@@ -1737,14 +1740,14 @@ function renderCampaignMapPage(body) {
   const zm = ZONE_META[mapZoneSel] || ZONE_META[0];
 
   const modeSegHtml = `
-    <div class="seg-bar" style="grid-template-columns:repeat(3,1fr);">
-      <button class="juicy-btn ${mapSubView === 'world' ? 'gold' : 'slate'} sm" data-map-view="world" style="padding:5px 4px;font-size:11.5px;">
+    <div class="seg-bar" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+      <button class="juicy-btn ${mapSubView === 'world' ? 'gold' : 'slate'} sm" data-map-view="world" style="padding:5px 3px;font-size:11px;min-width:0;white-space:nowrap;">
         <img class="ico-inline" src="./assets/zone_0.png" alt="" /> 대륙 월드맵
       </button>
-      <button class="juicy-btn ${mapSubView === 'road' ? 'gold' : 'slate'} sm" data-map-view="road" style="padding:5px 4px;font-size:11.5px;">
+      <button class="juicy-btn ${mapSubView === 'road' ? 'gold' : 'slate'} sm" data-map-view="road" style="padding:5px 3px;font-size:11px;min-width:0;white-space:nowrap;">
         <img class="ico-inline" src="./assets/stone_2.png?v=7" alt="" /> ${zm.code}존 돌다리맵
       </button>
-      <button class="juicy-btn ${mapSubView === 'cards' ? 'gold' : (totalCards > 0 ? 'gem' : 'slate')} sm" data-map-view="cards" style="padding:5px 4px;font-size:11.5px;position:relative;">
+      <button class="juicy-btn ${mapSubView === 'cards' ? 'gold' : (totalCards > 0 ? 'gem' : 'slate')} sm" data-map-view="cards" style="padding:5px 3px;font-size:11px;min-width:0;white-space:nowrap;position:relative;">
         <img class="ico-inline" src="./assets/cardpack_6.png?v=7" alt="" /> 카드까기(${totalCards})
       </button>
     </div>
@@ -1777,7 +1780,7 @@ function renderCampaignMapPage(body) {
       return `
         <button class="world-zone-pin danger-${z.z} ${isCur ? 'current-zone' : ''} ${zUnlocked ? '' : 'locked-zone'}" data-world-zone="${z.z}" style="left:${z.wx}%;top:${z.wy}%;">
           <img class="pin-pack-ico" src="${pinArt}" alt="" />
-          ${z.z >= 5 ? '<img src="./assets/shop_3.png" style="position:absolute;top:-8px;right:-5px;width:16px;height:16px;object-fit:contain;" alt="" />' : ''}
+          ${z.z >= 5 ? '<img src="./assets/shop_3.png" style="position:absolute;top:-6px;right:2px;width:15px;height:15px;object-fit:contain;" alt="" />' : ''}
           <div class="game-stroke" style="font-size:10.5px;color:#fff;white-space:nowrap;">${z.code}존 · ${z.shortName}</div>
           <span class="pin-danger-tag game-stroke">${z.dangerLabel}</span>
           <div style="font-size:8.5px;color:${zUnlocked ? '#fde68a' : '#94a3b8'};display:flex;align-items:center;gap:2px;">
@@ -2161,9 +2164,9 @@ function bindMapSegBar(body) {
 function renderPokedexWorldPage(body) {
   if (pokedexSubTab === 'zones') pokedexSubTab = 'dex';
   const segHtml = `
-    <div class="seg-bar" style="grid-template-columns:1fr 1fr;">
-      <button class="juicy-btn ${pokedexSubTab === 'dex' ? 'gold' : 'slate'} sm" data-dex-sub="dex">100종 도감·업적 (${uiState.pokedexCount}/100)</button>
-      <button class="juicy-btn ${pokedexSubTab === 'market' ? 'gold' : 'slate'} sm" data-dex-sub="market">유저 거래소 · 보관함 · 보스</button>
+    <div class="seg-bar" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+      <button class="juicy-btn ${pokedexSubTab === 'dex' ? 'gold' : 'slate'} sm" data-dex-sub="dex" style="min-width:0;padding:6px 6px;">100종 도감·업적 (${uiState.pokedexCount}/100)</button>
+      <button class="juicy-btn ${pokedexSubTab === 'market' ? 'gold' : 'slate'} sm" data-dex-sub="market" style="min-width:0;padding:6px 6px;">거래소 · 보관함 · 보스</button>
     </div>
   `;
 
@@ -2198,9 +2201,9 @@ function renderPokedexWorldPage(body) {
           </button>
         </div>
       ` : ''}
-      <div style="display:grid;grid-template-columns:repeat(8,1fr);gap:4px;flex-shrink:0;">
+      <div style="display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;flex-shrink:0;">
         ${grades.map((g) => `
-          <button class="juicy-btn ${dexGradeFilter === g ? 'blue' : 'slate'} sm dex-flt-btn" data-g="${g}" style="padding:4px 2px;font-size:11px;">
+          <button class="juicy-btn ${dexGradeFilter === g ? 'blue' : 'slate'} sm dex-flt-btn" data-g="${g}" style="min-width:0;padding:4px 1px;font-size:10.5px;">
             ${g === 'ALL' ? '전체' : g}
           </button>
         `).join('')}
@@ -2308,17 +2311,17 @@ function renderPokedexWorldPage(body) {
           </span>
           <span style="font-size:10.5px;color:#93c5fd;">카드팩 밀봉 개체 직거래</span>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;">
           ${marketList.map((m) => `
-            <div style="background:#11192d;border:2px solid var(--ink);border-radius:12px;padding:6px 7px;display:flex;flex-direction:column;gap:4px;">
-              <div style="display:flex;align-items:center;gap:6px;">
-                <img src="./assets/pet_${m.species}.png?v=7" style="width:32px;height:32px;object-fit:contain;" alt="" />
-                <div style="min-width:0;">
-                  <div class="game-stroke" style="font-size:11.5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">[${m.grade}] ${escHtml(m.name)} ${m.stage}성</div>
-                  <div style="font-size:9.5px;color:#94a3b8;">판매자: ${escHtml(m.seller)}</div>
+            <div style="min-width:0;overflow:hidden;background:#11192d;border:2px solid var(--ink);border-radius:12px;padding:6px 6px;display:flex;flex-direction:column;gap:4px;">
+              <div style="display:flex;align-items:center;gap:5px;min-width:0;">
+                <img src="./assets/pet_${m.species}.png?v=7" style="width:30px;height:30px;object-fit:contain;flex-shrink:0;" alt="" />
+                <div style="min-width:0;flex:1;">
+                  <div class="game-stroke" style="font-size:11px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">[${m.grade}] ${escHtml(m.name)} ${m.stage}성</div>
+                  <div style="font-size:9px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">판매자: ${escHtml(m.seller)}</div>
                 </div>
               </div>
-              <button class="juicy-btn ${m.sold ? 'slate' : 'gem'} sm mkt-buy-btn" data-midx="${m.idx}" style="padding:4px 6px;font-size:11px;">
+              <button class="juicy-btn ${m.sold ? 'slate' : 'gem'} sm mkt-buy-btn" data-midx="${m.idx}" style="width:100%;min-width:0;padding:4px 4px;font-size:10.5px;">
                 ${m.sold ? '판매 완료' : `<img class="ico-inline" src="./assets/ui_6.png" alt="" /> ${m.price} 낙찰구입`}
               </button>
             </div>
@@ -2426,10 +2429,10 @@ function renderPokedexWorldPage(body) {
 function renderShopPage(body) {
   const sh = uiState.shop || { pity: 0, dailyFree: false, passExp: 0, passTier: 1, passPrem: false, passClaimable: false, missions: [] };
   const segHtml = `
-    <div class="seg-bar" style="grid-template-columns:repeat(3,1fr);">
-      <button class="juicy-btn ${shopSubTab === 'supply' ? 'gold' : 'slate'} sm" data-shop-sub="supply">보급 · 천장상자</button>
-      <button class="juicy-btn ${shopSubTab === 'pass' ? 'gold' : 'slate'} sm" data-shop-sub="pass">서바이버 패스</button>
-      <button class="juicy-btn ${shopSubTab === 'mission' ? 'gold' : 'slate'} sm" data-shop-sub="mission">일일미션 5종</button>
+    <div class="seg-bar" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+      <button class="juicy-btn ${shopSubTab === 'supply' ? 'gold' : 'slate'} sm" data-shop-sub="supply" style="min-width:0;padding:6px 4px;">보급 · 천장상자</button>
+      <button class="juicy-btn ${shopSubTab === 'pass' ? 'gold' : 'slate'} sm" data-shop-sub="pass" style="min-width:0;padding:6px 4px;">서바이버 패스</button>
+      <button class="juicy-btn ${shopSubTab === 'mission' ? 'gold' : 'slate'} sm" data-shop-sub="mission" style="min-width:0;padding:6px 4px;">일일미션 5종</button>
     </div>
   `;
 
@@ -2461,50 +2464,50 @@ function renderShopPage(body) {
             10회마다 [신화 변이 장비 + 상위존 카드팩] 확정!
           </div>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;">
-          <div style="background:#131d35;border:2px solid #64748b;border-radius:15px;padding:8px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px;">
-            <img src="./assets/shop_4.png" style="width:52px;height:52px;object-fit:contain;" alt="" />
-            <div class="game-stroke" style="font-size:12px;">일반 전리품 상자</div>
-            <div style="font-size:10px;color:#cbd5e1;">현재존 장비 + 카드팩2</div>
-            <button class="juicy-btn gold sm open-chest-btn" data-ck="0" style="width:100%;font-size:11px;">3,500 G</button>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;">
+          <div style="min-width:0;overflow:hidden;background:#131d35;border:2px solid #64748b;border-radius:15px;padding:8px 5px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;">
+            <img src="./assets/shop_4.png" style="width:48px;height:48px;object-fit:contain;" alt="" />
+            <div class="game-stroke" style="font-size:11.5px;">일반 전리품 상자</div>
+            <div style="font-size:9.5px;color:#cbd5e1;">현재존 장비 + 카드팩</div>
+            <button class="juicy-btn gold sm open-chest-btn" data-ck="0" style="width:100%;font-size:10.5px;padding:5px 4px;">3,500 G</button>
           </div>
-          <div style="background:#1e1b4b;border:2px solid #c084fc;border-radius:15px;padding:8px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px;">
-            <img src="./assets/shop_5.png" style="width:52px;height:52px;object-fit:contain;" alt="" />
-            <div class="game-stroke" style="font-size:12px;color:#e9d5ff;">신화 보급 1회</div>
-            <div style="font-size:10px;color:#cbd5e1;">상위존 장비 · 천장+1</div>
-            <button class="juicy-btn blue sm open-chest-btn" data-ck="1" style="width:100%;font-size:11px;">120 크리스탈</button>
+          <div style="min-width:0;overflow:hidden;background:#1e1b4b;border:2px solid #c084fc;border-radius:15px;padding:8px 5px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;">
+            <img src="./assets/shop_5.png" style="width:48px;height:48px;object-fit:contain;" alt="" />
+            <div class="game-stroke" style="font-size:11.5px;color:#e9d5ff;">신화 보급 1회</div>
+            <div style="font-size:9.5px;color:#cbd5e1;">상위존 장비 · 천장+1</div>
+            <button class="juicy-btn blue sm open-chest-btn" data-ck="1" style="width:100%;font-size:10.5px;padding:5px 4px;">120 크리스탈</button>
           </div>
-          <div style="background:linear-gradient(180deg,#581c87,#1e1b4b);border:2.5px solid #fde047;border-radius:15px;padding:8px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px;">
-            <img src="./assets/shop_5.png" style="width:52px;height:52px;object-fit:contain;filter:drop-shadow(0 0 8px rgba(250,204,21,0.7));" alt="" />
-            <div class="game-stroke" style="font-size:12px;color:#fde047;">신화 10연차 특가</div>
-            <div style="font-size:10px;color:#fde68a;">10%할인 · 천장 확정!</div>
-            <button class="juicy-btn gem sm open-chest-btn" data-ck="2" style="width:100%;font-size:11px;">1,080 크리스탈</button>
+          <div style="min-width:0;overflow:hidden;background:linear-gradient(180deg,#581c87,#1e1b4b);border:2.5px solid #fde047;border-radius:15px;padding:8px 5px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;">
+            <img src="./assets/shop_5.png" style="width:48px;height:48px;object-fit:contain;filter:drop-shadow(0 0 8px rgba(250,204,21,0.7));" alt="" />
+            <div class="game-stroke" style="font-size:11.5px;color:#fde047;">신화 10연차 특가</div>
+            <div style="font-size:9.5px;color:#fde68a;">10%할인 · 천장 확정!</div>
+            <button class="juicy-btn gem sm open-chest-btn" data-ck="2" style="width:100%;font-size:10.5px;padding:5px 4px;">1,080 크리스탈</button>
           </div>
         </div>
       </div>
 
       <div class="bottom-inspector">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;">
-          <span class="game-stroke" style="font-size:13.5px;color:#67e8f9;">조닝별 봉인 펫 카드팩 직영 패키지</span>
-          <button id="btn-shop-go-cards" class="juicy-btn gem sm" style="padding:3px 8px;font-size:10.5px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;gap:4px;">
+          <span class="game-stroke" style="font-size:13px;color:#67e8f9;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">조닝별 봉인 펫 카드팩 직영 패키지</span>
+          <button id="btn-shop-go-cards" class="juicy-btn gem sm" style="flex-shrink:0;padding:3px 7px;font-size:10px;">
             카드소환소 (${uiState.totalCards || 0}장)
           </button>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
-          <button class="juicy-btn slate sm buy-ball-btn" data-bt="0" style="display:flex;flex-direction:column;align-items:center;gap:3px;">
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;">
+          <button class="juicy-btn slate sm buy-ball-btn" data-bt="0" style="min-width:0;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;">
             <img src="./assets/cardpack_${uiState.zone || 0}.png?v=7" style="width:28px;height:28px;object-fit:contain;" alt="" />
             <span>현재존 팩 x3</span>
-            <span style="color:#fde047;font-size:10.5px;">1,800 G</span>
+            <span style="color:#fde047;font-size:10px;">1,800 G</span>
           </button>
-          <button class="juicy-btn blue sm buy-ball-btn" data-bt="1" style="display:flex;flex-direction:column;align-items:center;gap:3px;">
+          <button class="juicy-btn blue sm buy-ball-btn" data-bt="1" style="min-width:0;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;">
             <img src="./assets/cardpack_3.png?v=7" style="width:28px;height:28px;object-fit:contain;" alt="" />
             <span>해금존 팩 x5</span>
-            <span style="color:#fde047;font-size:10.5px;">4,800 G</span>
+            <span style="color:#fde047;font-size:10px;">4,800 G</span>
           </button>
-          <button class="juicy-btn gem sm buy-ball-btn" data-bt="2" style="display:flex;flex-direction:column;align-items:center;gap:3px;">
+          <button class="juicy-btn gem sm buy-ball-btn" data-bt="2" style="min-width:0;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;">
             <img src="./assets/cardpack_6.png?v=7" style="width:28px;height:28px;object-fit:contain;" alt="" />
             <span>상위존 팩 x4</span>
-            <span style="color:#fde047;font-size:10.5px;">260 크리스탈</span>
+            <span style="color:#fde047;font-size:10px;">260 크리스탈</span>
           </button>
         </div>
       </div>
@@ -3301,8 +3304,10 @@ function renderBattlefield(tSec, dt) {
     } else if (act.kind === 'pet') {
       const dxP = act.x - px, dyP = act.y - py;
       const distP = Math.hypot(dxP, dyP);
-      const rx = distP > 1 && distP < 88 ? px + (dxP / distP) * 88 : act.x;
-      const ry = distP > 1 && distP < 88 ? py + (dyP / distP) * 88 : act.y;
+      const rawRx = distP > 1 && distP < 88 ? px + (dxP / distP) * 88 : act.x;
+      const rawRy = distP > 1 && distP < 88 ? py + (dyP / distP) * 88 : act.y;
+      const rx = Math.max(leftW + 40, Math.min(leftW + viewW - 40, rawRx));
+      const ry = Math.max(topW + 96, Math.min(topW + viewH - 58, rawRy));
       const petStep = Math.floor(tSec * 8.5 + act.slot * 1.7) % 3;
       const bounce = [0, 6, 2.5][petStep];
       const sz = 48 + act.stage * 2.2 + (act.syncTier - 1) * (isHumbleZone ? 1.2 : 2.5);
