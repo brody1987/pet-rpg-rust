@@ -348,6 +348,36 @@ function playSfx(kind) {
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
       osc.start(now);
       osc.stop(now + 0.05);
+    } else if (kind === 'heartbeat') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(86, now);
+      osc.frequency.exponentialRampToValueAtTime(42, now + 0.13);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      osc.start(now);
+      osc.stop(now + 0.15);
+      const thump2 = ac.createOscillator();
+      const thumpG = ac.createGain();
+      thump2.type = 'sine';
+      thump2.frequency.setValueAtTime(104, now + 0.15);
+      thump2.frequency.exponentialRampToValueAtTime(48, now + 0.29);
+      thumpG.gain.setValueAtTime(0.11, now + 0.15);
+      thumpG.gain.exponentialRampToValueAtTime(0.001, now + 0.31);
+      thump2.connect(thumpG);
+      thumpG.connect(ac.destination);
+      thump2.start(now + 0.15);
+      thump2.stop(now + 0.31);
+    } else if (kind === 'jackpot_fanfare') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(523.25, now);
+      osc.frequency.setValueAtTime(659.25, now + 0.07);
+      osc.frequency.setValueAtTime(783.99, now + 0.14);
+      osc.frequency.setValueAtTime(1046.5, now + 0.21);
+      osc.frequency.setValueAtTime(1318.5, now + 0.30);
+      gain.gain.setValueAtTime(0.13, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.56);
+      osc.start(now);
+      osc.stop(now + 0.56);
     } else if (kind === 'merge' || kind === 'levelup') {
       osc.type = 'triangle';
       osc.frequency.setValueAtTime(440, now);
@@ -480,41 +510,38 @@ const vfxSeqThunderImg    = loadImg('./assets/vfx_seq_thunder.png?v=9.1');
 const vfxSeqVoidImg       = loadImg('./assets/vfx_seq_void.png?v=9.1');
 const vfxSeqChiImg        = loadImg('./assets/vfx_seq_chi.png?v=9.1');
 const vfxSeqSlashImg      = loadImg('./assets/vfx_seq_slash.png?v=9.1');
-const vfxSeqEmeraldImg    = loadImg('./assets/vfx_seq_emerald.png?v=9.1');
-const vfxSeqSkyboltImg    = loadImg('./assets/vfx_seq_skybolt.png?v=9.1');
-const dkInkCraterImg      = loadImg('./assets/dk_vfx_ink_crater.png?v=9.1');
-const dkLavaCracksImg     = loadImg('./assets/dk_vfx_lava_cracks.png?v=9.1');
-const dkTempestVortexImg  = loadImg('./assets/dk_vfx_tempest_vortex.png?v=9.1');
+const vfxSeqEmeraldImg    = loadImg('./assets/vfx_seq_emerald.png?v=9.4');
+const vfxSeqSkyboltImg    = loadImg('./assets/vfx_seq_skybolt.png?v=9.4');
 const dkJadeRimImg        = loadImg('./assets/dk_vfx_jade_rim.png?v=9.1');
 const dkTelegraphRimImg   = loadImg('./assets/dk_vfx_telegraph_rim.png?v=9.1');
-const dkTelegraphLaneImg  = loadImg('./assets/dk_vfx_telegraph_lane.png?v=9.1');
+const dkTelegraphLaneImg  = loadImg('./assets/dk_vfx_telegraph_lane.png?v=9.4');
 const dkLotusStageImg     = loadImg('./assets/dk_lotus_stage.png?v=9.1');
 const dkSpotlightImg      = loadImg('./assets/dk_spotlight.png?v=9.1');
 const dkSilhouetteImg     = loadImg('./assets/dk_silhouette.png?v=9.1');
 const actorShadowImg      = loadImg('./assets/actor_shadow.png?v=9.1');
-// [v9.2] 2.5D 입체 6프레임 연속 일렁임 지속 장판(독구름·수류·기름·용암·중력·빙결) 볼류메트릭 플립북 6종
-const zoneSeqWaterImg     = loadImg('./assets/zone_seq_water.png?v=9.2');
-const zoneSeqPoisonImg    = loadImg('./assets/zone_seq_poison.png?v=9.2');
-const zoneSeqOilImg       = loadImg('./assets/zone_seq_oil.png?v=9.2');
-const zoneSeqMagmaImg     = loadImg('./assets/zone_seq_magma.png?v=9.2');
-const zoneSeqVoidImg      = loadImg('./assets/zone_seq_void.png?v=9.2');
-const zoneSeqFrostImg     = loadImg('./assets/zone_seq_frost.png?v=9.2');
+// [v9.4] 4막 생애주기(균열 도입 -> 솟구침 -> 폭발·파편 -> 연기·잔해 소멸) 펫 전용 2.5D 입체 장판 6종
+const zoneSeqWaterImg     = loadImg('./assets/zone_seq_water.png?v=9.4');
+const zoneSeqPoisonImg    = loadImg('./assets/zone_seq_poison.png?v=9.4');
+const zoneSeqOilImg       = loadImg('./assets/zone_seq_oil.png?v=9.4');
+const zoneSeqMagmaImg     = loadImg('./assets/zone_seq_magma.png?v=9.4');
+const zoneSeqVoidImg      = loadImg('./assets/zone_seq_void.png?v=9.4');
+const zoneSeqFrostImg     = loadImg('./assets/zone_seq_frost.png?v=9.4');
 const zoneSeqSheets = [
   zoneSeqWaterImg,   // 0: 심해 수류 소용돌이
   zoneSeqPoisonImg,  // 1: 입체 맹독 안개 구름 (독구름)
   zoneSeqOilImg,     // 2: 끓는 가연성 기름 늪
-  zoneSeqMagmaImg,   // 3: 분화하는 용암 화구
+  zoneSeqMagmaImg,   // 3: 균열->분화->파편->검은연기 용암 화구
   zoneSeqVoidImg,    // 4: 중력 심연 왜곡장
-  zoneSeqFrostImg,   // 5: 시공 빙결 서리 폭풍
+  zoneSeqFrostImg,   // 5: 성에균열->빙결정->파편->서리안개 폭풍
 ];
-// [v9.3] 전 스킬 100% 다중프레임 애니메이션화: 7원소·직업 투사체 6프레임 시트 + 연쇄번개 아크 + 브레스 레이저 + 512px 네이티브 HD 보스 16종!
-const projSeqFireImg      = loadImg('./assets/proj_seq_fire.png?v=9.3');
-const projSeqWaterImg     = loadImg('./assets/proj_seq_water.png?v=9.3');
-const projSeqPoisonImg    = loadImg('./assets/proj_seq_poison.png?v=9.3');
-const projSeqThunderImg   = loadImg('./assets/proj_seq_thunder.png?v=9.3');
-const projSeqChiImg       = loadImg('./assets/proj_seq_chi.png?v=9.3');
-const projSeqIceImg       = loadImg('./assets/proj_seq_ice.png?v=9.3');
-const projSeqVoidImg      = loadImg('./assets/proj_seq_void.png?v=9.3');
+// [v9.4] 동행 펫 전용 원소 투사체 7종 + 가시탄막 + 무절단 창끝 레이저·번개 아크 (플레이어·보스·몬스터와 100% 분리!)
+const projSeqFireImg      = loadImg('./assets/proj_seq_fire.png?v=9.4');
+const projSeqWaterImg     = loadImg('./assets/proj_seq_water.png?v=9.4');
+const projSeqPoisonImg    = loadImg('./assets/proj_seq_poison.png?v=9.4');
+const projSeqThunderImg   = loadImg('./assets/proj_seq_thunder.png?v=9.4');
+const projSeqChiImg       = loadImg('./assets/proj_seq_chi.png?v=9.4');
+const projSeqIceImg       = loadImg('./assets/proj_seq_ice.png?v=9.4');
+const projSeqVoidImg      = loadImg('./assets/proj_seq_void.png?v=9.4');
 const projSeqElemMap = [
   projSeqChiImg,      // 0: Physical
   projSeqWaterImg,    // 1: Water
@@ -524,14 +551,49 @@ const projSeqElemMap = [
   projSeqIceImg,      // 5: Cold
   projSeqVoidImg,     // 6: Gravity/Void
 ];
-const beamSeqArcImg       = loadImg('./assets/beam_seq_arc.png?v=9.3');
-const beamSeqLaserImg     = loadImg('./assets/beam_seq_laser.png?v=9.3');
+const beamSeqArcImg       = loadImg('./assets/beam_seq_arc.png?v=9.4');
+const beamSeqLaserImg     = loadImg('./assets/beam_seq_laser.png?v=9.4');
+const petSeqThornImg      = loadImg('./assets/pet_seq_thorn.png?v=9.4');
+
+// [v9.4] 플레이어 5직업 100% 전용 투사체 5종 & 전용 특수기·필살기 5종 & 성광 보호막 버프 시트!
+const heroProjSheets      = Array.from({ length: 5 }, (_, i) => loadImg(`./assets/hero_proj_${i}.png?v=9.4`));
+const heroUltSheets       = Array.from({ length: 5 }, (_, i) => loadImg(`./assets/hero_ult_${i}.png?v=9.4`));
+const buffSeqAegisImg     = loadImg('./assets/buff_seq_aegis.png?v=9.4');
+
+// [v9.4] 거대 보스 100% 전용 512px 원화 16종 + 보스 전용 재앙탄·파멸브레스·바이옴 대지파열 6종!
 const BOSS_HD_IDS = [17, 18, 25, 29, 35, 42, 47, 51, 55, 67, 80, 83, 92, 96, 98, 99];
 const BOSS_HD_SET = new Set(BOSS_HD_IDS);
 const bossHdImages = {};
 for (const bId of BOSS_HD_IDS) {
-  bossHdImages[bId] = loadImg(`./assets/boss_hd_${bId}.png?v=9.3`);
+  bossHdImages[bId] = loadImg(`./assets/boss_hd_${bId}.png?v=9.4`);
 }
+const bossProjSeqImg      = loadImg('./assets/boss_proj_seq.png?v=9.4');
+const bossBeamSeqImg      = loadImg('./assets/boss_beam_seq.png?v=9.4');
+const bossSlamSheets = [
+  loadImg('./assets/boss_slam_water.png?v=9.4'),   // 0 (kind=30): 심해 수압 분출
+  loadImg('./assets/boss_slam_nature.png?v=9.4'),  // 1 (kind=31): 타르·고목 뿌리 파열
+  loadImg('./assets/boss_slam_frost.png?v=9.4'),   // 2 (kind=32): 만년 빙산 솟구침
+  loadImg('./assets/boss_slam_storm.png?v=9.4'),   // 3 (kind=33): 사막·뇌운 천벌 심판
+  loadImg('./assets/boss_slam_inferno.png?v=9.4'), // 4 (kind=34): 화산 흑요 분화
+  loadImg('./assets/boss_slam_abyss.png?v=9.4'),   // 5 (kind=35): 일식 차원 균열
+];
+
+// [v9.4] 야생 적 몬스터 100% 전용 원화 32종(동행 펫 이미지 공유 0%!) + 전용 원혼독침·저주파열 시트!
+const mobWildImages       = Array.from({ length: 32 }, (_, i) => loadImg(`./assets/mob_wild_${i}.png?v=9.4`));
+const mobProjSeqImg       = loadImg('./assets/mob_proj_seq.png?v=9.4');
+const mobHitSeqImg        = loadImg('./assets/mob_hit_seq.png?v=9.4');
+const WILD_MOB_NAMES = [
+  '풀숲 단검 고블린', '잿빛 송곳니 늑대', '가시 갑옷 멧돼지', '맹독 말벌 궁수',
+  '사막 곡도 해골병', '모래바람 하이에나 도적', '늪지 진흙 구울', '고대 미라 주술사',
+  '서리 도끼 오크 전사', '설원 백색 바르그', '얼음 곤봉 설인 트롤', '혹한 해골 빙결궁수',
+  '자수정 발톱 가고일', '폭풍 칼날 하피', '유적 태엽 수호병', '협곡 번개 제단 사제',
+  '지옥불 삼지창 임프', '용암 사슬 지옥사냥개', '흑철 데몬 집행자', '화산 잿빛 화염술사',
+  '타락한 황금 성전사', '천공 날개 심판 창병', '신전 마석 석상병', '타천사 암광 마도사',
+  '심연 갈고리 공허귀', '차원 그림자 거미귀신', '종말 파멸 마수', '암흑 사신 망령',
+  '붉은망토 현상금 대장', '황금보따리 도주 고블린', '타락한 원혼 기사', '차원 균열 감시자',
+];
+const gachaAltarChestImg   = loadImg('./assets/gacha_altar_chest.png?v=9.4');
+const gachaJackpotCrestImg = loadImg('./assets/gacha_jackpot_crest.png?v=9.4');
 
 // ===== 전역 UI 상태 (v8.0 정식 출시 버전) =====
 const SAVE_KEY = 'pet_rpg_v8_official_save';
@@ -582,7 +644,7 @@ let prevLv = 1;
 let prevGoldVal = -1;
 let prevStonesVal = -1;
 let lastLootPillAt = 0;
-const inkCraters = [];       // 바닥 레이어 먹물 그을음 & 용암 균열 잔류 데칼 풀
+let smoothHeroShield = 0;    // 플레이어 전용 성광 보호막 버프 4막 생애주기(개화->유지->별무리 소멸) 보간치
 
 function spawnLootSidePill(iconSrc, text) {
   const wrap = document.getElementById('loot-side-pills');
@@ -689,21 +751,139 @@ function restoreProgress() {
   } catch (_) {}
 }
 
-function showCardRevealModal(pulls) {
+let gachaTimers = [];
+let gachaCurrentCfg = null;
+
+function clearGachaTimers() {
+  for (const t of gachaTimers) clearTimeout(t);
+  gachaTimers = [];
+}
+
+function setGachaTheaterStage(stageNum) {
+  const modal = document.getElementById('card-reveal-overlay');
+  if (!modal) return;
+  modal.dataset.gachaStage = String(stageNum);
+  for (const n of [1, 2, 3]) {
+    document.getElementById(`gacha-stage-${n}`)?.classList.toggle('hidden', n !== stageNum);
+  }
+  modal.querySelectorAll('[data-step-ind]').forEach((el) => {
+    el.classList.toggle('active', Number(el.dataset.stepInd) === stageNum);
+  });
+  const skipBtn = document.getElementById('btn-gacha-skip');
+  if (skipBtn) skipBtn.classList.toggle('hidden', stageNum === 3);
+  if (stageNum === 2 && gachaCurrentCfg) {
+    playSfx(gachaCurrentCfg.isHighTier ? 'jackpot_fanfare' : 'capture_win');
+    const fl = document.getElementById('gacha-climax-flash');
+    if (fl) {
+      fl.style.animation = 'none';
+      void fl.offsetWidth;
+      fl.style.animation = '';
+    }
+  }
+}
+
+/**
+ * [v9.4] 카드 뽑기 · 장비 합성 · 성물함 보급 · 크리스탈 패키지/거래소 영입 통합 『3단계 도파민 연출 극장』
+ * 1단계: 두근두근 제단 공명 인트로 -> 2단계: 고등급 잭팟 화려한 이펙트 -> 3단계: 최종 정산 리포트 페이지
+ */
+function runGachaTheater(cfg) {
   const modal = document.getElementById('card-reveal-overlay');
   const grid = document.getElementById('card-reveal-grid');
   const summary = document.getElementById('card-reveal-summary');
+  const kpiStrip = document.getElementById('gacha-kpi-strip');
   const moreBtn = document.getElementById('btn-reveal-more');
-  if (!modal || !grid || !pulls || pulls.length === 0) return;
+  if (!modal || !grid) return;
 
+  clearGachaTimers();
+  gachaCurrentCfg = cfg;
+
+  // Stage 1 setup
+  const ikEl = document.getElementById('gacha-intro-kicker');
+  const itEl = document.getElementById('gacha-intro-title');
+  const isEl = document.getElementById('gacha-intro-sub');
+  const ivEl = document.getElementById('gacha-intro-vessel');
+  const haloEl = document.getElementById('gacha-omen-halo');
+  if (ikEl) ikEl.textContent = cfg.introKicker || 'SEALED DESTINY ALTAR';
+  if (itEl) itEl.textContent = cfg.introTitle || '고대 봉인이 두근거리며 공명합니다…';
+  if (isEl) isEl.textContent = cfg.introSub || '심장 박동과 함께 마력 등급이 결정됩니다!';
+  if (ivEl) ivEl.src = cfg.vesselSrc || './assets/gacha_altar_chest.png?v=9.4';
+  if (haloEl) {
+    haloEl.className = `gacha-omen-halo ${cfg.omenClass || 'tier-gold'}`;
+  }
+
+  // Stage 2 setup (climax showcase)
+  const ckEl = document.getElementById('gacha-climax-kicker');
+  const ctEl = document.getElementById('gacha-climax-title');
+  const cdEl = document.getElementById('gacha-climax-desc');
+  const hcEl = document.getElementById('gacha-climax-hero-card');
+  const hgEl = document.getElementById('gacha-climax-grade');
+  const haEl = document.getElementById('gacha-climax-art');
+  const hnEl = document.getElementById('gacha-climax-name');
+  const hrEl = document.getElementById('gacha-climax-ribbon');
+  if (ckEl) ckEl.textContent = cfg.climaxKicker || (cfg.isHighTier ? 'JACKPOT RESONANCE!!' : 'DESTINY REVEALED');
+  if (ctEl) ctEl.textContent = cfg.climaxTitle || '찬란한 운명이 개방되었습니다!';
+  if (cdEl) cdEl.textContent = cfg.climaxDesc || '최종 정산 리포트를 집계하고 있습니다…';
+  if (hcEl) hcEl.className = `gacha-climax-showcase rar-${cfg.bestGrade || 'A'}`;
+  if (hgEl) hgEl.textContent = cfg.bestBadge || `${cfg.bestGrade || 'A'}등급`;
+  if (haEl) haEl.src = cfg.bestArt || './assets/gacha_altar_chest.png?v=9.4';
+  if (hnEl) hnEl.textContent = cfg.bestName || '획득 완료';
+  if (hrEl) {
+    hrEl.textContent = cfg.bestRibbon || '획득!';
+    hrEl.style.background = cfg.bestRibbonBg || 'linear-gradient(90deg,#ca8a04,#dc2626)';
+  }
+
+  // Stage 3 setup (final report)
+  const rtEl = document.getElementById('gacha-report-title');
+  if (rtEl) rtEl.textContent = cfg.reportTitle || '봉인 개봉 · 최종 결과 리포트';
+  if (summary) summary.textContent = cfg.summaryText || '';
+  if (kpiStrip) {
+    kpiStrip.innerHTML = (cfg.kpis || []).map((k) => `
+      <div class="gacha-kpi-cell">
+        <span class="gacha-kpi-lbl">${escHtml(k.label)}</span>
+        <span class="gacha-kpi-val">${escHtml(k.val)}</span>
+      </div>
+    `).join('');
+  }
+  grid.classList.toggle('single-item-report', Boolean(cfg.singleWide));
+  grid.innerHTML = cfg.gridHtml || '';
+
+  if (moreBtn) {
+    if (cfg.moreLabel && cfg.onMore) {
+      moreBtn.style.display = 'inline-block';
+      moreBtn.textContent = cfg.moreLabel;
+      moreBtn.onclick = cfg.onMore;
+    } else {
+      moreBtn.style.display = 'none';
+      moreBtn.onclick = null;
+    }
+  }
+
+  modal.classList.remove('hidden');
+  setGachaTheaterStage(1);
+  playSfx('heartbeat');
+  gachaTimers.push(setTimeout(() => playSfx('heartbeat'), 320));
+  gachaTimers.push(setTimeout(() => setGachaTheaterStage(2), 660));
+  gachaTimers.push(setTimeout(() => setGachaTheaterStage(3), 1380));
+}
+
+function showCardRevealModal(pulls) {
+  if (!pulls || pulls.length === 0) return;
+  const gradeRank = { D: 0, C: 1, B: 2, A: 3, S: 4, SR: 5, SSR: 6 };
   const newCnt = pulls.filter((p) => p.isNew).length;
   const upCnt = pulls.filter((p) => p.isUpgrade).length;
   const sealCnt = pulls.filter((p) => p.tradeable).length;
-  if (summary) {
-    summary.textContent = `총 ${pulls.length}장 개봉 완료! (신규 도감 +${newCnt}종 · 자동 성급돌파 +${upCnt}회 · 거래가능 밀봉 ${sealCnt}장)`;
-  }
 
-  grid.innerHTML = pulls.map((p, idx) => {
+  let best = pulls[0];
+  for (const p of pulls) {
+    const sc = (gradeRank[p.grade] ?? 0) * 10 + (p.tradeable ? 4 : 0) + (p.isNew ? 2 : 0);
+    const bSc = (gradeRank[best.grade] ?? 0) * 10 + (best.tradeable ? 4 : 0) + (best.isNew ? 2 : 0);
+    if (sc > bSc) best = p;
+  }
+  const bestR = gradeRank[best.grade] ?? 0;
+  const isHighTier = bestR >= 3 || best.tradeable;
+  const omenClass = bestR >= 5 ? 'tier-mythic' : (bestR >= 3 || best.tradeable ? 'tier-gold' : (bestR >= 2 ? 'tier-purple' : 'tier-blue'));
+
+  const gridHtml = pulls.map((p, idx) => {
     let ribbonBg = '#334155';
     let ribbonTxt = `${p.stage}성 합류`;
     if (p.tradeable) {
@@ -720,8 +900,8 @@ function showCardRevealModal(pulls) {
       ribbonTxt = `진화석 +${p.stones}`;
     }
     return `
-      <div class="pulled-pet-card sq-slot rar-${p.grade}" style="width:100%;height:auto;animation-delay:${Math.min(idx * 0.04, 0.45)}s;cursor:default;">
-        <span class="slot-tier-tag">${p.boss ? `${p.grade}보스` : `${p.grade}등급`}</span>
+      <div class="pulled-pet-card sq-slot rar-${p.grade}" style="width:100%;height:auto;animation-delay:${Math.min(idx * 0.03, 0.35)}s;cursor:default;">
+        <span class="slot-tier-tag">${p.grade}등급</span>
         <img class="pulled-art" src="./assets/pet_${p.species}.png?v=7" alt="" />
         <div class="game-stroke" style="font-size:11px;color:#fff;max-width:96%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(p.name)}</div>
         <span class="pulled-tag-ribbon game-stroke" style="background:${ribbonBg};">${ribbonTxt}</span>
@@ -729,16 +909,40 @@ function showCardRevealModal(pulls) {
     `;
   }).join('');
 
-  if (moreBtn) {
-    const rem = uiState?.totalCards || 0;
-    if (rem > 0) {
-      moreBtn.style.display = 'inline-block';
-      moreBtn.textContent = `남은 카드팩 마저 까기! (${rem}장)`;
-    } else {
-      moreBtn.style.display = 'none';
-    }
-  }
-  modal.classList.remove('hidden');
+  const rem = uiState?.totalCards || 0;
+  runGachaTheater({
+    introKicker: `PET CARD SUMMON · ${pulls.length}장`,
+    introTitle: '봉인된 펫 카드팩이 두근거리며 공명합니다…',
+    introSub: isHighTier ? '강렬한 황금빛 고등급 오라가 감지됩니다!!' : '별빛 봉인이 열리며 새로운 동료가 깨어납니다!',
+    vesselSrc: `./assets/cardpack_${Math.min(6, Math.max(0, bestR))}.png?v=7`,
+    omenClass,
+    isHighTier,
+    climaxKicker: best.tradeable ? 'SEALED JACKPOT!!' : (isHighTier ? 'HIGH-GRADE AWAKENING!!' : 'COMPANION SUMMONED!'),
+    climaxTitle: isHighTier ? `[${best.grade}등급] ${best.name} 전격 강림!!` : `[${best.grade}등급] ${best.name} 합류!`,
+    climaxDesc: `총 ${pulls.length}장 소환 결과를 최종 리포트로 정리합니다…`,
+    bestGrade: best.grade,
+    bestBadge: `${best.grade}등급 하이라이트`,
+    bestArt: `./assets/pet_${best.species}.png?v=7`,
+    bestName: `${best.name} (${best.stage}성)`,
+    bestRibbon: best.tradeable ? '밀봉 거래가능 대박!' : (best.isNew ? '신규 도감 등록!' : `${best.stage}성 전력 합류!`),
+    bestRibbonBg: best.tradeable ? 'linear-gradient(90deg,#db2777,#7e22ce)' : 'linear-gradient(90deg,#ca8a04,#16a34a)',
+    reportTitle: `펫 카드 소환 · 최종 리포트 (${pulls.length}장)`,
+    summaryText: `신규 도감 +${newCnt}종 · 자동 성급돌파 +${upCnt}회 · 밀봉 거래카드 ${sealCnt}장`,
+    kpis: [
+      { label: '총 소환 수량', val: `${pulls.length}장` },
+      { label: '최고 획득 등급', val: `${best.grade}등급` },
+      { label: '신규 · 승급', val: `+${newCnt + upCnt}건` },
+    ],
+    gridHtml,
+    moreLabel: rem > 0 ? `남은 카드팩 마저 까기! (${rem}장)` : null,
+    onMore: rem > 0 ? () => {
+      wasm?.sim_open_pet_cards?.(255, 30);
+      syncUiSnapshot();
+      saveProgress();
+      updateHudAndMonitor(curFps, avgStepMs);
+      if (currentTab !== 'battle') renderFullPage();
+    } : null,
+  });
 }
 
 function updateDnfOverlayTransforms() {
@@ -809,7 +1013,7 @@ function updateBossWarningOverlay() {
 
   const sprEl = document.getElementById('boss-warn-sprite');
   if (sprEl) {
-    const targetSrc = BOSS_HD_SET.has(spId) ? `./assets/boss_hd_${spId}.png?v=9.3` : `./assets/pet_${spId}.png?v=7`;
+    const targetSrc = BOSS_HD_SET.has(spId) ? `./assets/boss_hd_${spId}.png?v=9.4` : `./assets/mob_wild_${spId % 32}.png?v=9.4`;
     if (sprEl.getAttribute('src') !== targetSrc) {
       sprEl.src = targetSrc;
     }
@@ -866,7 +1070,7 @@ function syncCharCreateUi() {
 }
 
 async function loadWasmEngine() {
-  const resp = await fetch('./pet_rpg_rust.wasm?v=9.3');
+  const resp = await fetch('./pet_rpg_rust.wasm?v=9.4');
   const bytes = await resp.arrayBuffer();
   const { instance } = await WebAssembly.instantiate(bytes, {});
   wasm = instance.exports;
@@ -1412,17 +1616,20 @@ document.getElementById('btn-open-cards')?.addEventListener('click', () => {
   mapSubView = 'cards';
   switchTab('map');
 });
+document.getElementById('btn-gacha-open-now')?.addEventListener('click', () => {
+  clearGachaTimers();
+  setGachaTheaterStage(2);
+  gachaTimers.push(setTimeout(() => setGachaTheaterStage(3), 720));
+});
+document.getElementById('btn-gacha-skip')?.addEventListener('click', () => {
+  clearGachaTimers();
+  setGachaTheaterStage(3);
+  playSfx('click');
+});
 document.getElementById('btn-reveal-close')?.addEventListener('click', () => {
+  clearGachaTimers();
   document.getElementById('card-reveal-overlay')?.classList.add('hidden');
   playSfx('click');
-  if (currentTab !== 'battle') renderFullPage();
-});
-document.getElementById('btn-reveal-more')?.addEventListener('click', () => {
-  if (!wasm) return;
-  wasm.sim_open_pet_cards?.(255, 30);
-  syncUiSnapshot();
-  saveProgress();
-  updateHudAndMonitor(curFps, avgStepMs);
   if (currentTab !== 'battle') renderFullPage();
 });
 
@@ -2401,14 +2608,66 @@ function renderPaperDollGearPage(body) {
     renderFullPage();
   });
 
-  body.querySelector('#btn-merge-gear')?.addEventListener('click', () => {
+  const triggerGearMergeCeremony = () => {
+    const prevBagLen = (uiState.bagItems || []).length;
     wasm.sim_gamble_gear();
     playSfx('equip_epic');
     syncUiSnapshot();
     saveProgress();
     updateHudAndMonitor(curFps, avgStepMs);
     renderFullPage();
-  });
+    const nextBag = uiState.bagItems || [];
+    if (prevBagLen >= 2 && nextBag.length > 0) {
+      const forged = nextBag[nextBag.length - 1];
+      const gMeta = GEAR_SLOTS[forged.slot] || GEAR_SLOTS[0];
+      const gradeRank = { D: 0, C: 1, B: 2, A: 3, S: 4, SR: 5, SSR: 6 };
+      const r = gradeRank[forged.tier] ?? 0;
+      const isHighTier = r >= 3 || Boolean(forged.mythic);
+      const omenClass = forged.mythic || r >= 5 ? 'tier-mythic' : (r >= 3 ? 'tier-gold' : (r >= 2 ? 'tier-purple' : 'tier-blue'));
+      const remainCnt = uiState.bagCount || 0;
+      runGachaTheater({
+        introKicker: 'GEAR ALCHEMY FORGE · 상위 합성',
+        introTitle: '고대 용광로에서 보스 장비 2점이 공명합니다…',
+        introSub: isHighTier ? '강렬한 신화 변이 열기가 용광로를 뒤흔듭니다!!' : '마력 결정이 융합되어 상위 등급 전리품으로 재탄생합니다!',
+        vesselSrc: './assets/gacha_altar_chest.png?v=9.4',
+        omenClass,
+        isHighTier,
+        climaxKicker: forged.mythic ? 'MYTHIC MUTATION FORGED!!' : (isHighTier ? 'EPIC RELIC FORGED!!' : 'ALCHEMY COMPLETE!'),
+        climaxTitle: `${forged.title} 연성!!`,
+        climaxDesc: `고유 효과 <${forged.effName}> 및 ${forged.setName} 부여 완료!`,
+        bestGrade: forged.tier,
+        bestBadge: `${forged.tier}등급${forged.mythic ? ' · 신화변이' : ''} 연성`,
+        bestArt: `./assets/${gMeta.icon}`,
+        bestName: forged.title,
+        bestRibbon: forged.mythic ? '신화변이 x1.58 대성공!!' : `전투력 CP ${Number(forged.cp).toLocaleString()}`,
+        bestRibbonBg: forged.mythic ? 'linear-gradient(90deg,#db2777,#ca8a04)' : 'linear-gradient(90deg,#2563eb,#16a34a)',
+        reportTitle: '장비 상위 합성 · 최종 연성 리포트',
+        summaryText: `부위: ${gMeta.name} · 전투력 CP ${Number(forged.cp).toLocaleString()} · 세트: ${forged.setName}`,
+        kpis: [
+          { label: '연성 등급', val: `${forged.tier}${forged.mythic ? ' (신화)' : ''}` },
+          { label: '장비 전투력', val: `CP ${Number(forged.cp).toLocaleString()}` },
+          { label: '부여 옵션', val: `${(forged.subOpts || []).length}줄 + 고유효과` },
+        ],
+        singleWide: true,
+        gridHtml: `
+          <div class="pulled-pet-card sq-slot rar-${forged.tier}" style="width:100%;height:auto;padding:12px 10px;gap:5px;cursor:default;">
+            <span class="slot-tier-tag">${forged.tier}등급 · ${escHtml(gMeta.name)}</span>
+            <img class="pulled-art" src="./assets/${gMeta.icon}" style="width:56px;height:56px;" alt="" />
+            <div class="game-stroke" style="font-size:13.5px;color:#fde047;text-align:center;">${escHtml(forged.title)}</div>
+            <div style="font-size:11px;color:#e2e8f0;text-align:center;">${escHtml(forged.baseOpt)}</div>
+            <div style="font-size:10.5px;color:#c084fc;text-align:center;">고유효과: &lt;${escHtml(forged.effName)}&gt; — ${escHtml(forged.effDesc)}</div>
+            <span class="pulled-tag-ribbon game-stroke" style="background:${forged.mythic ? 'linear-gradient(90deg,#db2777,#ca8a04)' : '#059669'};">
+              ${forged.mythic ? '신화 변이 x1.58 발현!' : `${escHtml(forged.setName)} 전리품 획득`}
+            </span>
+          </div>
+        `,
+        moreLabel: remainCnt >= 2 ? `연속 상위 합성 진행! (보유 ${remainCnt}개)` : null,
+        onMore: remainCnt >= 2 ? triggerGearMergeCeremony : null,
+      });
+    }
+  };
+
+  body.querySelector('#btn-merge-gear')?.addEventListener('click', triggerGearMergeCeremony);
 }
 
 // 3.5) [맵·로비 v7.0] 그래픽 대륙 월드맵 + 돌다리(Stepping-Stone) 20단계 + 로비 펫 카드팩 한번에 까기!
@@ -2455,7 +2714,7 @@ function renderCampaignMapPage(body) {
       const zDone = Math.max(0, Math.min(20, cleared - z.z * 20));
       const isCur = z.z === mapZoneSel;
       const boss20 = getStageBossId(z.z, 20);
-      const pinArt = z.z >= 6 ? `./assets/pet_${boss20}.png?v=7` : `./assets/cardpack_${z.z}.png?v=7`;
+      const pinArt = z.z >= 6 ? `./assets/boss_hd_${boss20}.png?v=9.4` : `./assets/cardpack_${z.z}.png?v=7`;
       return `
         <button class="world-zone-pin danger-${z.z} ${isCur ? 'current-zone' : ''} ${zUnlocked ? '' : 'locked-zone'}" data-world-zone="${z.z}" style="left:${z.wx}%;top:${z.wy}%;">
           <img class="pin-pack-ico" src="${pinArt}" alt="" />
@@ -2718,9 +2977,10 @@ function renderCampaignMapPage(body) {
     else stoneIdx = 2;
 
     const stBossId = getStageBossId(mapZoneSel, st);
+    const stBossArt = BOSS_HD_SET.has(stBossId) ? `./assets/boss_hd_${stBossId}.png?v=9.4` : `./assets/pet_${stBossId}.png?v=7`;
     const topActorHtml = isSelected
       ? `<img class="stone-top-actor" src="./assets/class_${uiState.playerClass}.png?v=7" alt="" />`
-      : (isBoss ? `<img class="stone-top-actor" src="./assets/pet_${stBossId}.png?v=7" style="${isUnlocked ? '' : 'filter:brightness(0.55);'}" alt="" />` : '');
+      : (isBoss ? `<img class="stone-top-actor" src="${stBossArt}" style="${isUnlocked ? '' : 'filter:brightness(0.55);'}" alt="" />` : '');
     const cornerBadge = isCleared
       ? '<img class="stone-corner-ico" src="./assets/kit_2.png" alt="" />'
       : (!isUnlocked ? '<img class="stone-corner-ico" src="./assets/kit_1.png" alt="" />' : '');
@@ -2768,16 +3028,16 @@ function renderCampaignMapPage(body) {
       <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;background:rgba(13,19,34,0.88);border:1.5px solid var(--ink);border-radius:11px;padding:4px 7px;margin-bottom:5px;">
         <div style="display:flex;align-items:center;gap:6px;min-width:0;flex:1;">
           <div class="sq-slot rar-${bossSpec.grade}" style="width:34px;height:34px;flex-shrink:0;cursor:default;">
-            <img class="slot-art" src="./assets/pet_${bossId}.png?v=7" style="width:27px;height:27px;" alt="" />
+            <img class="slot-art" src="./assets/${BOSS_HD_SET.has(bossId) ? `boss_hd_${bossId}.png?v=9.4` : `pet_${bossId}.png?v=7`}" style="width:27px;height:27px;" alt="" />
           </div>
           <div style="min-width:0;flex:1;">
             <div style="font-size:10px;color:#f472b6;line-height:1.25;word-break:keep-all;">수호 보스 · ${escHtml(bossSpec.name)} (${escHtml(bossSpec.skill)})</div>
             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:2px;">
-              <span style="font-size:9px;color:#93c5fd;white-space:nowrap;">주요 출현 몬스터:</span>
+              <span style="font-size:9px;color:#93c5fd;white-space:nowrap;">야생 출몰 몬스터:</span>
               <div style="display:flex;gap:3px;align-items:center;">
-                ${keyMobIds.map((pid) => {
-                  const mSp = uiState.catalog[pid] || uiState.catalog[0];
-                  return `<img src="./assets/pet_${pid}.png?v=7" title="${escHtml(mSp.name)}" style="width:21px;height:21px;object-fit:contain;background:rgba(30,41,59,0.85);border:1px solid #475569;border-radius:5px;padding:1px;" alt="" />`;
+                ${[0, 1, 2, 3].map((k) => {
+                  const mid = (mapZoneSel * 4 + k) % 32;
+                  return `<img src="./assets/mob_wild_${mid}.png?v=9.4" title="${escHtml(WILD_MOB_NAMES[mid] || '야생 몬스터')}" style="width:21px;height:21px;object-fit:contain;background:rgba(30,41,59,0.85);border:1px solid #475569;border-radius:5px;padding:1px;" alt="" />`;
                 }).join('')}
               </div>
             </div>
@@ -2865,9 +3125,12 @@ function renderPokedexWorldPage(body) {
     const nextColl = colls.find((c) => !c.claimed) || colls[colls.length - 1];
     const collReady = nextColl && !nextColl.claimed && nextColl.cur >= nextColl.req;
 
-    const ownedInStorage = (uiState.storagePets || []).find((p) => p.species === sp.id);
+    const isBossEntry = BOSS_HD_SET.has(sp.id);
+    const spArtSrc = isBossEntry ? `./assets/boss_hd_${sp.id}.png?v=9.4` : `./assets/pet_${sp.id}.png?v=7`;
     const habitatZoneIdx = Math.max(0, ZONE_META.findIndex((zm) => zm.pool.includes(sp.id)));
     const habitatMeta = ZONE_META[habitatZoneIdx] || ZONE_META[0];
+    const activePetsNow = uiState.activePets || [];
+    const slotUnlockedNow = uiState.slotUnlocked || [true, false, false];
 
     body.innerHTML = `
       ${segHtml}
@@ -2893,35 +3156,61 @@ function renderPokedexWorldPage(body) {
         `).join('')}
       </div>
       <div class="dex-grid-4" style="flex:1;min-height:0;overflow-y:auto;align-content:start;padding:4px 2px;">
-        ${filtered.map((c) => `
-          <div class="dex-tile sq-slot rar-${c.grade} ${c.id === selectedDexId ? 'selected' : ''}" data-dex-id="${c.id}" style="width:100%;height:auto;">
-            <span class="slot-tier-tag">${c.boss ? `${c.grade}보스` : `#${c.id + 1}`}</span>
-            <img class="pet-art" src="./assets/pet_${c.id}.png?v=7" style="${c.caught ? '' : 'filter:brightness(0.45) grayscale(0.55);'}" alt="" />
-            ${c.caught ? '<img src="./assets/kit_2.png" style="position:absolute;bottom:3px;right:3px;width:17px;height:17px;" alt="" />' : ''}
-          </div>
-        `).join('')}
+        ${filtered.map((c) => {
+          const cIsBoss = BOSS_HD_SET.has(c.id);
+          const cArt = cIsBoss ? `./assets/boss_hd_${c.id}.png?v=9.4` : `./assets/pet_${c.id}.png?v=7`;
+          return `
+            <div class="dex-tile sq-slot rar-${c.grade} ${c.id === selectedDexId ? 'selected' : ''}" data-dex-id="${c.id}" style="width:100%;height:auto;">
+              <span class="slot-tier-tag">${cIsBoss ? `${c.grade}보스` : `#${c.id + 1}`}</span>
+              <img class="pet-art" src="${cArt}" style="${c.caught ? '' : 'filter:brightness(0.45) grayscale(0.55);'}" alt="" />
+              ${c.caught ? '<img src="./assets/kit_2.png" style="position:absolute;bottom:3px;right:3px;width:17px;height:17px;" alt="" />' : ''}
+            </div>
+          `;
+        }).join('')}
       </div>
       <div class="bottom-inspector">
         <div style="display:flex;gap:10px;align-items:center;">
           <div class="sq-slot rar-${sp.grade}" style="width:54px;height:54px;flex-shrink:0;cursor:default;">
-            <img class="slot-art" src="./assets/pet_${sp.id}.png?v=7" alt="" />
+            <img class="slot-art" src="${spArtSrc}" alt="" />
           </div>
           <div style="flex:1;min-width:0;">
-            <div style="font-size:10.5px;color:#67e8f9;font-family:'Pretendard',sans-serif;">[${sp.grade}등급] ${escHtml(sp.role)} · ${escHtml(sp.elem)} · 출현: ${habitatMeta.code}존</div>
+            <div style="font-size:10.5px;color:${isBossEntry ? '#fda4af' : '#67e8f9'};font-family:'Pretendard',sans-serif;">
+              [${sp.grade}등급${isBossEntry ? ' · 거대 보스 전용' : ' · 동행 펫'}] ${escHtml(sp.role)} · ${escHtml(sp.elem)} · 출현: ${habitatMeta.code}존
+            </div>
             <div class="game-stroke" style="font-size:14.5px;color:#fde047;">#${String(sp.id + 1).padStart(3, '0')} ${escHtml(sp.name)} — ${escHtml(sp.skill)}</div>
             <div style="font-size:11px;color:#e2e8f0;font-family:'Pretendard',sans-serif;line-height:1.3;">${escHtml(sp.desc)}</div>
           </div>
         </div>
-        ${ownedInStorage ? `
-          <button id="btn-dex-equip-owned" class="juicy-btn green sm" data-st-idx="${ownedInStorage.idx}" style="width:100%;margin-top:8px;">
-            보관함 보유 개체 -> 슬롯 ${selectedPetSlot + 1} 즉시 장착
+        ${isBossEntry ? `
+          <button id="btn-dex-go-habitat" class="juicy-btn red sm" data-hz="${habitatZoneIdx}" style="width:100%;margin-top:8px;">
+            <img class="ico-inline" src="./assets/dk_ico_boss.png?v=9" alt="" />
+            보스전 전용 군주 — [${habitatMeta.title}] 토벌 전장 이동
           </button>
+        ` : (sp.caught ? `
+          <div style="margin-top:8px;display:flex;flex-direction:column;gap:4px;">
+            <div style="font-size:10px;color:#86efac;display:flex;justify-content:space-between;align-items:center;">
+              <span style="display:inline-flex;align-items:center;gap:4px;"><img class="ico-inline" src="./assets/kit_2.png" alt="" /> 도감 등록 완료 — 원하는 출전 슬롯에 1클릭 즉시 배치</span>
+              <span style="color:#fde68a;">최고 성급 개체 우선 출전</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;">
+              ${[0, 1, 2].map((sIdx) => {
+                const isEqHere = activePetsNow[sIdx] && activePetsNow[sIdx].species === sp.id;
+                const isOpen = Boolean(slotUnlockedNow[sIdx]);
+                const reqLv = sIdx === 1 ? 10 : 20;
+                const btnCls = isEqHere ? 'gold' : (isOpen ? 'green' : 'slate');
+                const lbl = isEqHere
+                  ? `<img class="ico-inline" src="./assets/kit_2.png" alt="" /> 슬롯 ${sIdx + 1} 출전중`
+                  : (isOpen ? `슬롯 ${sIdx + 1} 배치` : `슬롯 ${sIdx + 1} (Lv.${reqLv})`);
+                return `<button type="button" class="juicy-btn ${btnCls} sm" data-dex-deploy-slot="${sIdx}" data-slot-open="${isOpen ? '1' : '0'}" data-req-lv="${reqLv}" style="min-width:0;padding:5px 4px;font-size:10.5px;">${lbl}</button>`;
+              }).join('')}
+            </div>
+          </div>
         ` : `
           <button id="btn-dex-go-habitat" class="juicy-btn blue sm" data-hz="${habitatZoneIdx}" style="width:100%;margin-top:8px;">
             <img class="ico-inline" src="./assets/cardpack_${habitatZoneIdx}.png?v=7" alt="" />
             서식지 [${habitatMeta.title}] 돌다리 보스 카드팩 파밍 이동
           </button>
-        `}
+        `)}
       </div>
     `;
 
@@ -2950,13 +3239,24 @@ function renderPokedexWorldPage(body) {
         renderFullPage();
       });
     });
-    body.querySelector('#btn-dex-equip-owned')?.addEventListener('click', (e) => {
-      wasm.sim_equip_storage_pet(Number(e.currentTarget.dataset.stIdx), selectedPetSlot);
-      playSfx('merge');
-      syncUiSnapshot();
-      saveProgress();
-      updateHudAndMonitor(curFps, avgStepMs);
-      renderFullPage();
+    body.querySelectorAll('[data-dex-deploy-slot]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const sIdx = Number(btn.dataset.dexDeploySlot);
+        if (btn.dataset.slotOpen !== '1') {
+          playSfx('click');
+          showToast(`Lv.${btn.dataset.reqLv} 달성 시 슬롯 ${sIdx + 1}이 해금됩니다!`);
+          return;
+        }
+        selectedPetSlot = sIdx;
+        if (wasm.sim_equip_species_from_dex) {
+          wasm.sim_equip_species_from_dex(sp.id, sIdx);
+        }
+        playSfx('merge');
+        syncUiSnapshot();
+        saveProgress();
+        updateHudAndMonitor(curFps, avgStepMs);
+        renderFullPage();
+      });
     });
     body.querySelector('#btn-dex-go-habitat')?.addEventListener('click', (e) => {
       mapZoneSel = Number(e.currentTarget.dataset.hz);
@@ -3025,7 +3325,7 @@ function renderPokedexWorldPage(body) {
       </div>
       <div class="bottom-inspector">
         <div style="display:flex;align-items:center;gap:10px;">
-          <img src="./assets/pet_98.png?v=7" style="width:48px;height:48px;object-fit:contain;" alt="" />
+          <img src="./assets/boss_hd_98.png?v=9.4" style="width:48px;height:48px;object-fit:contain;" alt="" />
           <div style="flex:1;">
             <div class="game-stroke" style="font-size:14px;color:#fde047;">월드 보스 레이드: 일식의 마룡왕 바하무트</div>
             <div style="font-size:11px;color:#cbd5e1;font-family:'Pretendard',sans-serif;">최고 누적 피해: ${Number(uiState.bestWbDmg).toLocaleString()} · 5성 진화의 돌 대량 획득</div>
@@ -3041,12 +3341,63 @@ function renderPokedexWorldPage(body) {
     bindDexSubBar(body);
     body.querySelectorAll('.mkt-buy-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        wasm.sim_buy_market?.(Number(btn.dataset.midx));
+        const midx = Number(btn.dataset.midx);
+        const offer = (uiState.shop?.market || []).find((m) => m.idx === midx);
+        const prevGems = uiState.gems || 0;
+        wasm.sim_buy_market?.(midx);
         playSfx('merge');
         syncUiSnapshot();
         saveProgress();
         updateHudAndMonitor(curFps, avgStepMs);
         renderFullPage();
+        if (offer && !offer.sold && (uiState.gems || 0) < prevGems) {
+          const gradeRank = { D: 0, C: 1, B: 2, A: 3, S: 4, SR: 5, SSR: 6 };
+          const r = gradeRank[offer.grade] ?? 0;
+          const isHighTier = r >= 3;
+          runGachaTheater({
+            introKicker: 'CRYSTAL SEALED CONTRACT · 젬 펫 영입',
+            introTitle: '크리스탈 계약 인장이 두근거리며 개봉됩니다…',
+            introSub: `[${offer.grade}등급] 밀봉 펫 계약서가 눈부신 빛을 뿜어냅니다!`,
+            vesselSrc: './assets/gacha_altar_chest.png?v=9.4',
+            omenClass: r >= 5 ? 'tier-mythic' : (r >= 3 ? 'tier-gold' : 'tier-purple'),
+            isHighTier,
+            climaxKicker: isHighTier ? 'HIGH-GRADE CONTRACT SEALED!!' : 'COMPANION ACQUIRED!',
+            climaxTitle: `[${offer.grade}등급] ${offer.name} (${offer.stage}성) 계약 성사!!`,
+            climaxDesc: '보관함 및 도감에 즉시 등록되었습니다!',
+            bestGrade: offer.grade,
+            bestBadge: `${offer.grade}등급 · ${offer.stage}성 영입`,
+            bestArt: `./assets/pet_${offer.species}.png?v=7`,
+            bestName: `${offer.name} (${offer.stage}성)`,
+            bestRibbon: `${offer.price} 크리스탈 낙찰 성공!`,
+            bestRibbonBg: 'linear-gradient(90deg,#db2777,#7e22ce)',
+            reportTitle: '크리스탈 펫 영입 · 최종 계약 리포트',
+            summaryText: `판매자 ${offer.seller} · 소모 크리스탈 ${offer.price}개 · 내 펫 보관함 즉시 합류`,
+            kpis: [
+              { label: '영입 등급', val: `${offer.grade}등급` },
+              { label: '초기 성급', val: `${offer.stage}성` },
+              { label: '계약 비용', val: `${offer.price} 젬` },
+            ],
+            singleWide: true,
+            gridHtml: `
+              <div class="pulled-pet-card sq-slot rar-${offer.grade}" style="width:100%;height:auto;padding:12px 10px;gap:5px;cursor:default;">
+                <span class="slot-tier-tag">${offer.grade}등급 · ${offer.stage}성</span>
+                <img class="pulled-art" src="./assets/pet_${offer.species}.png?v=7" style="width:64px;height:64px;" alt="" />
+                <div class="game-stroke" style="font-size:14px;color:#fde047;">${escHtml(offer.name)}</div>
+                <span class="pulled-tag-ribbon game-stroke" style="background:linear-gradient(90deg,#16a34a,#059669);">슬롯 1 즉시 출전 가능!</span>
+              </div>
+            `,
+            moreLabel: '슬롯 1에 즉시 배치하기!',
+            onMore: () => {
+              wasm?.sim_equip_species_from_dex?.(offer.species, 0);
+              clearGachaTimers();
+              document.getElementById('card-reveal-overlay')?.classList.add('hidden');
+              syncUiSnapshot();
+              saveProgress();
+              updateHudAndMonitor(curFps, avgStepMs);
+              renderFullPage();
+            },
+          });
+        }
       });
     });
     body.querySelectorAll('.st-equip-btn').forEach((btn) => {
@@ -3185,22 +3536,158 @@ function renderShopPage(body) {
     });
     body.querySelectorAll('.open-chest-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        wasm.sim_open_chest?.(Number(btn.dataset.ck));
+        const ck = Number(btn.dataset.ck);
+        const prevGold = uiState.gold || 0;
+        const prevGems = uiState.gems || 0;
+        const prevStones = uiState.evoStones || 0;
+        const prevCards = uiState.totalCards || 0;
+        const prevBagLen = (uiState.bagItems || []).length;
+        wasm.sim_open_chest?.(ck);
         playSfx('draft');
         syncUiSnapshot();
         saveProgress();
         updateHudAndMonitor(curFps, avgStepMs);
         renderFullPage();
+        if ((uiState.gold || 0) < prevGold || (uiState.gems || 0) < prevGems) {
+          const newGears = (uiState.bagItems || []).slice(prevBagLen);
+          const dStones = Math.max(0, (uiState.evoStones || 0) - prevStones);
+          const dCards = Math.max(0, (uiState.totalCards || 0) - prevCards);
+          const gradeRank = { D: 0, C: 1, B: 2, A: 3, S: 4, SR: 5, SSR: 6 };
+          let bestGear = newGears[0] || null;
+          for (const g of newGears) {
+            const sc = (gradeRank[g.tier] ?? 0) * 10 + (g.mythic ? 6 : 0);
+            const bSc = bestGear ? ((gradeRank[bestGear.tier] ?? 0) * 10 + (bestGear.mythic ? 6 : 0)) : -1;
+            if (sc > bSc) bestGear = g;
+          }
+          const bestR = bestGear ? (gradeRank[bestGear.tier] ?? 2) : 2;
+          const isHighTier = ck === 2 || bestR >= 3 || Boolean(bestGear?.mythic);
+          const cardsHtml = [];
+          for (const g of newGears) {
+            const gm = GEAR_SLOTS[g.slot] || GEAR_SLOTS[0];
+            cardsHtml.push(`
+              <div class="pulled-pet-card sq-slot rar-${g.tier}" style="width:100%;height:auto;cursor:default;">
+                <span class="slot-tier-tag">${g.tier}${g.mythic ? '·신화' : ''}</span>
+                <img class="pulled-art" src="./assets/${gm.icon}" alt="" />
+                <div class="game-stroke" style="font-size:10.5px;color:#fff;max-width:96%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(g.title)}</div>
+                <span class="pulled-tag-ribbon game-stroke" style="background:${g.mythic ? 'linear-gradient(90deg,#db2777,#ca8a04)' : '#2563eb'};">CP ${fmtCompact(g.cp)}</span>
+              </div>
+            `);
+          }
+          if (dCards > 0) {
+            const hz = Math.min(6, Math.max(0, uiState.highZone || 0));
+            cardsHtml.push(`
+              <div class="pulled-pet-card sq-slot rar-S" style="width:100%;height:auto;cursor:default;">
+                <span class="slot-tier-tag">카드팩</span>
+                <img class="pulled-art" src="./assets/cardpack_${hz}.png?v=7" alt="" />
+                <div class="game-stroke" style="font-size:10.5px;color:#fde047;">봉인 카드팩</div>
+                <span class="pulled-tag-ribbon game-stroke" style="background:#16a34a;">+${dCards}장 획득</span>
+              </div>
+            `);
+          }
+          if (dStones > 0) {
+            cardsHtml.push(`
+              <div class="pulled-pet-card sq-slot rar-A" style="width:100%;height:auto;cursor:default;">
+                <span class="slot-tier-tag">성장재화</span>
+                <img class="pulled-art" src="./assets/ui_7.png" alt="" />
+                <div class="game-stroke" style="font-size:10.5px;color:#93c5fd;">진화의 돌</div>
+                <span class="pulled-tag-ribbon game-stroke" style="background:#7c3aed;">+${dStones}개 획득</span>
+              </div>
+            `);
+          }
+          const bestMeta = bestGear ? (GEAR_SLOTS[bestGear.slot] || GEAR_SLOTS[0]) : null;
+          runGachaTheater({
+            introKicker: ck === 2 ? 'RELIC CHEST x10 · 성물함 10연차' : (ck === 1 ? 'BOSS RELIC CHEST · 보스 성물함' : 'SUPPLY CHEST · 골드 성장 상자'),
+            introTitle: '고대 보스 성물함의 자물쇠가 두근거리며 열립니다…',
+            introSub: isHighTier ? '찬란한 신화 유물 파동이 성물함 틈새로 터져 나옵니다!!' : '보스 장비와 봉인 카드팩 보급품을 개봉합니다!',
+            vesselSrc: './assets/gacha_altar_chest.png?v=9.4',
+            omenClass: bestGear?.mythic || bestR >= 5 ? 'tier-mythic' : (isHighTier ? 'tier-gold' : 'tier-blue'),
+            isHighTier,
+            climaxKicker: bestGear?.mythic ? 'MYTHIC RELIC JACKPOT!!' : 'TREASURE UNSEALED!',
+            climaxTitle: bestGear ? `${bestGear.title} 출현!!` : `진화의 돌 +${dStones} · 카드팩 +${dCards}장 획득!`,
+            climaxDesc: '성물함 개봉 전리품 목록을 정산합니다…',
+            bestGrade: bestGear ? bestGear.tier : 'A',
+            bestBadge: bestGear ? `${bestGear.tier}등급 하이라이트` : '성장 보급 완료',
+            bestArt: bestMeta ? `./assets/${bestMeta.icon}` : './assets/gacha_jackpot_crest.png?v=9.4',
+            bestName: bestGear ? bestGear.title : `봉인 카드팩 +${dCards}장`,
+            bestRibbon: bestGear?.mythic ? '신화 변이 성물 당첨!!' : `장비 +${newGears.length}점 · 팩 +${dCards}장`,
+            bestRibbonBg: bestGear?.mythic ? 'linear-gradient(90deg,#db2777,#ca8a04)' : 'linear-gradient(90deg,#2563eb,#059669)',
+            reportTitle: '성물함 보급 · 최종 정산 리포트',
+            summaryText: `신규 장비 +${newGears.length}점 · 봉인 카드팩 +${dCards}장 · 진화의 돌 +${dStones}개`,
+            kpis: [
+              { label: '획득 장비', val: `+${newGears.length}점` },
+              { label: '추가 카드팩', val: `+${dCards}장` },
+              { label: '진화의 돌', val: `+${dStones}개` },
+            ],
+            gridHtml: cardsHtml.join(''),
+            moreLabel: (uiState.totalCards || 0) > 0 ? `획득 카드팩 즉시 개봉! (${uiState.totalCards}장)` : null,
+            onMore: (uiState.totalCards || 0) > 0 ? () => {
+              wasm?.sim_open_pet_cards?.(255, 30);
+              syncUiSnapshot();
+              saveProgress();
+              updateHudAndMonitor(curFps, avgStepMs);
+              renderFullPage();
+            } : null,
+          });
+        }
       });
     });
     body.querySelectorAll('.buy-ball-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        wasm.sim_buy_balls?.(Number(btn.dataset.bt));
+        const bt = Number(btn.dataset.bt);
+        const prevCards = uiState.totalCards || 0;
+        wasm.sim_buy_balls?.(bt);
         playSfx('merge');
         syncUiSnapshot();
         saveProgress();
         updateHudAndMonitor(curFps, avgStepMs);
         renderFullPage();
+        const gained = Math.max(0, (uiState.totalCards || 0) - prevCards);
+        if (gained > 0) {
+          const pZone = bt === 2 ? Math.min(6, (uiState.highZone || 0) + 1) : (bt === 1 ? (uiState.highZone || 0) : (uiState.zone || 0));
+          const zm = ZONE_META[pZone] || ZONE_META[0];
+          const isHighTier = bt === 2 || pZone >= 3;
+          runGachaTheater({
+            introKicker: 'SEALED PACK SUPPLY · 카드팩 직영 영입',
+            introTitle: '봉인된 조닝 펫 카드팩이 제단에 소환됩니다…',
+            introSub: `[${zm.code}존] ${zm.packName} +${gained}장이 인벤토리에 충전됩니다!`,
+            vesselSrc: `./assets/cardpack_${pZone}.png?v=7`,
+            omenClass: pZone >= 5 ? 'tier-mythic' : (isHighTier ? 'tier-gold' : 'tier-blue'),
+            isHighTier,
+            climaxKicker: bt === 2 ? 'PREMIUM PACK ACQUIRED!!' : 'CARD PACKS READY!',
+            climaxTitle: `[${zm.code}존] ${zm.packName} +${gained}장 확보!`,
+            climaxDesc: '지금 바로 봉인을 뜯어 동행 펫을 소환할 수 있습니다!',
+            bestGrade: zm.code,
+            bestBadge: `${zm.code}존 직영 패키지`,
+            bestArt: `./assets/cardpack_${pZone}.png?v=7`,
+            bestName: `${zm.packName} x${gained}`,
+            bestRibbon: `총 보유 카드팩 ${uiState.totalCards}장`,
+            bestRibbonBg: 'linear-gradient(90deg,#2563eb,#db2777)',
+            reportTitle: '카드팩 패키지 구매 · 최종 리포트',
+            summaryText: `[${zm.code}존] ${zm.packName} +${gained}장 지급 완료 (누적 ${uiState.totalCards}장)`,
+            kpis: [
+              { label: '대상 조닝', val: `${zm.code}존` },
+              { label: '획득 팩 수량', val: `+${gained}장` },
+              { label: '보유 총합', val: `${uiState.totalCards}장` },
+            ],
+            singleWide: true,
+            gridHtml: `
+              <div class="pulled-pet-card sq-slot rar-${zm.code}" style="width:100%;height:auto;padding:12px 10px;gap:5px;cursor:default;">
+                <span class="slot-tier-tag">${zm.code}존 패키지</span>
+                <img class="pulled-art" src="./assets/cardpack_${pZone}.png?v=7" style="width:62px;height:62px;" alt="" />
+                <div class="game-stroke" style="font-size:14px;color:#fde047;">${escHtml(zm.packName)} +${gained}장</div>
+                <span class="pulled-tag-ribbon game-stroke" style="background:linear-gradient(90deg,#16a34a,#059669);">하단 버튼으로 즉시 개봉 가능!</span>
+              </div>
+            `,
+            moreLabel: `방금 산 카드팩 즉시 까기! (${uiState.totalCards}장)`,
+            onMore: () => {
+              wasm?.sim_open_pet_cards?.(255, 30);
+              syncUiSnapshot();
+              saveProgress();
+              updateHudAndMonitor(curFps, avgStepMs);
+              renderFullPage();
+            },
+          });
+        }
       });
     });
   } else if (shopSubTab === 'pass') {
@@ -3489,8 +3976,8 @@ function updateHudAndMonitor(fps, stepMs) {
       bossHudEl.classList.remove('hidden');
       battlePageEl?.classList.add('has-boss-hud');
       document.getElementById('boss-hud-ico').src = (bh.isBoss && BOSS_HD_SET.has(bh.species))
-        ? `./assets/boss_hd_${bh.species}.png?v=9.3`
-        : `./assets/pet_${bh.species}.png?v=7`;
+        ? `./assets/boss_hd_${bh.species}.png?v=9.4`
+        : `./assets/mob_wild_${bh.species % 32}.png?v=9.4`;
       const crownEl = bossHudEl.querySelector('.boss-crown-tag');
       if (crownEl) crownEl.src = `./assets/shop_${bh.elite === 2 ? 4 : 3}.png`;
       const prefix = bh.isBoss ? `[${bh.grade}보스]` : (bh.elite === 2 ? '[보물 고블린]' : '[현상금 엘리트]');
@@ -3588,7 +4075,9 @@ function updateHudAndMonitor(fps, stepMs) {
   if (uiState.mode === 2) {
     capModal.classList.remove('hidden');
     const sp = uiState.catalog[uiState.wildSpecies];
-    document.getElementById('cap-wild-sprite').src = `./assets/pet_${uiState.wildSpecies}.png`;
+    document.getElementById('cap-wild-sprite').src = BOSS_HD_SET.has(uiState.wildSpecies)
+      ? `./assets/boss_hd_${uiState.wildSpecies}.png?v=9.4`
+      : `./assets/pet_${uiState.wildSpecies}.png?v=7`;
     document.getElementById('cap-wild-title').textContent = `${uiState.wildBoss ? '[스테이지 보스] ' : ''}[${sp?.grade}등급] ${sp?.name}`;
     document.getElementById('cap-bonus-desc').textContent = `포획 확률 보너스 +${uiState.capBonus.toFixed(1)}% · ${uiState.unlockedLabel || ''}`;
     document.getElementById('ball-cnt-0').textContent = `${uiState.balls[0]}개`;
@@ -3746,13 +4235,6 @@ function renderBattlefield(tSec, dt) {
     ctx.fillRect(leftW, topW, viewW, viewH);
   }
 
-  if ((mode === 1 || mode === 2 || mode === 3) && dkInkCraterImg?.complete && dkInkCraterImg.naturalWidth > 0) {
-    ctx.save();
-    ctx.globalAlpha = 0.46;
-    ctx.drawImage(dkInkCraterImg, arenaW * 0.5 - 260, arenaH * 0.5 - 185, 520, 370);
-    ctx.restore();
-  }
-
   const zones = [], telegraphs = [], gems = [], actors = [], projs = [], vfxs = [], popups = [];
   let idx = 8;
   while (idx < len) {
@@ -3813,8 +4295,18 @@ function renderBattlefield(tSec, dt) {
       });
       idx += 8;
     } else if (rt === 4.0) {
-      const peRaw = Math.round(buf[idx + 4]);
-      projs.push({ x: buf[idx + 1], y: buf[idx + 2], r: buf[idx + 3], elem: peRaw % 10, spriteId: Math.floor(peRaw / 10), ang: buf[idx + 5] });
+      const peRaw = buf[idx + 4];
+      const peInt = Math.floor(peRaw + 0.0001);
+      const ttlRem = Math.max(0, peRaw - peInt);
+      projs.push({
+        x: buf[idx + 1],
+        y: buf[idx + 2],
+        r: buf[idx + 3],
+        elem: peInt % 10,
+        spriteId: Math.floor(peInt / 10),
+        ttlRem,
+        ang: buf[idx + 5],
+      });
       idx += 6;
     } else if (rt === 5.0) {
       vfxs.push({ kind: buf[idx + 1] | 0, x1: buf[idx + 2], y1: buf[idx + 3], x2: buf[idx + 4], y2: buf[idx + 5], r: buf[idx + 6], ea: buf[idx + 7] });
@@ -3828,67 +4320,8 @@ function renderBattlefield(tSec, dt) {
   actors.push({ kind: 'hero', x: px, y: py });
   actors.sort((a, b) => a.y - b.y);
 
-  // [v9.0] 1) 《도깨비의 세계》 먹물 그을음 크레이터 & 적색 용암 균열 바닥 레이어 (액터 아래에 깔려 캐릭터·데미지 가독성 2배 증폭!)
-  for (const fx of vfxs) {
-    if (fx.kind === 1 || fx.kind === 4 || fx.kind === 5 || fx.kind === 7 || fx.kind === 8 || fx.kind === 10) {
-      const prog = 1.0 - Math.min(1, fx.ea % 10);
-      if (prog >= 0.14 && prog <= 0.36) {
-        const nearExist = inkCraters.some((ic) => Math.hypot(ic.x - fx.x1, ic.y - fx.y1) < 58 && ic.ttl > 0.72);
-        if (!nearExist) {
-          if (inkCraters.length >= 16) inkCraters.shift();
-          inkCraters.push({
-            x: fx.x1,
-            y: fx.y1,
-            r: Math.max(76, fx.r * 2.15),
-            lava: fx.kind === 1 || fx.kind === 10 || fx.kind === 4,
-            ttl: 1.15,
-            maxTtl: 1.15,
-          });
-        }
-      }
-    }
-  }
-  if (ultAwakeningTimer > 1.15) {
-    const nearHeroCrater = inkCraters.some((ic) => Math.hypot(ic.x - px, ic.y - py) < 90 && ic.ttl > 1.1);
-    if (!nearHeroCrater) {
-      inkCraters.push({ x: px, y: py, r: 320, lava: ultAwakeningClass === 2 || ultAwakeningClass === 3, ttl: 1.85, maxTtl: 1.85 });
-    }
-  }
-  for (let ci = inkCraters.length - 1; ci >= 0; ci--) {
-    const ic = inkCraters[ci];
-    ic.ttl -= dt;
-    if (ic.ttl <= 0) {
-      inkCraters.splice(ci, 1);
-      continue;
-    }
-    if (Math.abs(ic.x - camX) > viewW && Math.abs(ic.y - camY) > viewH) continue;
-    const life = Math.min(1, ic.ttl / ic.maxTtl);
-    if (dkInkCraterImg?.complete && dkInkCraterImg.naturalWidth > 0) {
-      ctx.save();
-      ctx.globalAlpha = Math.min(0.95, life * 0.94);
-      ctx.drawImage(dkInkCraterImg, ic.x - ic.r * 0.5, ic.y - ic.r * 0.36, ic.r, ic.r * 0.72);
-      ctx.restore();
-    }
-    if (ic.lava && dkLavaCracksImg?.complete && dkLavaCracksImg.naturalWidth > 0) {
-      ctx.save();
-      ctx.globalAlpha = Math.pow(life, 1.25) * 0.95;
-      const lr = ic.r * 0.86;
-      ctx.drawImage(dkLavaCracksImg, ic.x - lr * 0.5, ic.y - lr * 0.36, lr, lr * 0.72);
-      ctx.restore();
-    } else if (!ic.lava && dkTempestVortexImg?.complete && dkTempestVortexImg.naturalWidth > 0 && ic.r >= 160) {
-      ctx.save();
-      ctx.globalAlpha = Math.pow(life, 1.35) * 0.78;
-      const tr = ic.r * 0.82;
-      ctx.translate(ic.x, ic.y);
-      ctx.scale(1, 0.62);
-      ctx.rotate(-tSec * 1.8);
-      ctx.drawImage(dkTempestVortexImg, -tr * 0.5, -tr * 0.5, tr, tr);
-      ctx.restore();
-    }
-  }
-
-  // [v9.2] 2) 2.5D 입체 다중프레임 지속 장판(독구름·해일·기름·용암·중력·서리) — 하단 볼류메트릭 베이스 패스!
-  // 1차원 정지 이미지 + 기계적 원형 테두리를 완전 폐기하고, 도입 분출 -> 연속 요동/기포 파열 -> 연기 소멸 6프레임 플립북으로 살아 움직입니다.
+  // [v9.4] 1) 동행 펫 전용 2.5D 입체 장판 6종 — 4막 자연 생애주기(균열 전조 -> 솟구침 -> 폭발·파편 -> 연기·잔해 여운 소멸)
+  // 프레임 5에서 0으로 툭 끊기던 루프를 완전 폐기하고, 도입 균열부터 식어가는 검은 연기 잔해 소멸까지 연속 전이합니다!
   const drawZoneStripCrossfade = (stripImg, fPos, wrapLoop, cx, cy, w, h, alpha, compositeOp = 'source-over', flipX = false) => {
     if (!stripImg?.complete || !stripImg.naturalWidth || alpha <= 0.01) return;
     const f0 = wrapLoop ? (((Math.floor(fPos) % 6) + 6) % 6) : Math.min(5, Math.max(0, Math.floor(fPos)));
@@ -3920,57 +4353,57 @@ function renderBattlefield(tSec, dt) {
       }
     } else {
       const zSheet = zoneSeqSheets[z.kind] || zoneSeqWaterImg;
-      const age = Math.max(0, (z.maxTtl || 3.5) - z.ttl);
+      const maxDur = Math.max(1.4, z.maxTtl || 3.5);
+      const age = Math.max(0, maxDur - z.ttl);
       const seed = Math.abs(z.x * 0.031 + z.y * 0.047) % 6.283;
-      const isBubbleCycle = z.kind === 2 || z.kind === 3; // 기름·용암은 기포 팽창->파열->연기 6프레임 연속 순환!
-      let fPos = 2.0;
-      let sc = 1.0;
-      let lifeAlpha = 0.86;
-      let wrapLoop = false;
+      const introDur = Math.min(0.72, maxDur * 0.24);
+      const decayDur = Math.min(1.05, maxDur * 0.32);
 
-      if (age < 0.42) {
-        const u = age / 0.42;
-        const ease = 1.0 - Math.pow(1.0 - u, 2.2);
-        fPos = u * 2.25;
-        sc = 0.56 + ease * 0.46;
-        lifeAlpha = 0.36 + ease * 0.52;
-      } else if (z.ttl < 0.68) {
-        const v = 1.0 - Math.max(0, z.ttl / 0.68);
-        fPos = 3.75 + v * 1.25;
-        sc = 1.02 + v * 0.14;
-        lifeAlpha = Math.pow(1.0 - v, 0.85) * 0.86;
-      } else if (isBubbleCycle) {
-        wrapLoop = true;
-        fPos = (tSec * 3.1 + seed) % 6.0;
-        sc = 1.0 + Math.sin(tSec * 3.8 + seed) * 0.035;
-        lifeAlpha = 0.88;
+      let fPos = 2.4;
+      let sc = 1.0;
+      let lifeAlpha = 0.88;
+
+      if (age < introDur) {
+        // 1막 도입부: 바닥에 실금/균열이 생기고 마력·용암이 서서히 솟구침 (Frame 0.0 -> 1.85)
+        const u = age / introDur;
+        const ease = 1.0 - Math.pow(1.0 - u, 2.1);
+        fPos = ease * 1.85;
+        sc = 0.54 + ease * 0.46;
+        lifeAlpha = 0.14 + Math.sin(u * Math.PI * 0.5) * 0.74;
+      } else if (z.ttl < decayDur) {
+        // 4막 쇠퇴기: 폭발 후 식어가는 흑요석 잔해와 검은 연기가 여운을 남기며 서서히 소멸 (Frame 3.55 -> 5.00)
+        const v = 1.0 - Math.max(0, z.ttl / decayDur);
+        const easeDecay = 1.0 - Math.pow(1.0 - v, 1.65);
+        fPos = 3.55 + easeDecay * 1.45;
+        sc = 1.02 + easeDecay * 0.14;
+        lifeAlpha = 0.5 * (1.0 + Math.cos(v * Math.PI)) * 0.88;
       } else {
-        // 독구름·해일·중력·빙결: 중간 피크 볼륨 프레임(1.15 ~ 3.95) 사이를 유기적으로 일렁이며 요동!
-        const wave = 0.5 + 0.5 * Math.sin(tSec * 4.35 + seed);
-        fPos = 1.15 + wave * 2.80;
-        sc = 1.0 + Math.sin(tSec * 3.4 + seed * 1.7) * 0.048;
-        lifeAlpha = z.kind === 1 ? 0.86 : 0.82;
+        // 2~3막 활성·절정기: 균열 확장 -> 분출·파편 비산 구간(Frame 1.80 <-> 3.55)을 끊김 없이 왕복 일렁임!
+        const wave = 0.5 + 0.5 * Math.sin((age - introDur) * 4.4 + seed);
+        fPos = 1.80 + wave * 1.75;
+        sc = 1.0 + Math.sin(tSec * 3.6 + seed * 1.7) * 0.045;
+        lifeAlpha = z.kind === 1 || z.kind === 3 ? 0.90 : 0.85;
       }
 
-      const baseD = z.r * (z.kind === 1 ? 2.38 : 2.28) * sc;
-      const baseH = z.kind === 1 || z.kind === 5 ? baseD * 0.94 : baseD * 0.84;
-      drawZoneStripCrossfade(zSheet, fPos, wrapLoop, z.x, z.y, baseD, baseH, lifeAlpha, 'source-over', false);
+      const baseD = z.r * (z.kind === 1 ? 2.38 : 2.30) * sc;
+      const baseH = z.kind === 1 || z.kind === 5 ? baseD * 0.94 : baseD * 0.86;
+      drawZoneStripCrossfade(zSheet, fPos, false, z.x, z.y, baseD, baseH, lifeAlpha, 'source-over', false);
 
-      // 독구름(1) & 서리폭풍(5): 다중 구름 덩어리가 서로 다른 위상으로 뭉게뭉게 피어오르며 입체 볼륨 형성!
-      if ((z.kind === 1 || z.kind === 5) && z.ttl > 0.25) {
-        const subWave = 0.5 + 0.5 * Math.cos(tSec * 3.6 + seed * 2.3);
-        const subF = 1.3 + subWave * 2.55;
-        const driftX = Math.cos(tSec * 1.7 + seed) * (z.r * 0.22);
-        const driftY = Math.sin(tSec * 2.1 + seed) * (z.r * 0.14) - 6;
+      // 독구름(1) · 용암화구(3) · 서리폭풍(5): 다중 입체 연기/열기 덩어리가 비대칭 위상으로 피어오름!
+      if ((z.kind === 1 || z.kind === 3 || z.kind === 5) && z.ttl > 0.12) {
+        const subWave = 0.5 + 0.5 * Math.cos(tSec * 3.5 + seed * 2.3);
+        const subF = z.ttl < decayDur ? Math.min(5.0, fPos + 0.45) : (2.15 + subWave * 1.65);
+        const driftX = Math.cos(tSec * 1.7 + seed) * (z.r * 0.18);
+        const driftY = Math.sin(tSec * 2.1 + seed) * (z.r * 0.12) - (z.ttl < decayDur ? 12 : 6);
         drawZoneStripCrossfade(
           zSheet,
           subF,
           false,
           z.x + driftX,
           z.y + driftY,
-          baseD * 0.76,
-          baseH * 0.78,
-          lifeAlpha * 0.58,
+          baseD * 0.78,
+          baseH * 0.80,
+          lifeAlpha * (z.kind === 3 ? 0.46 : 0.56),
           'source-over',
           true,
         );
@@ -3978,24 +4411,23 @@ function renderBattlefield(tSec, dt) {
     }
   }
 
-  // [v9.1] 3) 보스 & 현상금 엘리트 패턴 예고(Telegraph): 100% 핸드페인팅 마법 예고 림 & 방향성 레인 스프라이트 (코딩 도형 0%!)
+  // [v9.4] 2) 보스 & 현상금 엘리트 패턴 예고(Telegraph): 수직 클리핑(칼절단) 0% — 양끝 테이퍼 페더링 보존!
   for (const tg of telegraphs) {
-    const pFill = Math.max(0.06, Math.min(1.0, tg.prog));
+    const pFill = Math.max(0.08, Math.min(1.0, tg.prog));
+    const introEnv = tg.prog < 0.15 ? (tg.prog / 0.15) : 1.0;
     if (tg.kind === 0) {
       const dOuter = tg.r * 2.08;
       if (dkTelegraphRimImg?.complete && dkTelegraphRimImg.naturalWidth > 0) {
         ctx.save();
         ctx.translate(tg.x, tg.y);
-        // 내장형 차오름 예고 원반 (0% -> 100% 팽창 스프라이트)
-        const dInner = dOuter * (0.20 + pFill * 0.80);
-        ctx.globalAlpha = 0.24 + pFill * 0.44;
+        const dInner = dOuter * (0.18 + pFill * 0.82);
+        ctx.globalAlpha = (0.20 + pFill * 0.46) * introEnv;
         ctx.drawImage(dkTelegraphRimImg, -dInner * 0.5, -dInner * 0.5, dInner, dInner);
-        // 바깥 고정 경계 림 스프라이트
-        ctx.globalAlpha = 0.94;
+        ctx.globalAlpha = 0.90 * introEnv;
         ctx.drawImage(dkTelegraphRimImg, -dOuter * 0.5, -dOuter * 0.5, dOuter, dOuter);
         if (shopImages[0]?.complete && shopImages[0].naturalWidth > 0) {
           const coreSz = Math.min(64, dOuter * 0.32);
-          ctx.globalAlpha = 0.35 + pFill * 0.45;
+          ctx.globalAlpha = (0.30 + pFill * 0.48) * introEnv;
           ctx.drawImage(shopImages[0], -coreSz * 0.5, -coreSz * 0.5, coreSz, coreSz);
         }
         ctx.restore();
@@ -4004,21 +4436,20 @@ function renderBattlefield(tSec, dt) {
       const ang = Math.atan2(tg.dy, tg.dx);
       const h = tg.r * 2.05;
       if (dkTelegraphLaneImg?.complete && dkTelegraphLaneImg.naturalWidth > 0) {
-        const lw = dkTelegraphLaneImg.naturalWidth;
-        const lh = dkTelegraphLaneImg.naturalHeight;
         ctx.save();
         ctx.translate(tg.x, tg.y);
         ctx.rotate(ang);
-        // 바깥 고정 방향성 예고 레인 프레임
-        ctx.globalAlpha = 0.56;
+        // 바깥 방향성 예고 레인 (양끝 0-alpha 페더링 원본 전체 사용 — 직각 절단 0%!)
+        ctx.globalAlpha = 0.52 * introEnv;
         ctx.drawImage(dkTelegraphLaneImg, 0, -h * 0.5, tg.len, h);
-        // 진행 방향으로 차오르는 레인 게이지 (소스 클리핑 스프라이트!)
-        const srcW = Math.max(4, Math.round(lw * pFill));
-        ctx.globalAlpha = 0.62 + pFill * 0.36;
-        ctx.drawImage(dkTelegraphLaneImg, 0, 0, srcW, lh, 0, -h * 0.48, tg.len * pFill, h * 0.96);
+        // 진행 방향으로 뻗어나가는 테이퍼형 마력 충전 파동 (srcW 중간 절단 없이 전체 테이퍼 비율 확장!)
+        const fillLen = tg.len * (0.20 + pFill * 0.80);
+        const fillH = h * (0.56 + pFill * 0.42);
+        ctx.globalAlpha = (0.52 + pFill * 0.42) * introEnv;
+        ctx.drawImage(dkTelegraphLaneImg, 0, -fillH * 0.5, fillLen, fillH);
         if (shopImages[1]?.complete && shopImages[1].naturalWidth > 0) {
-          const chSz = Math.min(h * 0.72, 54);
-          ctx.globalAlpha = 0.65 + Math.sin(tSec * 14) * 0.2;
+          const chSz = Math.min(h * 0.70, 52);
+          ctx.globalAlpha = (0.58 + Math.sin(tSec * 14) * 0.2) * introEnv;
           ctx.drawImage(shopImages[1], Math.min(tg.len - chSz, tg.len * pFill * 0.65), -chSz * 0.5, chSz, chSz);
         }
         ctx.restore();
@@ -4144,9 +4575,11 @@ function renderBattlefield(tSec, dt) {
       ctx.translate(act.x + offX, act.y + offY);
       ctx.rotate(rot);
       ctx.scale(dir * scX, scY);
-      const hdBossImg = isBoss ? bossHdImages[act.sid] : null;
-      const spImg = (hdBossImg?.complete && hdBossImg.naturalWidth > 0) ? hdBossImg : petImages[act.sid];
-      if (spImg?.complete) {
+      // [v9.4] 보스(boss_hd_*)와 야생 몬스터(mob_wild_0..31) 모두 동행 펫(pet_*)과 100% 완전 분리!
+      const spImg = isBoss
+        ? (bossHdImages[act.sid] || mobWildImages[31])
+        : mobWildImages[((act.sid % 32) + 32) % 32];
+      if (spImg?.complete && spImg.naturalWidth > 0) {
         if (hitFlash || (eState === 4 && eFrame === 0)) {
           ctx.filter = isBoss
             ? 'brightness(1.24) contrast(1.06) drop-shadow(0 12px 18px rgba(0,0,0,0.68))'
@@ -4362,29 +4795,36 @@ function renderBattlefield(tSec, dt) {
           ctx.drawImage(hdVfxImages[7], -54, -54, 108, 108);
           ctx.restore();
         }
-        if (equipBurstTimer > 0 && vfxSeqSkyboltImg?.complete) {
+        if (equipBurstTimer > 0 && buffSeqAegisImg?.complete) {
           const bp = 1.0 - Math.min(1, equipBurstTimer / 1.3);
-          const fIdx = Math.min(5, Math.floor(bp * 6));
-          const pw = 104 + bp * 48;
-          const ph = 188 + bp * 42;
-          ctx.globalCompositeOperation = 'source-over';
-          ctx.globalAlpha = Math.min(0.92, equipBurstTimer * 0.85);
-          ctx.drawImage(vfxSeqSkyboltImg, fIdx * 256, 0, 256, 384, px - pw * 0.5, py - ph * 0.84, pw, ph);
+          const fPos = bp < 0.25 ? (bp / 0.25) * 1.6 : (bp < 0.70 ? 1.6 + ((bp - 0.25) / 0.45) * 1.9 : 3.5 + ((bp - 0.70) / 0.30) * 1.5);
+          const dSz = 118 + bp * 44;
+          drawZoneStripCrossfade(buffSeqAegisImg, fPos, false, px, py - 4, dSz, dSz, Math.min(0.92, equipBurstTimer * 0.86), 'source-over', false);
         }
         ctx.restore();
       }
 
       if (pUltActive) {
-        const clsAuraSheets = [vfxSeqWaterImg, vfxSeqEmeraldImg, vfxSeqChiImg, vfxSeqFireImg, vfxSeqVoidImg];
-        const auraSheet = clsAuraSheets[pClass] || vfxSeqChiImg;
-        const auraSz = isHumbleZone ? 96 : 126;
-        const auraWave = 1.2 + (0.5 + 0.5 * Math.sin(tSec * 7.2)) * 2.6;
-        drawZoneStripCrossfade(auraSheet, auraWave, false, px, py - 6, auraSz, auraSz, isHumbleZone ? 0.42 : 0.56, 'source-over', false);
+        const auraSheet = heroUltSheets[pClass] || heroUltSheets[2];
+        const auraSz = isHumbleZone ? 104 : 134;
+        const auraWave = 1.15 + (0.5 + 0.5 * Math.sin(tSec * 7.2)) * 2.55;
+        drawZoneStripCrossfade(auraSheet, auraWave, false, px, py - 6, auraSz, auraSz, isHumbleZone ? 0.44 : 0.58, 'source-over', false);
       }
 
-      if (pShieldRatio > 0.03) {
-        const shWave = 1.0 + (0.5 + 0.5 * Math.sin(tSec * 5.4)) * 2.8;
-        drawZoneStripCrossfade(zoneSeqFrostImg, shWave, false, px, py + 4, 96, 78, 0.24 + pShieldRatio * 0.34, 'source-over', false);
+      // [v9.4] 플레이어 전용 성광 보호막 버프(buff_seq_aegis) 4막 생애주기: 연꽃 문양 개화 -> 방벽 유지 -> 별빛 입자 승천 소멸!
+      if (pShieldRatio > 0.025) {
+        const prevSh = smoothHeroShield;
+        smoothHeroShield = Math.min(1.0, smoothHeroShield + dt * 3.8);
+        const shF = prevSh < 0.85
+          ? smoothHeroShield * 2.2
+          : (1.95 + (0.5 + 0.5 * Math.sin(tSec * 5.2)) * 1.55);
+        const shSc = 0.82 + smoothHeroShield * 0.18;
+        drawZoneStripCrossfade(buffSeqAegisImg, shF, false, px, py - 2, 108 * shSc, 102 * shSc, (0.28 + Math.min(0.65, pShieldRatio * 0.45)) * smoothHeroShield, 'source-over', false);
+      } else if (smoothHeroShield > 0.015) {
+        smoothHeroShield = Math.max(0, smoothHeroShield - dt * 1.9);
+        const decayP = 1.0 - smoothHeroShield;
+        const shF = 3.55 + decayP * 1.45;
+        drawZoneStripCrossfade(buffSeqAegisImg, shF, false, px, py - 4 - decayP * 14, 112 + decayP * 18, 106 + decayP * 16, smoothHeroShield * 0.68, 'source-over', false);
       }
 
       if (pAnimState === 3 && mobFxImages[10]?.complete) {
@@ -4429,49 +4869,52 @@ function renderBattlefield(tSec, dt) {
     }
   }
 
-  // [v9.2] 2-B) 지속 장판 상단 볼류메트릭 피어오름 패스 (액터 발목·허리 위로 피어오르는 입체 독연기·기포·용암 열기·서리 안개!)
+  // [v9.4] 1-B) 지속 장판 상단 볼류메트릭 연기·화산재·독안개 피어오름 패스 (4막 소멸기까지 검은 연기 잔해가 자연스럽게 상승하며 여운 소멸!)
   for (const z of zones) {
-    if (z.kind === 6 || z.ttl <= 0.18) continue;
+    if (z.kind === 6 || z.ttl <= 0.06) continue;
     if (Math.abs(z.x - camX) > viewW && Math.abs(z.y - camY) > viewH) continue;
     const zSheet = zoneSeqSheets[z.kind] || zoneSeqWaterImg;
+    const maxDur = Math.max(1.4, z.maxTtl || 3.5);
+    const age = Math.max(0, maxDur - z.ttl);
+    if (age < 0.24) continue;
     const seed = Math.abs(z.x * 0.031 + z.y * 0.047) % 6.283;
-    const puffCnt = z.kind === 1 ? 2 : 1;
+    const puffCnt = z.kind === 1 || z.kind === 3 ? 2 : 1;
+    const introIn = Math.min(1, (age - 0.24) / 0.45);
+    const fadeEnd = Math.min(1, z.ttl / 0.65);
     for (let pIdx = 0; pIdx < puffCnt; pIdx++) {
       const cyc = (tSec * (z.kind === 1 ? 0.92 : 0.78) + seed * 0.35 + pIdx * 0.5) % 1.0;
-      const bell = Math.sin(cyc * Math.PI); // 0 -> 1 -> 0 부드러운 입체 상승 호흡
-      const riseY = cyc * (z.kind === 1 ? 30 : 20);
-      const swayX = Math.sin(tSec * 2.4 + seed + pIdx * 2.2) * (z.r * 0.28);
-      const topF = 2.6 + cyc * 2.35; // 피크 기포(3) -> 상단 확산 연기(4~5) 프레임 연속 전이!
+      const bell = Math.sin(cyc * Math.PI);
+      const riseY = cyc * (z.kind === 1 || z.kind === 3 ? 32 : 20);
+      const swayX = Math.sin(tSec * 2.4 + seed + pIdx * 2.2) * (z.r * 0.26);
+      const topF = z.ttl < 0.95 ? (4.0 + cyc * 1.0) : (2.7 + cyc * 2.25);
       const wispSz = z.r * (z.kind === 1 ? 1.42 : 1.18) * (0.84 + cyc * 0.28);
-      const fadeEnd = Math.min(1, z.ttl / 0.55);
-      const topAlpha = bell * fadeEnd * (z.kind === 1 ? 0.42 : 0.30);
+      const topAlpha = bell * introIn * fadeEnd * (z.kind === 1 ? 0.42 : (z.kind === 3 ? 0.36 : 0.28));
       drawZoneStripCrossfade(
         zSheet,
         topF,
         false,
         z.x + swayX,
-        z.y + z.r * 0.10 - riseY,
+        z.y + z.r * 0.08 - riseY,
         wispSz,
         wispSz * 0.92,
         topAlpha,
-        z.kind === 3 || z.kind === 4 ? 'lighter' : 'source-over',
+        'source-over',
         pIdx === 1,
       );
     }
   }
 
-  // ===== [v9.3] 전 직업·전 동행 펫·보스 투사체 100% 6프레임 연속 애니메이션 플립북 렌더링 =====
-  // 정지 아이콘 1장이 미끄러지듯 날아가던 방식을 완전 폐기하고, 모든 탄환이 매 프레임 살아 일렁입니다!
-  const drawAnimatedProjStrip = (stripImg, fPos, x, y, angRad, w, h, alpha = 0.94) => {
+  // ===== [v9.4] 4진영(보스 · 플레이어 · 펫 · 야생몬스터) 100% 고유 투사체 + 비행·소멸 생애주기 플립북 렌더링 =====
+  const drawAnimatedProjStrip = (stripImg, fPos, x, y, angRad, w, h, alpha = 0.94, wrap = true) => {
     if (!stripImg?.complete || !stripImg.naturalWidth || alpha <= 0.01) return;
-    const f0 = ((Math.floor(fPos) % 6) + 6) % 6;
-    const f1 = (f0 + 1) % 6;
+    const f0 = wrap ? (((Math.floor(fPos) % 6) + 6) % 6) : Math.min(5, Math.max(0, Math.floor(fPos)));
+    const f1 = wrap ? ((f0 + 1) % 6) : Math.min(5, f0 + 1);
     const frac = fPos - Math.floor(fPos);
     ctx.save();
     ctx.globalCompositeOperation = 'source-over';
     ctx.translate(x, y);
     ctx.rotate(angRad);
-    if (frac < 0.02) {
+    if (f0 === f1 || frac < 0.02) {
       ctx.globalAlpha = alpha;
       ctx.drawImage(stripImg, f0 * 256, 0, 256, 256, -w * 0.56, -h * 0.5, w, h);
     } else {
@@ -4484,57 +4927,48 @@ function renderBattlefield(tSec, dt) {
   };
 
   for (const pr of projs) {
-    if (Math.abs(pr.x - camX) > viewW * 0.72 || Math.abs(pr.y - camY) > viewH * 0.72) continue;
-    const ca = Math.cos(pr.ang), sa = Math.sin(pr.ang);
+    if (Math.abs(pr.x - camX) > viewW * 0.74 || Math.abs(pr.y - camY) > viewH * 0.74) continue;
     const pSeed = Math.abs(pr.x * 0.019 + pr.y * 0.023);
-    const animF = (tSec * 16.5 + pSeed) % 6.0;
+    // 투사체 잔여 수명 기반 자연 소멸기(사거리 끝 소멸 시 툭 사라지지 않고 4~5프레임 잔불로 흩어지며 페이드아웃!)
+    const isFizzling = pr.ttlRem > 0.001 && pr.ttlRem < 0.22;
+    const fizzleP = isFizzling ? (1.0 - pr.ttlRem / 0.22) : 0.0;
+    const animF = isFizzling ? (3.8 + fizzleP * 1.2) : ((tSec * 16.5 + pSeed) % 6.0);
+    const lifeScale = isFizzling ? (1.0 + fizzleP * 0.20) : 1.0;
+    const lifeAlpha = isFizzling ? (0.5 * (1.0 + Math.cos(fizzleP * Math.PI))) : 1.0;
 
     if (pr.spriteId === 200) {
-      // 보스·원거리 몬스터 화염탄: 6프레임 지옥불 화룡 탄환 플립북!
-      const sz = Math.max(46, pr.r * 4.2);
-      drawAnimatedProjStrip(projSeqFireImg, animF, pr.x, pr.y, pr.ang, sz * 1.25, sz * 0.95, 0.95);
+      // [보스 전용] 심연 재앙 해골 화염탄 (boss_proj_seq.png — 플레이어·펫·일반몬스터와 공유 0%!)
+      const sz = Math.max(52, pr.r * 4.35) * lifeScale;
+      drawAnimatedProjStrip(bossProjSeqImg, animF, pr.x, pr.y, pr.ang, sz * 1.28, sz * 0.96, 0.95 * lifeAlpha, !isFizzling);
+      continue;
+    }
+
+    if (pr.spriteId === 210) {
+      // [야생 몬스터 전용] 야생 주술 독침·원혼 뼈화살 (mob_proj_seq.png — 보스·플레이어·펫과 공유 0%!)
+      const sz = Math.max(40, pr.r * 3.9) * lifeScale;
+      drawAnimatedProjStrip(mobProjSeqImg, animF, pr.x, pr.y, pr.ang, sz * 1.22, sz * 0.92, 0.93 * lifeAlpha, !isFizzling);
       continue;
     }
 
     if (pr.spriteId >= 100 && pr.spriteId <= 115) {
+      // [플레이어 5직업 전용] 직업 고유 투사체 시트 5종 (hero_proj_0..4.png — 동행 펫 투사체와 공유 0%!)
       const cIdx = pr.spriteId - 100;
-      const cSprite = classProjImages[cIdx];
-      // 직업별 전용 6프레임 원소 파동 플립북 매핑
-      const clsProjSheet = cIdx <= 2
-        ? projSeqWaterImg
-        : cIdx <= 5
-        ? projSeqThunderImg
-        : cIdx <= 8
-        ? projSeqChiImg
-        : cIdx <= 11
-        ? projSeqFireImg
-        : (cIdx === 14 ? projSeqVoidImg : projSeqThunderImg);
-      const waveW = Math.max(isHumbleZone ? 54 : 68, pr.r * 4.9);
-      const waveH = waveW * 0.78;
-      drawAnimatedProjStrip(clsProjSheet, animF, pr.x, pr.y, pr.ang, waveW, waveH, 0.94);
-
-      if (cSprite?.complete && cSprite.naturalWidth > 0 && cIdx !== 6 && cIdx !== 7) {
-        const iconSz = Math.max(isHumbleZone ? 20 : 25, pr.r * 2.15);
-        const isSpinProj = cIdx === 4 || cIdx === 8 || cIdx === 9 || cIdx === 10;
-        ctx.save();
-        ctx.globalAlpha = 0.88;
-        ctx.translate(pr.x + ca * (waveW * 0.08), pr.y + sa * (waveW * 0.08));
-        ctx.rotate(isSpinProj ? tSec * 15.0 : pr.ang);
-        if (!isSpinProj && ca < 0) ctx.scale(1, -1);
-        ctx.drawImage(cSprite, -iconSz * 0.5, -iconSz * 0.5, iconSz, iconSz);
-        ctx.restore();
-      }
+      const clsIdx = cIdx <= 2 ? 0 : (cIdx <= 5 ? 1 : (cIdx <= 8 ? 2 : (cIdx <= 11 ? 3 : 4)));
+      const clsProjSheet = heroProjSheets[clsIdx] || heroProjSheets[2];
+      const waveW = Math.max(isHumbleZone ? 58 : 72, pr.r * 5.0) * lifeScale;
+      const waveH = waveW * 0.82;
+      drawAnimatedProjStrip(clsProjSheet, animF, pr.x, pr.y, pr.ang, waveW, waveH, 0.95 * lifeAlpha, !isFizzling);
       continue;
     }
 
-    // 동행 펫 7대 원소 스킬 투사체: 정지 이미지를 완전 제거하고 7종 원소별 6프레임 연속 시퀀스 재생!
+    // [동행 펫 전용] 7대 원소 고유 스킬 투사체 (proj_seq_* 7종 — 플레이어·보스·몬스터와 공유 0%!)
     const pSheet = projSeqElemMap[pr.elem % 7] || projSeqWaterImg;
-    const pW = Math.max(isHumbleZone ? 46 : 58, pr.r * 4.5);
+    const pW = Math.max(isHumbleZone ? 46 : 58, pr.r * 4.5) * lifeScale;
     const pH = pW * 0.80;
-    drawAnimatedProjStrip(pSheet, animF, pr.x, pr.y, pr.ang, pW, pH, 0.92);
+    drawAnimatedProjStrip(pSheet, animF, pr.x, pr.y, pr.ang, pW, pH, 0.92 * lifeAlpha, !isFizzling);
   }
 
-  // ===== [v9.3] 6프레임 연속 시퀀스 스킬 플립북 렌더링 엔진 (백화 현상 0% · 독구름급 원화 색감·입체감 보존!) =====
+  // ===== [v9.4] 전 스킬·타격·버프·보스기 통합 『4막 자연 생애주기(전조 도입 -> 솟구침 -> 폭발·파편 -> 연기·잔해 여운 소멸)』 플립북 엔진 =====
   const drawLivingFlipbook = (
     stripImg,
     rawProg,
@@ -4550,36 +4984,49 @@ function renderBattlefield(tSec, dt) {
   ) => {
     if (!stripImg?.complete || !stripImg.naturalWidth) return;
     const p = Math.max(0, Math.min(0.999, rawProg));
-    // 6개 프레임 전 구간(0 -> 1 -> 2 -> 3 -> 4 -> 5)이 육안으로 또렷하게 읽히도록 균형 배분!
     let fPos;
     let dynScale;
-    if (p < 0.22) {
-      const u = p / 0.22;
-      fPos = u * 1.45;
-      dynScale = 0.76 + u * 0.14;
-    } else if (p < 0.62) {
-      const u = (p - 0.22) / 0.40;
-      const easeOut = 1.0 - Math.pow(1.0 - u, 1.85);
-      fPos = 1.45 + easeOut * 2.25;
-      dynScale = 0.90 + easeOut * 0.22;
+    let envAlpha = 1.0;
+    let smokeDriftY = 0;
+
+    if (p < 0.16) {
+      // 1막 도입부(전조·균열): 갑작스러운 팝인 없이 작은 균열/불꽃 씨앗에서 부드럽게 피어오름
+      const u = p / 0.16;
+      const easeIn = Math.sin(u * Math.PI * 0.5);
+      fPos = easeIn * 1.15;
+      dynScale = 0.60 + easeIn * 0.28;
+      envAlpha = 0.20 + easeIn * 0.80;
+    } else if (p < 0.46) {
+      // 2막 상승기(확장·분출): 에너지·용암·검기가 솟구치며 팽창
+      const u = (p - 0.16) / 0.30;
+      const easeMid = 1.0 - Math.pow(1.0 - u, 1.8);
+      fPos = 1.15 + easeMid * 1.70;
+      dynScale = 0.88 + easeMid * 0.20;
+    } else if (p < 0.72) {
+      // 3막 절정기(폭발·파편 비산): 사방으로 파편과 충격파가 튀며 최고 밀도 발현
+      const u = (p - 0.46) / 0.26;
+      fPos = 2.85 + u * 1.25;
+      dynScale = 1.08 + u * 0.10;
     } else {
-      const u = (p - 0.62) / 0.38;
-      fPos = 3.70 + u * 1.30;
-      dynScale = 1.12 + u * 0.12;
+      // 4막 쇠퇴기(연기·잔해 여운 소멸): 잔불과 연기가 위로 살짝 피어오르며 코사인 곡선으로 서서히 사라짐
+      const u = (p - 0.72) / 0.28;
+      fPos = 4.10 + u * 0.90;
+      dynScale = 1.18 + u * 0.10;
+      smokeDriftY = -u * (baseH * 0.085);
+      envAlpha = 0.5 * (1.0 + Math.cos(u * Math.PI));
     }
+
     const f0 = Math.min(5, Math.floor(fPos));
     const f1 = Math.min(5, f0 + 1);
     const frac = fPos - f0;
     const w = baseW * dynScale;
     const h = baseH * dynScale;
-    const fadeTail = p > 0.80 ? Math.max(0, 1.0 - (p - 0.80) / 0.20) : 1.0;
-    const finalAlpha = Math.max(0, Math.min(1, opacity * fadeTail));
+    const finalAlpha = Math.max(0, Math.min(1, opacity * envAlpha));
     if (finalAlpha <= 0.01) return;
 
     ctx.save();
-    ctx.translate(cx, cy);
+    ctx.translate(cx, cy + smokeDriftY);
     if (rotRad !== 0) ctx.rotate(rotRad);
-    // 독구름(zone_seq_poison)과 동일하게 source-over를 기본 사용하여 다중 중첩 시 하얗게 날아가는 백화(Whiteout) 원천 차단!
     ctx.globalCompositeOperation = 'source-over';
     if (f0 === f1 || frac < 0.02) {
       ctx.globalAlpha = finalAlpha;
@@ -4594,19 +5041,35 @@ function renderBattlefield(tSec, dt) {
   };
 
   const elemFlipbookMap = [
-    vfxSeqChiImg,      // 0: Physical
-    vfxSeqWaterImg,    // 1: Water
-    vfxSeqThunderImg,  // 2: Lightning
-    zoneSeqPoisonImg,  // 3: Poison (입체 독구름 파열!)
-    vfxSeqFireImg,     // 4: Fire
-    vfxSeqIceImg,      // 5: Cold
-    vfxSeqVoidImg,     // 6: Gravity/Void
+    vfxSeqChiImg,      // 0: Physical (Pet Exclusive)
+    vfxSeqWaterImg,    // 1: Water (Pet Exclusive)
+    vfxSeqThunderImg,  // 2: Lightning (Pet Exclusive)
+    zoneSeqPoisonImg,  // 3: Poison (Pet Exclusive)
+    vfxSeqFireImg,     // 4: Fire (Pet Exclusive)
+    vfxSeqIceImg,      // 5: Cold (Pet Exclusive)
+    vfxSeqVoidImg,     // 6: Gravity/Void (Pet Exclusive)
   ];
 
-  const drawHorizontalBeamFlipbook = (beamImg, fPos, x1, y1, x2, y2, bh, alpha) => {
-    if (!beamImg?.complete || !beamImg.naturalWidth || alpha <= 0.01) return;
+  // 무절단 창끝 테이퍼 빔 렌더러: 양끝 0-alpha 페더링 + 4막 두께/투명도 생애주기(예열 실선 -> 최대 방출 -> 플라즈마 실연기 소멸)
+  const drawHorizontalBeamFlipbook = (beamImg, rawProg, fPos, x1, y1, x2, y2, baseBh, maxAlpha) => {
+    if (!beamImg?.complete || !beamImg.naturalWidth || maxAlpha <= 0.01) return;
+    const p = Math.max(0, Math.min(0.999, rawProg));
+    let thickMult = 1.0;
+    let lifeEnv = 1.0;
+    if (p < 0.16) {
+      const u = p / 0.16;
+      thickMult = 0.36 + Math.sin(u * Math.PI * 0.5) * 0.64;
+      lifeEnv = 0.30 + u * 0.70;
+    } else if (p > 0.66) {
+      const u = (p - 0.66) / 0.34;
+      thickMult = Math.max(0.24, 1.0 - u * 0.68);
+      lifeEnv = 0.5 * (1.0 + Math.cos(u * Math.PI));
+    }
+    const alpha = maxAlpha * lifeEnv;
+    if (alpha <= 0.01) return;
+    const bh = baseBh * thickMult;
     const dx = x2 - x1, dy = y2 - y1;
-    const dist = Math.max(32, Math.hypot(dx, dy));
+    const dist = Math.max(40, Math.hypot(dx, dy));
     const f0 = Math.min(5, Math.max(0, Math.floor(fPos)));
     const f1 = Math.min(5, f0 + 1);
     const frac = fPos - f0;
@@ -4614,14 +5077,17 @@ function renderBattlefield(tSec, dt) {
     ctx.globalCompositeOperation = 'source-over';
     ctx.translate(x1, y1);
     ctx.rotate(Math.atan2(dy, dx));
+    // 양끝 창끝 플룸이 (x1,y1)~(x2,y2) 바깥으로 자연스럽게 번지도록 여유 패딩 부여 (칼로 자른 직각 절단 0%!)
+    const startX = -bh * 0.22;
+    const drawLen = dist + bh * 0.48;
     if (f0 === f1 || frac < 0.02) {
       ctx.globalAlpha = alpha;
-      ctx.drawImage(beamImg, 0, f0 * 128, 512, 128, 0, -bh * 0.5, dist, bh);
+      ctx.drawImage(beamImg, 0, f0 * 128, 512, 128, startX, -bh * 0.5, drawLen, bh);
     } else {
       ctx.globalAlpha = alpha * (1.0 - frac);
-      ctx.drawImage(beamImg, 0, f0 * 128, 512, 128, 0, -bh * 0.5, dist, bh);
+      ctx.drawImage(beamImg, 0, f0 * 128, 512, 128, startX, -bh * 0.5, drawLen, bh);
       ctx.globalAlpha = alpha * frac;
-      ctx.drawImage(beamImg, 0, f1 * 128, 512, 128, 0, -bh * 0.5, dist, bh);
+      ctx.drawImage(beamImg, 0, f1 * 128, 512, 128, startX, -bh * 0.5, drawLen, bh);
     }
     ctx.restore();
   };
@@ -4632,39 +5098,41 @@ function renderBattlefield(tSec, dt) {
     const baseOp = isHumbleZone ? 0.86 : 0.94;
 
     if (fx.kind === 0) {
-      // 연쇄 전격: 6프레임 요동 아크 번개 플립북(beam_seq_arc) + 피격 지점 6프레임 전격 파열!
-      const arcFrame = ((prog * 11.0 + Math.abs(fx.x1 * 0.03)) % 5.99);
+      // [동행 펫 전용] 연쇄 전격 아크 + 피격 전격 파열
+      const arcFrame = ((prog * 10.5 + Math.abs(fx.x1 * 0.03)) % 5.99);
       const bh = isHumbleZone ? 44 : 64;
-      drawHorizontalBeamFlipbook(beamSeqArcImg, arcFrame, fx.x1, fx.y1, fx.x2, fx.y2, bh, Math.max(0, (1.0 - prog * 0.75) * 0.95));
+      drawHorizontalBeamFlipbook(beamSeqArcImg, prog, arcFrame, fx.x1, fx.y1, fx.x2, fx.y2, bh, 0.95);
       drawLivingFlipbook(vfxSeqThunderImg, prog, fx.x2, fx.y2, isHumbleZone ? 72 : 98, isHumbleZone ? 72 : 98, 0, baseOp);
     } else if (fx.kind === 1) {
-      // 원소/화염 폭발: 원소별 6프레임 플립북 (응축 -> 발현 -> 팽창 -> 연기 링 소멸)
+      // [동행 펫 전용] 7원소 폭발 플립북
       if (!isHumbleZone && prog < 0.25) shakeMag = Math.max(shakeMag, 4.0);
       const d = Math.max(88, fx.r * 2.05);
       const sheet = elemFlipbookMap[elemId] || vfxSeqFireImg;
       drawLivingFlipbook(sheet, prog, fx.x1, fx.y1, d, d, 0, baseOp);
     } else if (fx.kind === 2) {
-      // 관통 브레스·레이저: 6프레임 나선 파동 에너지포 플립북(beam_seq_laser) + 포구/탄착 플립북!
-      const bh = Math.max(isHumbleZone ? 46 : 68, fx.r * 2.9);
-      drawHorizontalBeamFlipbook(beamSeqLaserImg, prog * 5.2, fx.x1, fx.y1, fx.x2, fx.y2, bh, Math.max(0, (1.0 - prog * 0.55) * 0.94));
-      drawLivingFlipbook(elemFlipbookMap[elemId] || vfxSeqFireImg, prog, fx.x1, fx.y1, 90, 90, 0, baseOp * 0.88);
+      // [동행 펫 전용] 무절단 창끝 나선 브레스(beam_seq_laser) + 포구(x1) & 탄착 끝점(x2) 양단 파열!
+      const bh = Math.max(isHumbleZone ? 48 : 70, fx.r * 2.95);
+      drawHorizontalBeamFlipbook(beamSeqLaserImg, prog, prog * 5.0, fx.x1, fx.y1, fx.x2, fx.y2, bh, 0.94);
+      const capSheet = elemFlipbookMap[elemId] || vfxSeqFireImg;
+      drawLivingFlipbook(capSheet, prog, fx.x1, fx.y1, 88, 88, 0, baseOp * 0.86);
+      drawLivingFlipbook(capSheet, prog, fx.x2, fx.y2, 84, 84, 0, baseOp * 0.84);
     } else if (fx.kind === 3) {
-      // 검기 교차 참격 6프레임 플립북
+      // [동행 펫 전용] 검기 교차 참격
       const d = Math.max(96, fx.r * 2.15);
       drawLivingFlipbook(vfxSeqSlashImg, prog, fx.x1, fx.y1, d, d, 0, baseOp);
     } else if (fx.kind === 4) {
-      // 천공 낙뢰 강타: 상단 천공 포털 링에서 내려와 지면에 꽂히는 완결형 6프레임 수직 낙뢰 플립북
+      // [동행 펫 전용] 천공 포털 낙뢰 강타
       if (!isHumbleZone && prog > 0.18 && prog < 0.45) shakeMag = Math.max(shakeMag, 5.0);
       const pw = Math.max(isHumbleZone ? 114 : 160, fx.r * 1.95);
       const ph = pw * 1.5;
       drawLivingFlipbook(vfxSeqSkyboltImg, prog, fx.x1, fx.y1, pw, ph, 0, baseOp, 256, 384, 0.84);
     } else if (fx.kind === 5) {
-      // 에메랄드/독풍 / 서리 소용돌이 6프레임 플립북
+      // [동행 펫 전용] 에메랄드 질풍 / 서리 소용돌이
       const d = Math.max(96, fx.r * 2.1);
       const sheet = elemId === 5 ? vfxSeqIceImg : (elemId === 3 ? zoneSeqPoisonImg : vfxSeqEmeraldImg);
       drawLivingFlipbook(sheet, prog, fx.x1, fx.y1, d, d, 0, baseOp);
     } else if (fx.kind === 6) {
-      // 빙하 결정 파열 vs 맹독 포자 구름 기폭 6프레임 플립북
+      // [동행 펫 전용] 빙하 결정 파열 / 맹독 포자 구름 기폭
       const d = Math.max(98, fx.r * 2.15);
       if (elemId === 3) {
         drawLivingFlipbook(zoneSeqPoisonImg, prog, fx.x1, fx.y1, d * 1.12, d * 1.0, 0, baseOp);
@@ -4672,96 +5140,82 @@ function renderBattlefield(tSec, dt) {
         drawLivingFlipbook(vfxSeqIceImg, prog, fx.x1, fx.y1, d, d, 0, baseOp);
       }
     } else if (fx.kind === 7) {
-      // 중력 특이점 6프레임 플립북
+      // [동행 펫 전용] 중력 특이점
       const d = Math.max(116, fx.r * 2.2);
       drawLivingFlipbook(vfxSeqVoidImg, prog, fx.x1, fx.y1, d, d, 0, baseOp);
     } else if (fx.kind === 8) {
-      // 무도사 황금 투기 파열 vs 음유시인 공명 폭풍 6프레임 플립북
+      // [동행 펫 전용] 수호 투기 파열 / 음파 공명
       const d = Math.max(108, fx.r * 2.1);
       const sheet = fx.x2 > 0.5 ? vfxSeqEmeraldImg : vfxSeqChiImg;
       drawLivingFlipbook(sheet, prog, fx.x1, fx.y1, d, d, 0, baseOp);
     } else if (fx.kind === 9) {
-      // 심해 해일 소용돌이 6프레임 플립북
+      // [동행 펫 전용] 심해 해일 소용돌이
       const d = Math.max(115, fx.r * 2.15);
       drawLivingFlipbook(vfxSeqWaterImg, prog, fx.x1, fx.y1, d, d, 0, baseOp);
     } else if (fx.kind === 10) {
-      // 운석/위성 낙하 (0~0.34 도입부: 6프레임 화염구/특이점 혜성 강하 -> 0.34~1.0 발현·종료부: 대폭발 플립북!)
+      // [동행 펫 전용] 혜성 강하 -> 지면 파열
       const d = Math.max(118, fx.r * 2.2);
       const impSheet = elemId === 6 ? vfxSeqVoidImg : vfxSeqFireImg;
       const cometSheet = elemId === 6 ? projSeqVoidImg : projSeqFireImg;
       if (prog < 0.34) {
         const u = prog / 0.34;
-        drawLivingFlipbook(impSheet, u * 0.24, fx.x1, fx.y1, d * 0.72, d * 0.52, 0, baseOp * 0.80);
+        drawLivingFlipbook(impSheet, u * 0.22, fx.x1, fx.y1, d * 0.72, d * 0.52, 0, baseOp * 0.80);
         const fall = (1.0 - u) * (isHumbleZone ? 130 : 185);
         const mSz = d * 0.72;
         drawAnimatedProjStrip(cometSheet, (tSec * 18.0) % 6.0, fx.x1 + fall * 0.55, fx.y1 - fall, 2.08, mSz * 1.25, mSz * 0.92, 0.96);
       } else {
-        const burstP = 0.20 + ((prog - 0.34) / 0.66) * 0.80;
+        const burstP = 0.18 + ((prog - 0.34) / 0.66) * 0.82;
         drawLivingFlipbook(impSheet, burstP, fx.x1, fx.y1, d, d, 0, baseOp);
       }
     } else if (fx.kind === 11) {
-      // 근접 초승달 베기 6프레임 플립북
+      // [동행 펫 전용] 초승달 참격
       const d = Math.max(92, fx.r * 1.95);
       drawLivingFlipbook(vfxSeqSlashImg, prog, fx.x1, fx.y1, d, d, fx.x2, baseOp);
+    } else if (fx.kind === 12) {
+      // [동행 펫 전용] 비취 가시·깃털 바람개비 충격파 (pet_seq_thorn.png)
+      const d = Math.max(84, fx.r * 2.05);
+      drawLivingFlipbook(petSeqThornImg, prog, fx.x1, fx.y1, d, d, 0, baseOp);
+    } else if (fx.kind >= 20 && fx.kind <= 24) {
+      // [플레이어 5직업 100% 전용] 고유 특수기·타격·각성 폭발 (hero_ult_0..4.png — 펫/보스/몬스터 공유 0%!)
+      if (!isHumbleZone && prog > 0.14 && prog < 0.40 && fx.r >= 120) shakeMag = Math.max(shakeMag, 4.5);
+      const clsSheet = heroUltSheets[fx.kind - 20] || heroUltSheets[2];
+      const d = Math.max(90, fx.r * 2.12);
+      drawLivingFlipbook(clsSheet, prog, fx.x1, fx.y1, d, d, 0, 0.96);
+    } else if (fx.kind >= 30 && fx.kind <= 35) {
+      // [거대 보스 100% 전용] 6대 바이옴 대지 파열 슬램 (boss_slam_* — 균열->분출->파편->연기 4막 생애주기!)
+      if (prog > 0.16 && prog < 0.44) shakeMag = Math.max(shakeMag, 6.2);
+      const bSheet = bossSlamSheets[fx.kind - 30] || bossSlamSheets[5];
+      const d = Math.max(154, fx.r * 2.25);
+      drawLivingFlipbook(bSheet, prog, fx.x1, fx.y1, d, d, 0, 0.96);
+    } else if (fx.kind === 36) {
+      // [거대 보스 100% 전용] 무절단 창끝 심연 파멸 레이저 브레스 (boss_beam_seq.png + 포구/끝점 양단 차원 파열!)
+      if (prog > 0.12 && prog < 0.46) shakeMag = Math.max(shakeMag, 5.8);
+      const bh = Math.max(78, fx.r * 3.15);
+      drawHorizontalBeamFlipbook(bossBeamSeqImg, prog, prog * 5.0, fx.x1, fx.y1, fx.x2, fx.y2, bh, 0.96);
+      drawLivingFlipbook(bossSlamSheets[5], prog, fx.x1, fx.y1, 124, 124, 0, 0.90);
+      drawLivingFlipbook(bossSlamSheets[5], prog, fx.x2, fx.y2, 118, 118, 0, 0.88);
+    } else if (fx.kind === 40) {
+      // [야생 몬스터 · 현상금 엘리트 100% 전용] 암흑 저주 충격파 (mob_hit_seq.png)
+      const d = Math.max(108, fx.r * 2.15);
+      drawLivingFlipbook(mobHitSeqImg, prog, fx.x1, fx.y1, d, d, 0, 0.94);
     }
   }
 
-  // [v9.1] 직업별 각성 필살기: 정지 아이콘 나열을 완전 제거하고 6프레임 시퀀스 플립북의 다중 연쇄 파동으로 연출!
+  // [v9.4] 플레이어 5직업 100% 전용 眞 각성 필살기 연쇄 파동 (hero_ult_0..4.png 단독 사용 · 펫 이펙트 공유 0%!)
   if (ultAwakeningTimer > 0) {
     const awkProg = 1.0 - Math.min(1, ultAwakeningTimer / 1.38);
+    const heroSheet = heroUltSheets[ultAwakeningClass] || heroUltSheets[2];
     const subBursts = [
       { dx: -118, dy: -46, delay: 0.12, sc: 0.68 },
       { dx: 122,  dy: -38, delay: 0.22, sc: 0.72 },
       { dx: -74,  dy: 78,  delay: 0.30, sc: 0.66 },
       { dx: 86,   dy: 72,  delay: 0.38, sc: 0.70 },
     ];
-    if (ultAwakeningClass === 0) {
-      // 낚시꾼: 중심 거대 심해 해일 소용돌이 -> 사방 연쇄 파도 폭발
-      drawLivingFlipbook(vfxSeqWaterImg, awkProg, px, py, 360, 360, 0, 0.96);
-      for (const sb of subBursts) {
-        if (awkProg > sb.delay) {
-          const lp = Math.min(0.999, (awkProg - sb.delay) / (1.0 - sb.delay));
-          drawLivingFlipbook(vfxSeqWaterImg, lp, px + sb.dx, py + sb.dy, 240 * sb.sc, 240 * sb.sc, 0, 0.90);
-        }
-      }
-    } else if (ultAwakeningClass === 1) {
-      // 음유시인: 에메랄드 초음속 공명 폭풍 + 천공 포털 낙뢰 연쇄 강타!
-      drawLivingFlipbook(vfxSeqEmeraldImg, awkProg, px, py, 350, 350, 0, 0.95);
-      for (const sb of subBursts) {
-        if (awkProg > sb.delay) {
-          const lp = Math.min(0.999, (awkProg - sb.delay) / (1.0 - sb.delay));
-          drawLivingFlipbook(vfxSeqSkyboltImg, lp, px + sb.dx, py + sb.dy, 175 * sb.sc, 262 * sb.sc, 0, 0.92, 256, 384, 0.84);
-        }
-      }
-    } else if (ultAwakeningClass === 2) {
-      // 무도사: 황금 투기 대지 분쇄 돔 + 교차 검기 파열 (주먹 아이콘 나열 0%!)
-      drawLivingFlipbook(vfxSeqChiImg, awkProg, px, py, 370, 370, 0, 0.96);
-      drawLivingFlipbook(vfxSeqSlashImg, Math.min(0.999, awkProg * 1.12), px, py, 310, 310, 0, 0.88);
-      for (const sb of subBursts) {
-        if (awkProg > sb.delay) {
-          const lp = Math.min(0.999, (awkProg - sb.delay) / (1.0 - sb.delay));
-          drawLivingFlipbook(vfxSeqChiImg, lp, px + sb.dx, py + sb.dy, 235 * sb.sc, 235 * sb.sc, 0, 0.90);
-        }
-      }
-    } else if (ultAwakeningClass === 3) {
-      // 요리사: 중심 거대 지옥불 화염 폭풍 -> 사방 연쇄 화염구 분출
-      drawLivingFlipbook(vfxSeqFireImg, awkProg, px, py, 370, 370, 0, 0.96);
-      for (const sb of subBursts) {
-        if (awkProg > sb.delay) {
-          const lp = Math.min(0.999, (awkProg - sb.delay) / (1.0 - sb.delay));
-          drawLivingFlipbook(vfxSeqFireImg, lp, px + sb.dx, py + sb.dy, 245 * sb.sc, 245 * sb.sc, 0, 0.92);
-        }
-      }
-    } else {
-      // 게이머: 중심 중력 특이점 초신성 해방 + 사방 위성 낙뢰 & 플라즈마 특이점 연쇄 폭발
-      drawLivingFlipbook(vfxSeqVoidImg, awkProg, px, py, 365, 365, 0, 0.96);
-      for (let idxS = 0; idxS < subBursts.length; idxS++) {
-        const sb = subBursts[idxS];
-        if (awkProg > sb.delay) {
-          const lp = Math.min(0.999, (awkProg - sb.delay) / (1.0 - sb.delay));
-          const sh = idxS % 2 === 0 ? vfxSeqVoidImg : vfxSeqThunderImg;
-          drawLivingFlipbook(sh, lp, px + sb.dx, py + sb.dy, 235 * sb.sc, 235 * sb.sc, 0, 0.92);
-        }
+    drawLivingFlipbook(heroSheet, awkProg, px, py, 368, 368, 0, 0.96);
+    for (const sb of subBursts) {
+      if (awkProg > sb.delay) {
+        const lp = Math.min(0.999, (awkProg - sb.delay) / (1.0 - sb.delay));
+        drawLivingFlipbook(heroSheet, lp, px + sb.dx, py + sb.dy, 244 * sb.sc, 244 * sb.sc, 0, 0.92);
       }
     }
   }
@@ -4857,7 +5311,7 @@ updateHudAndMonitor(60, 0.05);
 window.__petRpgDebug = {
   getUi: () => uiState,
   wasm: () => wasm,
-  getInkCraters: () => inkCraters,
+  getGachaStage: () => Number(document.getElementById('card-reveal-overlay')?.dataset.gachaStage || 0),
   getRenderBuf: () => {
     if (!wasm) return [];
     const ptr = wasm.sim_render_buf_ptr();

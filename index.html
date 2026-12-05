@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#161714" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>몬스터=펫 &amp; 스킬 서바이버 — 정식 출시 리마스터 (v9.3)</title>
-  <link rel="stylesheet" href="./styles.css?v=9.3" />
+  <title>몬스터=펫 &amp; 스킬 서바이버 — 정식 출시 리마스터 (v9.4)</title>
+  <link rel="stylesheet" href="./styles.css?v=9.4" />
 </head>
 <body>
   <div id="workbench">
@@ -529,21 +529,68 @@
         <div id="page-body"></div>
       </section>
 
-      <!-- [C] 로비 펫 카드팩 일괄 개봉('한번에 까기') 결과 쇼케이스 모달 -->
-      <div id="card-reveal-overlay" class="hidden">
-        <div class="habby-modal-card card-reveal-modal">
-          <div style="font-size:17.5px;font-weight:800;color:#f3ead8;">봉인 펫 카드팩 개봉 결과</div>
-          <div id="card-reveal-summary" style="font-size:11px;color:#8ec5c9;margin-top:2px;">
-            중복 카드는 자동으로 성급(1~5성)을 돌파하거나 진화의 돌로 환급됩니다
+      <!-- [C] 3단계 도파민 가챠 · 장비합성 · 성물함 연출 극장 (1단계 두근두근 인트로 -> 2단계 고등급 화려한 폭발 -> 3단계 최종 리포트 페이지) -->
+      <div id="card-reveal-overlay" class="hidden" data-gacha-stage="3">
+        <div class="habby-modal-card card-reveal-modal gacha-theater-card">
+          <div class="gacha-step-header">
+            <div class="gacha-step-pills">
+              <span class="gacha-step-pill" data-step-ind="1">1 · 두근두근 공명</span>
+              <span class="gacha-step-pill" data-step-ind="2">2 · 운명 개방</span>
+              <span class="gacha-step-pill" data-step-ind="3">3 · 최종 리포트</span>
+            </div>
+            <button type="button" id="btn-gacha-skip" class="gacha-skip-btn">스킵 ≫</button>
           </div>
-          <div id="card-reveal-grid" class="card-reveal-grid"></div>
-          <div style="display:flex;gap:7px;margin-top:10px;">
-            <button id="btn-reveal-more" class="juicy-btn gem sm" style="flex:1;display:none;">
-              남은 카드 마저 까기!
+
+          <!-- [STAGE 1] 두근두근 제단 충전 인트로 -->
+          <div id="gacha-stage-1" class="gacha-stage-panel hidden">
+            <div id="gacha-intro-kicker" class="gacha-kicker">SEALED DESTINY ALTAR</div>
+            <div id="gacha-intro-title" class="gacha-main-title">고대 봉인이 공명하고 있습니다…</div>
+            <div class="gacha-altar-box">
+              <img class="gacha-altar-spot" src="./assets/dk_spotlight.png?v=9.1" alt="" />
+              <img class="gacha-altar-base" src="./assets/dk_lotus_stage.png?v=9.1" alt="" />
+              <div id="gacha-omen-halo" class="gacha-omen-halo tier-gold"></div>
+              <img id="gacha-intro-vessel" class="gacha-vessel-art" src="./assets/gacha_altar_chest.png?v=9.4" alt="" />
+            </div>
+            <div id="gacha-intro-sub" class="gacha-sub-hint">마력 파장이 응축될수록 상위 등급 확률이 요동칩니다!</div>
+            <button type="button" id="btn-gacha-open-now" class="juicy-btn gold" style="width:100%;margin-top:8px;font-size:13.5px;">
+              지금 터치하여 봉인 개방!
             </button>
-            <button id="btn-reveal-close" class="juicy-btn green sm" style="flex:1;font-size:13px;">
-              확인 · 계속하기
-            </button>
+          </div>
+
+          <!-- [STAGE 2] 좋은 결과 화려한 잭팟 & 스포트라이트 이펙트 -->
+          <div id="gacha-stage-2" class="gacha-stage-panel hidden">
+            <div id="gacha-climax-flash" class="gacha-climax-flash"></div>
+            <div id="gacha-climax-kicker" class="gacha-kicker jackpot">MYTHIC RESONANCE!!</div>
+            <div id="gacha-climax-title" class="gacha-main-title jackpot-txt">찬란한 황금빛 운명 강림!!</div>
+            <div class="gacha-climax-stage">
+              <img class="gacha-jackpot-crest" src="./assets/gacha_jackpot_crest.png?v=9.4" alt="" />
+              <img class="gacha-altar-spot climax" src="./assets/dk_spotlight.png?v=9.1" alt="" />
+              <div id="gacha-climax-hero-card" class="gacha-climax-showcase rar-SSR">
+                <span id="gacha-climax-grade" class="slot-tier-tag">SSR등급</span>
+                <img id="gacha-climax-art" src="./assets/pet_0.png?v=7" alt="" />
+                <div id="gacha-climax-name" class="game-stroke" style="font-size:14px;color:#fff;margin-top:4px;">신화 개체</div>
+                <span id="gacha-climax-ribbon" class="pulled-tag-ribbon game-stroke">대박 획득!!</span>
+              </div>
+            </div>
+            <div id="gacha-climax-desc" class="gacha-sub-hint">잠시 후 전체 획득 최종 리포트로 이동합니다…</div>
+          </div>
+
+          <!-- [STAGE 3] 최종 정산 리포트 페이지 (커스텀 다크 스크롤 적용!) -->
+          <div id="gacha-stage-3" class="gacha-stage-panel">
+            <div id="gacha-report-title" style="font-size:17px;font-weight:800;color:#f3ead8;">봉인 개봉 · 최종 결과 리포트</div>
+            <div id="card-reveal-summary" style="font-size:11px;color:#8ec5c9;margin-top:2px;">
+              중복 카드는 자동으로 성급(1~5성)을 돌파하거나 진화의 돌로 환급됩니다
+            </div>
+            <div id="gacha-kpi-strip" class="gacha-kpi-strip"></div>
+            <div id="card-reveal-grid" class="card-reveal-grid custom-dark-scroll"></div>
+            <div style="display:flex;gap:7px;margin-top:9px;">
+              <button id="btn-reveal-more" class="juicy-btn gem sm" style="flex:1;display:none;">
+                남은 카드 마저 까기!
+              </button>
+              <button id="btn-reveal-close" class="juicy-btn green sm" style="flex:1;font-size:13px;">
+                확인 · 계속하기
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -680,6 +727,6 @@
     </section>
   </div>
 
-  <script type="module" src="./app.js?v=9.3"></script>
+  <script type="module" src="./app.js?v=9.4"></script>
 </body>
 </html>
