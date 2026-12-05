@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#161714" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>몬스터=펫 &amp; 도술 서바이버 — 정식 출시 리마스터 (v9.0)</title>
-  <link rel="stylesheet" href="./styles.css?v=9.0" />
+  <title>몬스터=펫 &amp; 스킬 서바이버 — 정식 출시 리마스터 (v9.1)</title>
+  <link rel="stylesheet" href="./styles.css?v=9.1" />
 </head>
 <body>
   <div id="workbench">
@@ -80,20 +80,20 @@
           </div>
         </header>
 
-        <!-- 좌측 상단 단색 아이보리 퀵허브 (영석 상점만 유일한 골드 포인트!) -->
+        <!-- 좌측 상단 단색 아이보리 퀵허브 (상점만 유일한 골드 포인트!) -->
         <div id="left-quick-hub">
           <div class="quick-icon-row">
-            <button id="btn-open-cards" class="hud-icon-chip" title="봉인 카드소환">
-              <img src="./assets/dk_ico_cards.png?v=9" alt="카드소환" />
+            <button id="btn-open-cards" class="hud-icon-chip" title="펫 카드소환">
+              <img src="./assets/dk_ico_cards.png?v=9.1" alt="카드소환" />
               <span id="lbl-quick-cards" class="chip-cnt-badge game-stroke">5</span>
               <span id="dot-cards" class="red-dot" style="display:none;"></span>
             </button>
-            <button id="btn-open-shop" class="hud-icon-chip shop-gold-chip" title="영석 상점">
-              <img src="./assets/dk_ico_shop_gold.png?v=9" alt="상점" />
+            <button id="btn-open-shop" class="hud-icon-chip shop-gold-chip" title="상점">
+              <img src="./assets/dk_ico_shop_gold.png?v=9.1" alt="상점" />
               <span id="dot-shop" class="red-dot" style="display:none;"></span>
             </button>
-            <button id="btn-open-missions" class="hud-icon-chip" title="수행 임무">
-              <img src="./assets/dk_ico_mission.png?v=9" alt="임무" />
+            <button id="btn-open-missions" class="hud-icon-chip" title="일일 미션">
+              <img src="./assets/dk_ico_mission.png?v=9.1" alt="미션" />
               <span id="dot-mission" class="red-dot" style="display:none;"></span>
             </button>
           </div>
@@ -153,85 +153,85 @@
 
         <canvas id="game-canvas"></canvas>
 
-        <!-- 우측 상단 미니멀 컨트롤 바 (AUTO + 자율수행 설정 + 배속 + 전체메뉴 ☰) -->
+        <!-- 우측 상단 미니멀 컨트롤 바 (AUTO + 자동사냥 설정 + 배속 + 전체메뉴 ☰) -->
         <div id="floating-toggles">
           <div class="hud-mini-ctrl-row">
             <button id="btn-auto-hunt" class="hud-mini-pill active-green game-stroke">AUTO</button>
-            <button id="btn-autohunt-cfg" class="hud-icon-chip" title="자율 수행 세부 설정">
-              <img src="./assets/dk_ico_auto.png?v=9" alt="자율설정" />
+            <button id="btn-autohunt-cfg" class="hud-icon-chip" title="자동사냥 세부 설정">
+              <img src="./assets/dk_ico_auto.png?v=9.1" alt="자동사냥설정" />
             </button>
             <button id="btn-speed" class="hud-mini-pill active-blue game-stroke">1x</button>
             <button id="btn-hud-drawer" class="hud-icon-chip" title="전체 메뉴 열기/닫기">
-              <img src="./assets/dk_ico_menu.png?v=9" alt="전체메뉴" />
+              <img src="./assets/dk_ico_menu.png?v=9.1" alt="전체메뉴" />
             </button>
           </div>
         </div>
 
-        <!-- [v9.0] 《도깨비의 세계》 우측 슬라이드 『전체 메뉴(☰)』 드로어 (중앙 실시간 전투 투과 + 단색 아이보리 픽토그램 그리드!) -->
+        <!-- [v9.1] 우측 슬라이드 『전체 메뉴(☰)』 드로어 (중앙 실시간 전투 투과 + 단색 아이보리 픽토그램 그리드!) -->
         <aside id="hud-drawer-menu" class="dk-right-drawer hidden">
           <div class="dk-drawer-hdr">
             <div class="dk-drawer-quick-top">
               <button type="button" class="dk-top-util-btn" data-menu-nav="cards">
-                <img src="./assets/dk_ico_cards.png?v=9" alt="" />
+                <img src="./assets/dk_ico_cards.png?v=9.1" alt="" />
                 <span>카드소환</span>
               </button>
               <button type="button" class="dk-top-util-btn" data-menu-nav="market">
-                <img src="./assets/dk_ico_market.png?v=9" alt="" />
+                <img src="./assets/dk_ico_market.png?v=9.1" alt="" />
                 <span>거래소</span>
               </button>
               <button type="button" class="dk-top-util-btn gold-only" data-menu-nav="shop">
-                <img src="./assets/dk_ico_shop_gold.png?v=9" alt="" />
-                <span>영석상점</span>
+                <img src="./assets/dk_ico_shop_gold.png?v=9.1" alt="" />
+                <span>상점</span>
               </button>
               <button type="button" class="dk-top-util-btn" data-menu-nav="mission">
-                <img src="./assets/dk_ico_mission.png?v=9" alt="" />
-                <span>수행임무</span>
+                <img src="./assets/dk_ico_mission.png?v=9.1" alt="" />
+                <span>미션</span>
               </button>
             </div>
             <button type="button" id="btn-close-all-menu" class="dk-drawer-close" title="닫기">X</button>
           </div>
 
           <div class="dk-drawer-scroll">
-            <div class="dk-menu-cat-title">· 도사 및 신수 성장</div>
+            <div class="dk-menu-cat-title">· 영웅 및 펫 성장</div>
             <div class="dk-menu-grid-4">
               <button type="button" class="dk-menu-tile" data-menu-nav="hero_info">
                 <span class="dk-key-hint">P</span>
-                <img src="./assets/dk_ico_hero.png?v=9" alt="" />
-                <span>내 정보</span>
+                <img src="./assets/dk_ico_hero.png?v=9.1" alt="" />
+                <span>영웅 정보</span>
               </button>
-              <button type="button" class="dk-menu-tile" data-menu-nav="skill_arena">
+              <button type="button" class="dk-menu-tile" data-menu-nav="hero_skills">
                 <span class="dk-key-hint">K</span>
-                <img src="./assets/dk_ico_skill.png?v=9" alt="" />
-                <span>도술 연무장</span>
+                <img src="./assets/dk_ico_skill.png?v=9.1" alt="" />
+                <span>스킬 · 스탯</span>
               </button>
               <button type="button" class="dk-menu-tile" data-menu-nav="pet_dna">
                 <span class="dk-key-hint">U</span>
-                <img src="./assets/dk_ico_pet.png?v=9" alt="" />
-                <span>신수 · DNA</span>
+                <img src="./assets/dk_ico_pet.png?v=9.1" alt="" />
+                <span>펫 · DNA</span>
               </button>
               <button type="button" class="dk-menu-tile" data-menu-nav="pet_skin">
                 <span class="dk-key-hint">O</span>
-                <img src="./assets/dk_ico_skin.png?v=9" alt="" />
-                <span>신수 단상</span>
+                <img src="./assets/dk_ico_skin.png?v=9.1" alt="" />
+                <span>펫 스킨</span>
               </button>
               <button type="button" class="dk-menu-tile" data-menu-nav="gear_bag">
                 <span class="dk-key-hint">I</span>
-                <img src="./assets/dk_ico_bag.png?v=9" alt="" />
+                <img src="./assets/dk_ico_bag.png?v=9.1" alt="" />
                 <span>장비 · 가방</span>
               </button>
               <button type="button" class="dk-menu-tile" data-menu-nav="pokedex">
                 <span class="dk-key-hint">L</span>
-                <img src="./assets/dk_ico_dex.png?v=9" alt="" />
-                <span>요귀 도감</span>
+                <img src="./assets/dk_ico_dex.png?v=9.1" alt="" />
+                <span>펫 도감</span>
               </button>
               <button type="button" class="dk-menu-tile" data-menu-nav="pass">
-                <img src="./assets/dk_ico_pass.png?v=9" alt="" />
-                <span>승천 패스</span>
+                <img src="./assets/dk_ico_pass.png?v=9.1" alt="" />
+                <span>시즌 패스</span>
               </button>
               <button type="button" class="dk-menu-tile" data-menu-nav="autohunt">
                 <span class="dk-key-hint">T</span>
-                <img src="./assets/dk_ico_auto.png?v=9" alt="" />
-                <span>자율 수행</span>
+                <img src="./assets/dk_ico_auto.png?v=9.1" alt="" />
+                <span>자동사냥</span>
               </button>
             </div>
 
@@ -239,19 +239,19 @@
             <div class="dk-menu-grid-4">
               <button type="button" id="btn-go-lobby" class="dk-menu-tile">
                 <span class="dk-key-hint">M</span>
-                <img src="./assets/dk_ico_map.png?v=9" alt="" />
+                <img src="./assets/dk_ico_map.png?v=9.1" alt="" />
                 <span>맵 로비</span>
               </button>
               <button type="button" class="dk-menu-tile" data-menu-nav="stone_road">
-                <img src="./assets/dk_ico_battle.png?v=9" alt="" />
-                <span>돌다리 전장</span>
+                <img src="./assets/dk_ico_battle.png?v=9.1" alt="" />
+                <span>캠페인 전장</span>
               </button>
               <button type="button" id="btn-quick-boss" class="dk-menu-tile danger-outline">
-                <img src="./assets/dk_ico_boss.png?v=9" alt="" />
+                <img src="./assets/dk_ico_boss.png?v=9.1" alt="" />
                 <span>보스 도전</span>
               </button>
               <button type="button" class="dk-menu-tile" data-menu-nav="world_boss">
-                <img src="./assets/dk_ico_boss.png?v=9" alt="" />
+                <img src="./assets/dk_ico_boss.png?v=9.1" alt="" />
                 <span>월드 보스</span>
               </button>
             </div>
@@ -266,12 +266,12 @@
           </div>
         </aside>
 
-        <!-- [v9.0] 《도깨비의 세계》 우측 슬라이드 『자율 수행 설정』 드로어 (타겟 우선순위 · m 단위 반경 슬라이더 · 자동 시전 제어) -->
+        <!-- [v9.1] 우측 슬라이드 『자동사냥 설정』 드로어 (타겟 우선순위 · m 단위 반경 슬라이더 · 자동 스킬 제어) -->
         <aside id="autohunt-drawer" class="dk-right-drawer hidden">
           <div class="dk-drawer-hdr">
             <div style="display:flex;align-items:center;gap:6px;">
-              <img src="./assets/dk_ico_auto.png?v=9" style="width:18px;height:18px;object-fit:contain;" alt="" />
-              <span class="dk-drawer-title">자율 수행 설정</span>
+              <img src="./assets/dk_ico_auto.png?v=9.1" style="width:18px;height:18px;object-fit:contain;" alt="" />
+              <span class="dk-drawer-title">자동사냥 설정</span>
             </div>
             <button type="button" id="btn-close-autohunt" class="dk-drawer-close" title="닫기">X</button>
           </div>
@@ -279,7 +279,7 @@
           <div class="dk-drawer-scroll">
             <div class="dk-cfg-section">
               <div class="dk-cfg-row-between">
-                <span class="dk-cfg-label">· 자율 수행 상태</span>
+                <span class="dk-cfg-label">· 자동사냥 상태</span>
                 <div class="dk-seg-pair">
                   <button type="button" id="ah-state-off" class="dk-seg-opt">사용 안 함</button>
                   <button type="button" id="ah-state-on" class="dk-seg-opt active">사용</button>
@@ -302,7 +302,7 @@
                 </button>
                 <button type="button" class="dk-prio-item" data-ah-prio="2">
                   <span class="dk-chk-box">v</span>
-                  <span class="dk-prio-txt">탐지 반경 내 최단거리 요귀</span>
+                  <span class="dk-prio-txt">탐지 반경 내 최단거리 몬스터</span>
                   <span class="dk-prio-rank">속사형</span>
                 </button>
               </div>
@@ -310,7 +310,7 @@
 
             <div class="dk-cfg-section">
               <div class="dk-cfg-row-between" style="margin-bottom:6px;">
-                <span class="dk-cfg-label">· 자율 수행 범위</span>
+                <span class="dk-cfg-label">· 자동사냥 범위</span>
                 <span id="ah-range-val" class="dk-range-badge">7m (표준)</span>
               </div>
               <div class="dk-slider-row">
@@ -322,9 +322,9 @@
             </div>
 
             <div class="dk-cfg-section">
-              <div class="dk-cfg-label" style="margin-bottom:6px;">· 도술 및 전술 카드 자동 규칙</div>
+              <div class="dk-cfg-label" style="margin-bottom:6px;">· 스킬 및 전술 카드 자동 규칙</div>
               <div class="dk-cfg-row-between" style="margin-bottom:6px;">
-                <span style="font-size:11.5px;color:#d6d3cb;">眞 각성 필살기 자동 발동</span>
+                <span style="font-size:11.5px;color:#d6d3cb;">각성 필살기 자동 발동</span>
                 <button type="button" id="ah-toggle-ult" class="dk-mini-toggle active">사용</button>
               </div>
               <div class="dk-cfg-row-between">
@@ -478,21 +478,21 @@
               <span id="draft-tier-badge" class="habby-pill surge-pill">인런 2/5단계 돌파!</span>
               <button id="btn-auto-draft" class="juicy-btn slate sm" style="padding:3px 9px;font-size:11px;">자동선택 OFF</button>
             </div>
-            <div style="font-size:17px;font-weight:800;color:#f3ead8;margin-top:6px;">전술 도술 각인을 선택하세요</div>
+            <div style="font-size:17px;font-weight:800;color:#f3ead8;margin-top:6px;">전술 스킬 각인을 선택하세요</div>
             <div style="font-size:11px;color:#a8a49c;margin-top:2px;">
-              이번 스테이지 동안 영웅과 신수 3기 탄막·원소 파열을 증폭합니다
+              이번 스테이지 동안 영웅과 동행 펫 3기 탄막·원소 파열을 증폭합니다
             </div>
             <div id="draft-picked-tray" class="picked-cards-tray"></div>
             <div id="draft-cards-box" class="draft-cards-col"></div>
           </div>
         </div>
 
-        <!-- 전투 불능 -> 판당 1회 무료 긴급 부활 / 크리스탈 부활 / 전리품 보존 후퇴 모달 -->
+        <!-- 전투 불능 -> 판당 1회 무료 긴급 부활 / 크리스탈 부활 / 보상 보존 후퇴 모달 -->
         <div id="defeat-overlay" class="hidden">
           <div class="habby-modal-card">
             <div style="font-size:19px;font-weight:800;color:#fca5a5;">전투 불능 · 작전 선택</div>
             <div style="font-size:11.5px;color:#b8b4ac;margin-top:3px;">
-              지금까지 획득한 골드·경험치·전리품은 100% 안전하게 보존됩니다
+              지금까지 획득한 골드·경험치·보상은 100% 안전하게 보존됩니다
             </div>
             <div style="margin:10px auto;width:88px;height:88px;display:flex;align-items:center;justify-content:center;">
               <img src="./assets/shop_11.png" style="width:84px;height:84px;object-fit:contain;filter:drop-shadow(0 6px 12px rgba(244,114,182,0.45));" alt="" />
@@ -502,25 +502,25 @@
                 <img class="ico-md" src="./assets/shop_11.png" alt="" /> <span id="lbl-revive-btn">무료 긴급 부활 (1회 · 체력 100% + 방벽)</span>
               </button>
               <button id="btn-defeat-gear" class="juicy-btn blue sm" style="width:100%;">
-                <img class="ico-inline" src="./assets/dk_ico_bag.png?v=9" alt="" /> 장비 합성 · 신수 강화하러 이동
+                <img class="ico-inline" src="./assets/dk_ico_bag.png?v=9.1" alt="" /> 장비 합성 · 펫 강화하러 이동
               </button>
               <button id="btn-defeat-retreat" class="juicy-btn slate sm" style="width:100%;">
-                <img class="ico-inline" src="./assets/dk_ico_map.png?v=9" alt="" /> 전리품 챙기고 캠페인 로비로 귀환
+                <img class="ico-inline" src="./assets/dk_ico_map.png?v=9.1" alt="" /> 보상 챙기고 캠페인 로비로 귀환
               </button>
             </div>
           </div>
         </div>
       </main>
 
-      <!-- [B] 독립 풀사이즈 전용 메뉴 페이지 (#full-page-container: 영웅·도술 / 신수·DNA / 맵·로비 / 장비·가방 / 도감100) -->
+      <!-- [B] 독립 풀사이즈 전용 메뉴 페이지 (#full-page-container: 영웅 / 펫·DNA / 맵·로비 / 장비·가방 / 펫도감) -->
       <section id="full-page-container" class="hidden">
         <header class="page-top-bar">
           <div class="page-top-left">
-            <img id="page-top-ico" class="ico-md" src="./assets/dk_ico_hero.png?v=9" alt="" style="flex-shrink:0;" />
-            <span id="page-title" class="page-top-title">영웅 · 도술</span>
+            <img id="page-top-ico" class="ico-md" src="./assets/dk_ico_hero.png?v=9.1" alt="" style="flex-shrink:0;" />
+            <span id="page-title" class="page-top-title">영웅 · 스킬</span>
           </div>
           <div id="page-top-res">
-            <span id="pg-pill-shop" class="dk-top-res-chip gold-shop clickable-pill" title="영석 상점 열기"><img class="ico-inline" src="./assets/dk_ico_shop_gold.png?v=9" alt="" />상점</span>
+            <span id="pg-pill-shop" class="dk-top-res-chip gold-shop clickable-pill" title="상점 열기"><img class="ico-inline" src="./assets/dk_ico_shop_gold.png?v=9.1" alt="" />상점</span>
             <span class="dk-top-res-chip"><img class="ico-inline" src="./assets/ui_5.png" alt="" /><span id="pg-gold">15K</span></span>
             <span class="dk-top-res-chip"><img class="ico-inline" src="./assets/ui_6.png" alt="" /><span id="pg-gems">1.5K</span></span>
             <span class="dk-top-res-chip"><img class="ico-inline" src="./assets/ui_7.png" alt="" /><span id="pg-stones">12</span></span>
@@ -532,7 +532,7 @@
       <!-- [C] 로비 펫 카드팩 일괄 개봉('한번에 까기') 결과 쇼케이스 모달 -->
       <div id="card-reveal-overlay" class="hidden">
         <div class="habby-modal-card card-reveal-modal">
-          <div style="font-size:17.5px;font-weight:800;color:#f3ead8;">봉인 신수 카드팩 개봉 결과</div>
+          <div style="font-size:17.5px;font-weight:800;color:#f3ead8;">봉인 펫 카드팩 개봉 결과</div>
           <div id="card-reveal-summary" style="font-size:11px;color:#8ec5c9;margin-top:2px;">
             중복 카드는 자동으로 성급(1~5성)을 돌파하거나 진화의 돌로 환급됩니다
           </div>
@@ -548,22 +548,21 @@
         </div>
       </div>
 
-      <!-- [D] 정식 버전 신규 캐릭터 생성 풀스크린 모달 (#char-create-overlay — 연꽃 제단 쇼케이스 적용!) -->
+      <!-- [D] 정식 버전 신규 캐릭터 생성 풀스크린 모달 (#char-create-overlay) -->
       <div id="char-create-overlay" class="hidden">
         <div class="char-create-card">
           <div class="cc-top-hdr">
-            <span class="dk-modal-kicker">OFFICIAL RELEASE · v9.0</span>
+            <span class="dk-modal-kicker">OFFICIAL RELEASE · v9.1</span>
             <div style="font-size:18.5px;font-weight:800;color:#f3ead8;margin-top:3px;">조련사 캐릭터 생성</div>
             <div style="font-size:10.5px;color:#a8a49c;">
               캐릭터 이름과 평생 함께할 고유 직업을 선택해 모험을 시작하세요
             </div>
           </div>
 
-          <!-- 선택한 직업 실시간 연꽃 석판 단상 쇼케이스 -->
           <div class="cc-hero-showcase">
             <div class="cc-pedestal-col">
-              <img class="cc-spotlight" src="./assets/dk_spotlight.png?v=9" alt="" />
-              <img class="cc-pedestal-base" src="./assets/dk_lotus_stage.png?v=9" alt="" />
+              <img class="cc-spotlight" src="./assets/dk_spotlight.png?v=9.1" alt="" />
+              <img class="cc-pedestal-base" src="./assets/dk_lotus_stage.png?v=9.1" alt="" />
               <img id="cc-hero-preview" class="cc-hero-art" src="./assets/class_2.png?v=7" alt="" />
             </div>
             <div class="cc-spec-col">
@@ -576,7 +575,7 @@
                 황금 기공권·태극 팔괘륜 &amp; 백호 투기파 · 1:1 결투 최종 피해 +45%
               </div>
               <div id="cc-cls-ult" style="font-size:10.5px;font-weight:700;color:#8ec5c9;">
-                眞 각성기: 極義 · 천지파쇄 황룡권!!
+                각성 필살기: 천지파쇄 황룡권!!
               </div>
             </div>
           </div>
@@ -620,7 +619,7 @@
 
           <div style="display:flex;flex-direction:column;gap:6px;margin-top:2px;">
             <button type="button" id="btn-confirm-create-char" class="juicy-btn green" style="width:100%;font-size:14px;padding:9px 12px;">
-              <img class="ico-inline" src="./assets/dk_ico_battle.png?v=9" alt="" /> 캐릭터 생성 · 모험 시작
+              <img class="ico-inline" src="./assets/dk_ico_battle.png?v=9.1" alt="" /> 캐릭터 생성 · 모험 시작
             </button>
             <button type="button" id="btn-cancel-recreate" class="juicy-btn slate sm hidden" style="width:100%;">
               기존 캐릭터로 돌아가기 (취소)
@@ -638,7 +637,7 @@
           </div>
           <div style="background:rgba(18,20,16,0.88);border:1px solid rgba(244,63,94,0.5);border-radius:12px;padding:9px 10px;margin:9px 0;font-size:11px;color:#d6d3cb;line-height:1.42;word-break:keep-all;text-align:left;">
             • 정식 버전 규칙상 <b>캐릭터의 직업은 중도 변경이 불가능</b>합니다.<br />
-            • 다른 직업으로 플레이하려면 현재 캐릭터의 <b>레벨·장비·신수·스테이지 진행도를 모두 초기화</b>하고 Lv.1부터 새 캐릭터를 생성해야 합니다.
+            • 다른 직업으로 플레이하려면 현재 캐릭터의 <b>레벨·장비·펫·스테이지 진행도를 모두 초기화</b>하고 Lv.1부터 새 캐릭터를 생성해야 합니다.
           </div>
           <div style="display:grid;grid-template-columns:1fr 1.35fr;gap:7px;">
             <button type="button" id="btn-recreate-cancel" class="juicy-btn slate sm">취소</button>
@@ -650,37 +649,37 @@
       <!-- 하단 6탭 네비게이션 독 (단색 아이보리 픽토그램 + 다크 차콜 1px 헤어라인 글래스!) -->
       <nav id="habby-bottom-dock">
         <button class="dock-btn" data-tab="classes">
-          <img class="d-ico-img" src="./assets/dk_ico_hero.png?v=9" alt="영웅" />
-          <span>영웅·도술</span>
+          <img class="d-ico-img" src="./assets/dk_ico_hero.png?v=9.1" alt="영웅" />
+          <span>영웅</span>
           <span id="dot-hero" class="red-dot" style="display:none;"></span>
         </button>
         <button class="dock-btn" data-tab="pets">
-          <img class="d-ico-img" src="./assets/dk_ico_pet.png?v=9" alt="신수DNA" />
-          <span>신수·DNA</span>
+          <img class="d-ico-img" src="./assets/dk_ico_pet.png?v=9.1" alt="펫DNA" />
+          <span>펫·DNA</span>
           <span id="dot-pets" class="red-dot" style="display:none;"></span>
         </button>
         <button class="dock-btn" data-tab="map">
-          <img class="d-ico-img" src="./assets/dk_ico_map.png?v=9" alt="맵로비" />
+          <img class="d-ico-img" src="./assets/dk_ico_map.png?v=9.1" alt="맵로비" />
           <span>맵·로비</span>
           <span id="dot-map" class="red-dot" style="display:none;"></span>
         </button>
         <button class="dock-btn active" data-tab="battle">
-          <img class="d-ico-img" src="./assets/dk_ico_battle.png?v=9" alt="전투" />
+          <img class="d-ico-img" src="./assets/dk_ico_battle.png?v=9.1" alt="전투" />
           <span>전투</span>
         </button>
         <button class="dock-btn" data-tab="gear">
-          <img class="d-ico-img" src="./assets/dk_ico_bag.png?v=9" alt="장비" />
+          <img class="d-ico-img" src="./assets/dk_ico_bag.png?v=9.1" alt="장비" />
           <span>장비·가방</span>
           <span id="dot-gear" class="red-dot" style="display:none;"></span>
         </button>
         <button class="dock-btn" data-tab="pokedex">
-          <img class="d-ico-img" src="./assets/dk_ico_dex.png?v=9" alt="도감100" />
-          <span>요귀도감</span>
+          <img class="d-ico-img" src="./assets/dk_ico_dex.png?v=9.1" alt="펫도감" />
+          <span>펫도감</span>
         </button>
       </nav>
     </section>
   </div>
 
-  <script type="module" src="./app.js?v=9.0"></script>
+  <script type="module" src="./app.js?v=9.1"></script>
 </body>
 </html>

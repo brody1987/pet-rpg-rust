@@ -182,12 +182,12 @@ const MILESTONES = [
 ];
 
 const PAGE_HEADERS = {
-  classes: { title: '영웅 · 도술', icon: './assets/dk_ico_hero.png?v=9' },
-  pets:    { title: '신수 · DNA', icon: './assets/dk_ico_pet.png?v=9' },
-  map:     { title: '세계지도 · 소환', icon: './assets/dk_ico_map.png?v=9' },
-  gear:    { title: '장비 · 가방', icon: './assets/dk_ico_bag.png?v=9' },
-  pokedex: { title: '요귀 도감 · 거래', icon: './assets/dk_ico_dex.png?v=9' },
-  shop:    { title: '영석 상점 · 패스', icon: './assets/dk_ico_shop_gold.png?v=9' },
+  classes: { title: '영웅 · 스킬', icon: './assets/dk_ico_hero.png?v=9.1' },
+  pets:    { title: '펫 · DNA', icon: './assets/dk_ico_pet.png?v=9.1' },
+  map:     { title: '세계지도 · 소환', icon: './assets/dk_ico_map.png?v=9.1' },
+  gear:    { title: '장비 · 가방', icon: './assets/dk_ico_bag.png?v=9.1' },
+  pokedex: { title: '펫 도감 · 거래', icon: './assets/dk_ico_dex.png?v=9.1' },
+  shop:    { title: '상점 · 패스', icon: './assets/dk_ico_shop_gold.png?v=9.1' },
 };
 
 // ===== WebAudio 상용 도파민 효과음 & 신스 칩튠 BGM 엔진 (외부 파일 의존성 0) =====
@@ -472,16 +472,26 @@ const zoneImages      = Array.from({ length: 9 }, (_, i) => loadImg(`./assets/zo
 const dnaImages       = Array.from({ length: 20 }, (_, i) => loadImg(`./assets/dna_${i}.png`));
 const uiImages        = Array.from({ length: 16 }, (_, i) => loadImg(`./assets/ui_${i}.png`));
 const kitImages       = Array.from({ length: 9 }, (_, i) => loadImg(`./assets/kit_${i}.png`));
-// [v9.0] 《도깨비의 세계》 먹물 명도 반전 VFX · 소프트 장판 림 · 코랄 보스 예고 · 연무장 단상 프리로드
-const dkInkCraterImg     = loadImg('./assets/dk_vfx_ink_crater.png?v=9');
-const dkLavaCracksImg    = loadImg('./assets/dk_vfx_lava_cracks.png?v=9');
-const dkTempestVortexImg = loadImg('./assets/dk_vfx_tempest_vortex.png?v=9');
-const dkJadeRimImg       = loadImg('./assets/dk_vfx_jade_rim.png?v=9');
-const dkTelegraphRimImg  = loadImg('./assets/dk_vfx_telegraph_rim.png?v=9');
-const dkLotusStageImg    = loadImg('./assets/dk_lotus_stage.png?v=9');
-const dkSpotlightImg     = loadImg('./assets/dk_spotlight.png?v=9');
-const dkDummyImg         = loadImg('./assets/dk_dummy.png?v=9');
-const dkSilhouetteImg    = loadImg('./assets/dk_silhouette.png?v=9');
+// [v9.1] 6프레임 연속 시퀀스 스킬 플립북(도입→발현→확산→소멸) & 핸드페인팅 지면 데칼·단상 프리로드
+const vfxSeqFireImg       = loadImg('./assets/vfx_seq_fire.png?v=9.1');
+const vfxSeqWaterImg      = loadImg('./assets/vfx_seq_water.png?v=9.1');
+const vfxSeqIceImg        = loadImg('./assets/vfx_seq_ice.png?v=9.1');
+const vfxSeqThunderImg    = loadImg('./assets/vfx_seq_thunder.png?v=9.1');
+const vfxSeqVoidImg       = loadImg('./assets/vfx_seq_void.png?v=9.1');
+const vfxSeqChiImg        = loadImg('./assets/vfx_seq_chi.png?v=9.1');
+const vfxSeqSlashImg      = loadImg('./assets/vfx_seq_slash.png?v=9.1');
+const vfxSeqEmeraldImg    = loadImg('./assets/vfx_seq_emerald.png?v=9.1');
+const vfxSeqSkyboltImg    = loadImg('./assets/vfx_seq_skybolt.png?v=9.1');
+const dkInkCraterImg      = loadImg('./assets/dk_vfx_ink_crater.png?v=9.1');
+const dkLavaCracksImg     = loadImg('./assets/dk_vfx_lava_cracks.png?v=9.1');
+const dkTempestVortexImg  = loadImg('./assets/dk_vfx_tempest_vortex.png?v=9.1');
+const dkJadeRimImg        = loadImg('./assets/dk_vfx_jade_rim.png?v=9.1');
+const dkTelegraphRimImg   = loadImg('./assets/dk_vfx_telegraph_rim.png?v=9.1');
+const dkTelegraphLaneImg  = loadImg('./assets/dk_vfx_telegraph_lane.png?v=9.1');
+const dkLotusStageImg     = loadImg('./assets/dk_lotus_stage.png?v=9.1');
+const dkSpotlightImg      = loadImg('./assets/dk_spotlight.png?v=9.1');
+const dkSilhouetteImg     = loadImg('./assets/dk_silhouette.png?v=9.1');
+const actorShadowImg      = loadImg('./assets/actor_shadow.png?v=9.1');
 
 // ===== 전역 UI 상태 (v8.0 정식 출시 버전) =====
 const SAVE_KEY = 'pet_rpg_v8_official_save';
@@ -816,7 +826,7 @@ function syncCharCreateUi() {
 }
 
 async function loadWasmEngine() {
-  const resp = await fetch('./pet_rpg_rust.wasm?v=9.0');
+  const resp = await fetch('./pet_rpg_rust.wasm?v=9.1');
   const bytes = await resp.arrayBuffer();
   const { instance } = await WebAssembly.instantiate(bytes, {});
   wasm = instance.exports;
@@ -1300,11 +1310,12 @@ document.querySelectorAll('[data-menu-nav]').forEach((btn) => {
       return;
     }
     if (dest === 'hero_info') {
-      heroSubTab = 'info';
       switchTab('classes');
-    } else if (dest === 'skill_arena') {
-      heroSubTab = 'arena';
+    } else if (dest === 'hero_skills') {
       switchTab('classes');
+      setTimeout(() => {
+        document.getElementById('hero-skill-sec')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
     } else if (dest === 'pet_dna') {
       petSubTab = 'tree';
       switchTab('pets');
@@ -1584,321 +1595,42 @@ function renderFullPage() {
   else if (currentTab === 'shop') renderShopPage(body);
 }
 
-// [v9.0] 《도깨비의 세계》 도술 연무장: 어두운 연꽃 석판 단상 위 목인장 3기 실시간 타격 & 먹물 명도 반전 시연 엔진
-const CLASS_ARENA_SKILLS = [
+// [v9.1] 고유 직업별 보유 스킬 명세 (수련장 삭제 · PVE / 1:1 보스 결투 스펙 카드)
+const CLASS_SKILLS_SPEC = [
   [
-    { name: '황금 낚시찌 연사', tag: '기본 도술 · 원거리', cd: '0.4초', range: '6m', pve: '단일 145% · 3연발 관통', pvp: '1:1 보스 결투 피해 +18%', proj: 0, kind: 'bolt' },
-    { name: '심해 삼지창 파열', tag: '비기 · 수속성 제어', cd: '4.5초', range: '7m', pve: '범위(8인) 320% + [젖음] 부여', pvp: '보스 보호막 파쇄 +35%', proj: 2, kind: 'tempest' },
-    { name: '極義 · 심해 해일 레비아탄', tag: '궁극기 · 파멸', cd: '14.0초', range: '전역(30인)', pve: '범위 540% x 3회 + 수묵 소용돌이', pvp: '1:1 결투 최종 피해 780% 집중', proj: 2, kind: 'ult_tempest' },
+    { name: '황금 낚시찌 연사', tag: '기본 스킬 · 원거리', cd: '0.4초', range: '6m', pve: '단일 145% · 3연발 관통 탄막', pvp: '1:1 보스 결투 피해 +18%', proj: 0 },
+    { name: '심해 삼지창 파열', tag: '특수 스킬 · 수속성 제어', cd: '4.5초', range: '7m', pve: '광역 해일 파동 320% + [젖음] 부여', pvp: '보스 이동 둔화 및 연쇄 피해 +35%', proj: 2 },
+    { name: '심해 해일 레비아탄', tag: '각성 필살기 · 광역', cd: '14.0초', range: '전역', pve: '거대 심해 해일 다단 폭발 540%', pvp: '1:1 보스 결투 피해 집중 증폭', proj: 2 },
   ],
   [
-    { name: '8분음표 음파 칼날', tag: '기본 도술 · 연타', cd: '0.35초', range: '6.5m', pve: '부채꼴 130% · 신수 공속 +35%', pvp: '1:1 보스 공명 중첩 +22%', proj: 4, kind: 'bolt' },
-    { name: '초음속 네온 화음진', tag: '비기 · 헌신/증폭', cd: '5.0초', range: '8m', pve: '아군 신수 가속 성역(투명도 85%)', pvp: '결투 시 치명타 피해 +40%', proj: 5, kind: 'jade' },
-    { name: '極義 · 초음속 앰프 오버드라이브', tag: '궁극기 · 파멸', cd: '14.0초', range: '전역(30인)', pve: '범위 530% x 3회 + 뇌격 기둥', pvp: '1:1 결투 음파 집중 760%', proj: 4, kind: 'ult_meteor' },
+    { name: '8분음표 음파 칼날', tag: '기본 스킬 · 연타', cd: '0.35초', range: '6.5m', pve: '부채꼴 130% · 동행 펫 공속 +35%', pvp: '1:1 보스 음파 중첩 +22%', proj: 4 },
+    { name: '초음속 네온 화음진', tag: '특수 스킬 · 버프/증폭', cd: '5.0초', range: '8m', pve: '동행 펫 가속 성역 생성', pvp: '결투 시 치명타 피해 +40%', proj: 5 },
+    { name: '초음속 앰프 오버드라이브', tag: '각성 필살기 · 전격', cd: '14.0초', range: '전역', pve: '광역 음파 폭풍 530% + 천공 낙뢰', pvp: '1:1 보스 기절 및 집중 증폭', proj: 4 },
   ],
   [
-    { name: '태극 팔괘 기공권', tag: '기본 도술 · 근거리 강타', cd: '0.38초', range: '4.5m', pve: '전방 충격파 165% 관통 타격', pvp: '1:1 결투 최종 피해 +45%', proj: 8, kind: 'bolt' },
-    { name: '백호 대지 분쇄진', tag: '비기 · 강인/파쇄', cd: '4.8초', range: '5.5m', pve: '범위 360% + 먹물 균열 스턴', pvp: '보스 패턴 강인 슈퍼아머 0.8초', proj: 7, kind: 'meteor' },
-    { name: '極義 · 천지파쇄 황룡권', tag: '궁극기 · 절명', cd: '14.0초', range: '전역(30인)', pve: '560% x 3회 용암 운석 & 먹물 파열', pvp: '1:1 보스 단죄 890% 극대화', proj: 8, kind: 'ult_meteor' },
+    { name: '태극 팔괘 기공권', tag: '기본 스킬 · 근거리 강타', cd: '0.38초', range: '4.5m', pve: '전방 충격파 165% 관통 타격', pvp: '1:1 보스 결투 최종 피해 +45%', proj: 8 },
+    { name: '백호 대지 분쇄진', tag: '특수 스킬 · 강인/파쇄', cd: '4.8초', range: '5.5m', pve: '황금 투기 대지 폭발 360% + 기절', pvp: '보스 패턴 방어막 + 피해 감쇄 25%', proj: 7 },
+    { name: '천지파쇄 황룡권', tag: '각성 필살기 · 절명', cd: '14.0초', range: '전역', pve: '대지 균열 파쇄파 560% 연쇄 폭발', pvp: '1:1 보스 결투 단죄 890% 극대화', proj: 8 },
   ],
   [
-    { name: '열화 중식도 투척', tag: '기본 도술 · 화염', cd: '0.4초', range: '6m', pve: '회전 참격 150% + 화상 도트', pvp: '1:1 보스 화상 증폭 +30%', proj: 9, kind: 'bolt' },
-    { name: '홍고추 기름 분진폭발', tag: '비기 · 주술/기폭', cd: '5.2초', range: '7m', pve: '기름 장판 기폭 390% + 먹물 화구', pvp: '결투 회복 스테이크 확정 드랍', proj: 11, kind: 'meteor' },
-    { name: '極義 · 지옥불 화룡 플람베', tag: '궁극기 · 파멸', cd: '14.0초', range: '전역(30인)', pve: '거대 용암 구체 580% x 3회 낙하', pvp: '1:1 보스 지옥불 840% 소각', proj: 11, kind: 'ult_meteor' },
+    { name: '열화 중식도 투척', tag: '기본 스킬 · 화염', cd: '0.4초', range: '6m', pve: '회전 참격 150% + 화상 도트', pvp: '1:1 보스 화상 증폭 +30%', proj: 9 },
+    { name: '홍고추 기름 분진폭발', tag: '특수 스킬 · 기폭', cd: '5.2초', range: '7m', pve: '화염 폭풍 기폭 390% + 용암 화구', pvp: '결투 체력 회복 스테이크 드랍', proj: 11 },
+    { name: '지옥불 화룡 플람베', tag: '각성 필살기 · 화염', cd: '14.0초', range: '전역', pve: '거대 화염 폭풍 580% + 체력 30% 회복', pvp: '1:1 보스 지옥불 소각 증폭', proj: 11 },
   ],
   [
-    { name: '기계식 키캡 고속탄', tag: '기본 도술 · 저격', cd: '0.32초', range: '7.5m', pve: 'W·A·S·D 탄막 140% · 치명 +20%', pvp: '1:1 보스 약점 조준 치명 +35%', proj: 12, kind: 'bolt' },
-    { name: '사건의 지평선 중력구', tag: '비기 · 제어/특이점', cd: '5.5초', range: '7.5m', pve: '암흑 구체 수축 후 청백 폭풍 해방', pvp: '보스 이동 둔화 및 연쇄 감전', proj: 14, kind: 'tempest' },
-    { name: '極義 · APM 999 위성 키캡폭격', tag: '궁극기 · 파멸', cd: '14.0초', range: '전역(30인)', pve: '초신성 돔 550% x 3회 + 위성 레이저', pvp: '1:1 결투 코어 과부하 860%', proj: 14, kind: 'ult_tempest' },
+    { name: '기계식 키캡 고속탄', tag: '기본 스킬 · 저격', cd: '0.32초', range: '7.5m', pve: '고속 탄막 140% · 기본 치명타 +25%', pvp: '1:1 보스 약점 조준 치명 +35%', proj: 12 },
+    { name: '사건의 지평선 중력구', tag: '특수 스킬 · 특이점', cd: '5.5초', range: '7.5m', pve: '중력 응축 후 초신성 폭풍 해방', pvp: '보스 이동 둔화 및 연쇄 감전', proj: 14 },
+    { name: 'APM 999 위성 폭격', tag: '각성 필살기 · 폭격', cd: '14.0초', range: '전역', pve: '차원 특이점 4연속 초신성 대폭격', pvp: '1:1 보스 결투 코어 과부하 집중', proj: 14 },
   ],
 ];
 
-let arenaPhaseStartSec = 0;
-
-function drawSkillArenaFrame(tSec) {
-  const cv = document.getElementById('skill-arena-canvas');
-  if (!cv || !uiState) return;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const cw = cv.clientWidth || 360;
-  const ch = cv.clientHeight || 214;
-  if (cv.width !== Math.round(cw * dpr) || cv.height !== Math.round(ch * dpr)) {
-    cv.width = Math.round(cw * dpr);
-    cv.height = Math.round(ch * dpr);
-  }
-  const c = cv.getContext('2d');
-  c.save();
-  c.scale(dpr, dpr);
-  c.clearRect(0, 0, cw, ch);
-
-  const cx = cw * 0.5;
-  const cy = ch * 0.62;
-  // 1. 어두운 연꽃 석판 연무장 단상
-  if (dkLotusStageImg?.complete && dkLotusStageImg.naturalWidth > 0) {
-    const sw = Math.min(cw * 0.92, 340);
-    const sh = sw * 0.58;
-    c.drawImage(dkLotusStageImg, cx - sw * 0.5, cy - sh * 0.44, sw, sh);
-  }
-
-  const clsId = uiState.playerClass || 0;
-  const skList = CLASS_ARENA_SKILLS[clsId] || CLASS_ARENA_SKILLS[2];
-  const sk = skList[arenaSkillIdx] || skList[2];
-  const cycle = (Math.max(0, tSec - arenaPhaseStartSec) * 0.78) % 1.0; // ~1.28s 시연 루프
-  const heroX = cx - 78;
-  const heroY = cy + 6;
-  const dummies = [
-    { x: cx + 52, y: cy - 18 },
-    { x: cx + 88, y: cy + 6 },
-    { x: cx + 56, y: cy + 26 },
-  ];
-  const impX = cx + 66;
-  const impY = cy + 4;
-
-  // 2. 바닥 레이어: 4단계 명도 반전(Flash-to-Ink) 먹물 그을음 크레이터 & 비취 성역 림
-  if (sk.kind === 'jade') {
-    if (dkJadeRimImg?.complete && dkJadeRimImg.naturalWidth > 0) {
-      const jr = 112 + Math.sin(tSec * 4) * 5;
-      c.save();
-      c.globalAlpha = 0.92;
-      c.drawImage(dkJadeRimImg, heroX - jr * 0.5, heroY - jr * 0.28, jr, jr * 0.58);
-      c.restore();
-    }
-  } else if (cycle > 0.34) {
-    const postP = (cycle - 0.34) / 0.66;
-    const inkAlpha = Math.max(0, 1.0 - postP * 1.05);
-    if (dkInkCraterImg?.complete && dkInkCraterImg.naturalWidth > 0) {
-      const ir = sk.kind.startsWith('ult') ? 168 : 124;
-      c.save();
-      c.globalAlpha = inkAlpha * 0.92;
-      c.drawImage(dkInkCraterImg, impX - ir * 0.5, impY - ir * 0.32, ir, ir * 0.64);
-      c.restore();
-    }
-    if ((sk.kind === 'meteor' || sk.kind === 'ult_meteor') && dkLavaCracksImg?.complete && dkLavaCracksImg.naturalWidth > 0) {
-      const lr = sk.kind.startsWith('ult') ? 142 : 104;
-      c.save();
-      c.globalAlpha = inkAlpha * 0.95;
-      c.drawImage(dkLavaCracksImg, impX - lr * 0.5, impY - lr * 0.32, lr, lr * 0.64);
-      c.restore();
-    }
-  }
-
-  // 3. 시연 캐릭터 (푸른 기운 결계 + 공격 모션)
-  if (cycle < 0.32 && dkJadeRimImg?.complete && dkJadeRimImg.naturalWidth > 0) {
-    c.save();
-    c.filter = 'hue-rotate(55deg) brightness(1.25)';
-    c.globalAlpha = 0.78;
-    c.drawImage(dkJadeRimImg, heroX - 34, heroY - 40, 68, 68);
-    c.restore();
-  }
-  const atkFrame = cycle < 0.38 ? Math.min(2, Math.floor((cycle / 0.38) * 3)) : 0;
-  const hImg = cycle < 0.38
-    ? (heroAnimImages[clsId]?.[4 + atkFrame] || classImages[clsId])
-    : classImages[clsId];
-  if (hImg?.complete && hImg.naturalWidth > 0) {
-    c.save();
-    c.filter = 'drop-shadow(0 6px 8px rgba(0,0,0,0.75))';
-    c.drawImage(hImg, heroX - 33, heroY - 46 - (cycle < 0.35 ? 4 : 0), 66, 66);
-    c.restore();
-  }
-
-  // 4. 방패 목인장 3기 (타격 순간 화이트 실루엣 플래시 & 넉백 흔들림!)
-  const isHitMoment = cycle >= 0.30 && cycle <= 0.48;
-  dummies.forEach((dm, idx) => {
-    if (dkDummyImg?.complete && dkDummyImg.naturalWidth > 0) {
-      const shakeX = isHitMoment ? Math.sin(tSec * 55 + idx) * 3.5 : 0;
-      c.save();
-      if (cycle >= 0.32 && cycle <= 0.41) {
-        c.filter = 'brightness(2.35) contrast(1.15) drop-shadow(0 5px 6px rgba(0,0,0,0.7))';
-      } else {
-        c.filter = 'drop-shadow(0 5px 6px rgba(0,0,0,0.7))';
-      }
-      c.drawImage(dkDummyImg, dm.x - 22 + shakeX, dm.y - 38, 44, 54);
-      c.restore();
-    }
-  });
-
-  // 5. 상층 VFX 시퀀스: 전조/응축(0~0.32) -> 0.15초 극점 섬광(0.32~0.44) -> 수묵 기류/파편 확산(0.40~0.75)
-  if (sk.kind === 'bolt' && cycle < 0.36) {
-    const bp = cycle / 0.36;
-    const prImg = classProjImages[sk.proj] || classProjImages[0];
-    if (prImg?.complete && prImg.naturalWidth > 0) {
-      const px = heroX + (impX - heroX) * bp;
-      const py = heroY - 14 + (impY - heroY) * bp;
-      c.drawImage(prImg, px - 16, py - 16, 32, 32);
-    }
-  } else if ((sk.kind === 'meteor' || sk.kind === 'ult_meteor') && cycle < 0.34) {
-    const fp = cycle / 0.34;
-    const fallY = impY - (1 - fp) * 95;
-    if (hdVfxImages[11]?.complete) {
-      const msz = sk.kind === 'ult_meteor' ? 84 : 62;
-      c.drawImage(hdVfxImages[11], impX - msz * 0.5, fallY - msz * 0.5, msz, msz);
-    }
-  } else if ((sk.kind === 'tempest' || sk.kind === 'ult_tempest') && cycle < 0.34) {
-    // 공허 구체 -> 폭발 직전 작은 씨앗으로 정적 응축(Implosion)!
-    const ip = cycle / 0.34;
-    const seedR = ip < 0.65 ? 26 : Math.max(7, 26 * (1 - (ip - 0.65) / 0.35));
-    c.save();
-    c.beginPath();
-    c.arc(impX, impY - 8, seedR, 0, Math.PI * 2);
-    c.fillStyle = '#09080f';
-    c.fill();
-    c.lineWidth = 2.2;
-    c.strokeStyle = ip < 0.65 ? '#c084fc' : '#67e8f9';
-    c.stroke();
-    c.restore();
-  }
-
-  // 극점 섬광 (단 0.14초만 고휘도 발광 후 즉시 감쇠!)
-  if (cycle >= 0.31 && cycle <= 0.45) {
-    const flashEnv = 1.0 - Math.abs((cycle - 0.37) / 0.08);
-    c.save();
-    c.globalCompositeOperation = 'lighter';
-    c.globalAlpha = Math.max(0, Math.min(0.95, flashEnv));
-    const grad = c.createRadialGradient(impX, impY - 6, 4, impX, impY - 6, sk.kind.startsWith('ult') ? 76 : 52);
-    if (sk.kind.includes('tempest')) {
-      grad.addColorStop(0, '#ffffff');
-      grad.addColorStop(0.45, '#67e8f9');
-      grad.addColorStop(1, 'rgba(14,165,233,0)');
-    } else {
-      grad.addColorStop(0, '#fef9c3');
-      grad.addColorStop(0.45, '#f59e0b');
-      grad.addColorStop(1, 'rgba(220,38,38,0)');
-    }
-    c.fillStyle = grad;
-    c.beginPath();
-    c.arc(impX, impY - 6, sk.kind.startsWith('ult') ? 76 : 52, 0, Math.PI * 2);
-    c.fill();
-    c.restore();
-  }
-
-  // 수묵 청람 소용돌이 리본 회전 소멸
-  if (sk.kind.includes('tempest') && cycle >= 0.36 && cycle <= 0.78 && dkTempestVortexImg?.complete && dkTempestVortexImg.naturalWidth > 0) {
-    const vp = (cycle - 0.36) / 0.42;
-    const vsz = (sk.kind.startsWith('ult') ? 136 : 98) * (0.85 + vp * 0.32);
-    c.save();
-    c.globalAlpha = Math.max(0, 1.0 - vp);
-    c.translate(impX, impY - 4);
-    c.scale(1, 0.58);
-    c.rotate(-vp * 2.6);
-    c.drawImage(dkTempestVortexImg, -vsz * 0.5, -vsz * 0.5, vsz, vsz);
-    c.restore();
-  }
-
-  // 이탤릭 플로팅 데미지 숫자 (먹물 베이스 위에서 선명하게 대비!)
-  if (cycle >= 0.34 && cycle <= 0.82) {
-    const dp = (cycle - 0.34) / 0.48;
-    const baseDmg = Math.max(1250, Math.round((uiState.atk || 120) * (sk.kind.startsWith('ult') ? 5.6 : 2.4) * (arenaPvpMode ? uiState.duelMult : 1.0)));
-    c.save();
-    c.globalAlpha = Math.max(0, 1.0 - dp * 0.95);
-    c.font = "italic 800 13.5px 'Pretendard', sans-serif";
-    c.textAlign = 'center';
-    c.lineWidth = 3;
-    c.strokeStyle = '#12130f';
-    dummies.forEach((dm, i) => {
-      const val = Math.round(baseDmg * (1 + i * 0.07));
-      const yOff = dm.y - 40 - dp * 22;
-      c.fillStyle = sk.kind.startsWith('ult') ? '#fde047' : '#ffffff';
-      c.strokeText(`${val}`, dm.x, yOff);
-      c.fillText(`${val}`, dm.x, yOff);
-    });
-    c.restore();
-  }
-
-  c.restore();
-}
-
-// 1) [영웅 · 도술] 풀사이즈 페이지: [기본 정보 · 스탯] + [도술 연무장 실시간 목인장 시연]
+// 1) [영웅 · 스킬] 풀사이즈 페이지 (수련장 삭제 · 영웅 정보 + 보유 스킬 스펙 + 성장 마일스톤 + 스탯 투자 + 초기화)
 function renderHeroPage(body) {
   const curCls = CLASS_META[uiState.playerClass] || CLASS_META[0];
   const heroName = uiState.playerName || '모험가';
-  const subSegHtml = `
-    <div class="seg-bar" style="grid-template-columns:repeat(2,minmax(0,1fr));">
-      <button type="button" class="juicy-btn ${heroSubTab === 'info' ? 'gold' : 'slate'} sm" data-hero-sub="info">기본 정보 · 스탯</button>
-      <button type="button" class="juicy-btn ${heroSubTab === 'arena' ? 'gold' : 'slate'} sm" data-hero-sub="arena">도술 연무장 (실시간 시연)</button>
-    </div>
-  `;
-
-  if (heroSubTab === 'arena') {
-    const skList = CLASS_ARENA_SKILLS[curCls.id] || CLASS_ARENA_SKILLS[2];
-    const selSk = skList[arenaSkillIdx] || skList[2];
-    body.innerHTML = `
-      ${subSegHtml}
-      <div class="dk-skill-arena-box">
-        <canvas id="skill-arena-canvas"></canvas>
-        <div class="dk-arena-overlay-top">
-          <span class="habby-pill stage" style="font-size:9.5px;">${escHtml(curCls.name)} 전용 도술 시연</span>
-          <button type="button" id="btn-toggle-arena-pve" class="dk-pve-toggle">
-            ● ${arenaPvpMode ? '1:1 보스 결투' : 'PVE (30인 범위)'}
-          </button>
-        </div>
-      </div>
-
-      <div class="bottom-inspector" style="margin-top:0;">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-          <div>
-            <div style="font-size:10px;color:#8ec5c9;font-weight:700;">${escHtml(selSk.tag)}</div>
-            <div style="font-size:15.5px;font-weight:800;color:#f3ead8;margin-top:1px;">${escHtml(selSk.name)}</div>
-          </div>
-          <span class="habby-pill surge-pill">${arenaPvpMode ? '결투 보정 적용' : '다중 타격 보정'}</span>
-        </div>
-        <div style="font-size:11px;color:#d4d0c8;margin-top:5px;line-height:1.35;">
-          ${escHtml(arenaPvpMode ? selSk.pvp : selSk.pve)}
-        </div>
-        <div class="dk-spec-2x2">
-          <div class="dk-spec-cell"><span class="k">사거리</span><span class="v">${escHtml(selSk.range)}</span></div>
-          <div class="dk-spec-cell"><span class="k">재사용 대기</span><span class="v">${escHtml(selSk.cd)}</span></div>
-          <div class="dk-spec-cell"><span class="k">피해 분산</span><span class="v">${arenaPvpMode ? '단일 100% 집중' : '5인+ 점감 보호'}</span></div>
-          <div class="dk-spec-cell"><span class="k">시전 보호</span><span class="v">슈퍼아머 0.7초</span></div>
-        </div>
-      </div>
-
-      <div style="display:flex;flex-direction:column;gap:6px;">
-        <div style="font-size:11.5px;font-weight:700;color:#b8b4ab;">· 보유 도술 목록 (터치 시 연무장 시연 즉시 전환)</div>
-        ${skList.map((s, idx) => `
-          <button type="button" class="stat-up-row" data-arena-sk="${idx}" style="cursor:pointer;text-align:left;border-color:${idx === arenaSkillIdx ? '#f2c45a' : 'rgba(255,255,255,0.12)'};background:${idx === arenaSkillIdx ? 'rgba(62,54,34,0.48)' : 'rgba(36,38,31,0.82)'};">
-            <div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;">
-              <div class="sq-slot ${idx === 2 ? 'rar-SSR' : (idx === 1 ? 'rar-A' : 'rar-B')}" style="width:42px;height:42px;flex-shrink:0;">
-                <img class="slot-art" src="./assets/${idx === 2 ? 'ui_11.png' : `cproj_${s.proj}.png`}" style="width:28px;height:28px;" alt="" />
-              </div>
-              <div style="min-width:0;flex:1;">
-                <div style="font-size:12.5px;font-weight:700;color:#f3ead8;">${escHtml(s.name)}</div>
-                <div style="font-size:10px;color:#a8a49c;">${escHtml(s.tag)} · 대기시간 ${escHtml(s.cd)}</div>
-              </div>
-            </div>
-            <span class="habby-pill ${idx === arenaSkillIdx ? 'stage' : ''}" style="font-size:9.5px;">${idx === arenaSkillIdx ? '시연 중' : '시연 보기'}</span>
-          </button>
-        `).join('')}
-      </div>
-    `;
-
-    body.querySelectorAll('[data-hero-sub]').forEach((b) => {
-      b.addEventListener('click', () => {
-        heroSubTab = b.dataset.heroSub;
-        if (heroSubTab === 'arena') arenaPhaseStartSec = performance.now() * 0.001 - (0.34 / 0.78);
-        playSfx('click');
-        renderFullPage();
-      });
-    });
-    body.querySelector('#btn-toggle-arena-pve')?.addEventListener('click', () => {
-      arenaPvpMode = !arenaPvpMode;
-      arenaPhaseStartSec = performance.now() * 0.001 - (0.34 / 0.78);
-      playSfx('click');
-      renderFullPage();
-    });
-    body.querySelectorAll('[data-arena-sk]').forEach((b) => {
-      b.addEventListener('click', () => {
-        arenaSkillIdx = Number(b.dataset.arenaSk);
-        arenaPhaseStartSec = performance.now() * 0.001 - (0.34 / 0.78);
-        playSfx('click');
-        renderFullPage();
-      });
-    });
-    if (arenaPhaseStartSec === 0) arenaPhaseStartSec = performance.now() * 0.001 - (0.34 / 0.78);
-    drawSkillArenaFrame(performance.now() * 0.001);
-    return;
-  }
+  const skList = CLASS_SKILLS_SPEC[curCls.id] || CLASS_SKILLS_SPEC[2];
 
   body.innerHTML = `
-    ${subSegHtml}
     <div class="paperdoll-stage" style="grid-template-columns: 1fr 132px; padding: 11px 12px;">
       <div style="display:flex;flex-direction:column;gap:5px;min-width:0;">
         <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
@@ -1916,17 +1648,34 @@ function renderHeroPage(body) {
         </div>
       </div>
       <div class="pd-center-hero" style="height:142px;">
-        <img class="pd-pedestal-img" src="./assets/dk_lotus_stage.png?v=9" style="width:132px;height:66px;" alt="" />
+        <img class="pd-pedestal-img" src="./assets/dk_lotus_stage.png?v=9.1" style="width:132px;height:66px;" alt="" />
         <img class="pd-hero-img" src="./assets/class_${curCls.id}.png?v=7" style="width:94px;height:94px;bottom:26px;" alt="" />
       </div>
     </div>
 
-    <div class="stat-up-row" id="card-jump-arena" style="cursor:pointer;border-color:rgba(186,148,232,0.42);">
-      <div style="min-width:0;">
-        <div style="font-size:10px;color:#8ec5c9;font-weight:700;">${escHtml(curCls.awkTag)} · 터치 시 실시간 연무장 시연</div>
-        <div style="font-size:13px;font-weight:800;color:#f2c45a;margin-top:1px;word-break:keep-all;">${escHtml(curCls.awkTitle)}</div>
+    <div id="hero-skill-sec" style="background:rgba(24,26,21,0.88);border:1px solid var(--dk-border);border-radius:12px;padding:9px 11px;display:flex;flex-direction:column;gap:6px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+        <span style="font-size:12.5px;font-weight:700;color:#eae6df;">· 고유 직업 스킬 명세</span>
+        <button type="button" id="btn-toggle-arena-pve" class="dk-pve-toggle">
+          ● ${arenaPvpMode ? '1:1 보스 결투 기준' : '일반 사냥(PVE) 기준'}
+        </button>
       </div>
-      <img src="./assets/dk_ico_skill.png?v=9" style="width:26px;height:26px;object-fit:contain;flex-shrink:0;" alt="" />
+      ${skList.map((s, idx) => `
+        <div class="stat-up-row" style="padding:7px 9px;border-color:${idx === 2 ? 'rgba(242,196,90,0.42)' : 'rgba(255,255,255,0.10)'};">
+          <div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;">
+            <div class="sq-slot ${idx === 2 ? 'rar-SSR' : (idx === 1 ? 'rar-A' : 'rar-B')}" style="width:40px;height:40px;flex-shrink:0;">
+              <img class="slot-art" src="./assets/${idx === 2 ? 'ui_11.png' : `cproj_${s.proj}.png`}" style="width:27px;height:27px;" alt="" />
+            </div>
+            <div style="min-width:0;flex:1;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+                <span style="font-size:12px;font-weight:700;color:#f3ead8;">${escHtml(s.name)}</span>
+                <span style="font-size:9.5px;color:#8ec5c9;flex-shrink:0;">사거리 ${escHtml(s.range)} · 쿨 ${escHtml(s.cd)}</span>
+              </div>
+              <div style="font-size:10px;color:#c8c4bc;margin-top:1px;word-break:keep-all;">${escHtml(arenaPvpMode ? s.pvp : s.pve)}</div>
+            </div>
+          </div>
+        </div>
+      `).join('')}
     </div>
 
     <div style="background:rgba(24,26,21,0.86);border:1px solid var(--dk-border);border-radius:12px;padding:9px 11px;">
@@ -1950,13 +1699,13 @@ function renderHeroPage(body) {
 
     <div style="display:flex;flex-direction:column;gap:6px;">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <span style="font-size:13px;font-weight:700;color:#eae6df;">· 레벨업 내공 투자</span>
+        <span style="font-size:13px;font-weight:700;color:#eae6df;">· 레벨업 스탯 투자</span>
         <span class="habby-pill stage" style="font-size:10.5px;">보유 포인트: ${uiState.statPts} PT</span>
       </div>
       ${[
-        { kind: 0, icon: 'ui_12.png', name: '무력 (STR)', val: uiState.statStr, desc: '본체 공격력 +3.5% · 1:1 결투 +1.5%' },
-        { kind: 1, icon: 'dk_ico_pet.png?v=9',  name: '교감 (BND)', val: uiState.statBnd, desc: '동행 신수 3기 스킬 피해 +3.8%' },
-        { kind: 2, icon: 'ui_9.png',  name: '통찰 (INS)', val: uiState.statIns, desc: '치명타 +0.25% · 고성급 카드운 +0.15%' },
+        { kind: 0, icon: 'ui_12.png', name: '힘 (STR)', val: uiState.statStr, desc: '본체 공격력 +3.5% · 1:1 결투 +1.5%' },
+        { kind: 1, icon: 'dk_ico_pet.png?v=9.1', name: '교감 (BND)', val: uiState.statBnd, desc: '동행 펫 3기 스킬 피해 +3.8%' },
+        { kind: 2, icon: 'ui_9.png', name: '통찰 (INS)', val: uiState.statIns, desc: '치명타 +0.25% · 고성급 카드운 +0.15%' },
       ].map((st) => `
         <div class="stat-up-row">
           <div style="display:flex;align-items:center;gap:8px;min-width:0;">
@@ -1985,17 +1734,8 @@ function renderHeroPage(body) {
     </div>
   `;
 
-  body.querySelectorAll('[data-hero-sub]').forEach((b) => {
-    b.addEventListener('click', () => {
-      heroSubTab = b.dataset.heroSub;
-      if (heroSubTab === 'arena') arenaPhaseStartSec = performance.now() * 0.001 - (0.34 / 0.78);
-      playSfx('click');
-      renderFullPage();
-    });
-  });
-  body.querySelector('#card-jump-arena')?.addEventListener('click', () => {
-    heroSubTab = 'arena';
-    arenaPhaseStartSec = performance.now() * 0.001 - (0.34 / 0.78);
+  body.querySelector('#btn-toggle-arena-pve')?.addEventListener('click', () => {
+    arenaPvpMode = !arenaPvpMode;
     playSfx('click');
     renderFullPage();
   });
@@ -2200,8 +1940,8 @@ function renderPetsDnaPage(body) {
     body.innerHTML = `
       ${topSlotsHtml}
       <div class="dk-shinsu-stage">
-        <img class="dk-shinsu-spotlight" src="./assets/dk_spotlight.png?v=9" alt="" />
-        <img class="dk-shinsu-altar-img" src="./assets/dk_lotus_stage.png?v=9" alt="" />
+        <img class="dk-shinsu-spotlight" src="./assets/dk_spotlight.png?v=9.1" alt="" />
+        <img class="dk-shinsu-altar-img" src="./assets/dk_lotus_stage.png?v=9.1" alt="" />
         <img class="dk-shinsu-pet-actor" src="./assets/pet_${activePet.species}.png?v=7" style="filter:${skinHueFilter};" alt="" />
         <div class="dk-shinsu-hdr-pill">
           <span class="habby-pill stage">[${activePet.grade}] ${escHtml(activePet.name)} · ${activePet.stage}/5성</span>
@@ -2224,8 +1964,8 @@ function renderPetsDnaPage(body) {
 
       <div style="background:var(--dk-card);border:1px solid var(--dk-border);border-radius:12px;padding:9px 10px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-          <span style="font-size:12px;font-weight:700;color:#eae6df;">· 신수 스킨 단상 선택</span>
-          <span style="font-size:10px;color:#8ec5c9;">선택 시 단상 스포트라이트 전환</span>
+          <span style="font-size:12px;font-weight:700;color:#eae6df;">· 펫 스킨 선택</span>
+          <span style="font-size:10px;color:#8ec5c9;">선택 시 조명 연출 전환</span>
         </div>
         <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;">
           ${SKIN_DATA.map((sk) => {
@@ -2243,11 +1983,11 @@ function renderPetsDnaPage(body) {
       </div>
 
       <div class="bottom-inspector">
-        <div style="font-size:12px;font-weight:700;color:#f3ead8;margin-bottom:6px;">· 신수 호칭 각인 (전장 상시 표시)</div>
+        <div style="font-size:12px;font-weight:700;color:#f3ead8;margin-bottom:6px;">· 펫 이름 변경 (전장 상시 표시)</div>
         <div style="display:flex;gap:7px;">
           <input id="inp-pet-rename" class="game-input" maxlength="12" placeholder="새 이름 입력 (최대 12자)" value="${escHtml(activePet.name)}" />
           <button id="btn-rename-pet" class="juicy-btn gem sm">
-            <img class="ico-inline" src="./assets/ui_6.png" alt="" /> 100 각인
+            <img class="ico-inline" src="./assets/ui_6.png" alt="" /> 100 변경
           </button>
         </div>
       </div>
@@ -2509,15 +2249,15 @@ function renderPaperDollGearPage(body) {
         <div style="position:absolute;top:22px;font-size:9.5px;color:#b8b4ab;">
           ATK ${Number(uiState.atk).toLocaleString()} · 결투 x${uiState.duelMult.toFixed(2)}
         </div>
-        <img class="dk-silhouette-img" src="./assets/dk_silhouette.png?v=9" alt="" />
+        <img class="dk-silhouette-img" src="./assets/dk_silhouette.png?v=9.1" alt="" />
       </div>
       <div class="pd-side-col">
         ${renderEquipSlot(1, 'right-side')}
         ${renderEquipSlot(4, 'right-side')}
         <div class="dk-pd-slot-row right-side">
-          <div id="slot-go-shop-chest" class="sq-slot rar-SSR" title="영석 성물함">
-            <span class="slot-tier-tag">성물함</span>
-            <img class="slot-art" src="./assets/dk_ico_shop_gold.png?v=9" alt="" />
+          <div id="slot-go-shop-chest" class="sq-slot rar-SSR" title="장비 보급 상점">
+            <span class="slot-tier-tag">보급함</span>
+            <img class="slot-art" src="./assets/dk_ico_shop_gold.png?v=9.1" alt="" />
             <span class="slot-bot-lvl">${uiState.shop?.pity || 0}/10</span>
           </div>
         </div>
@@ -3637,7 +3377,7 @@ function updateHudAndMonitor(fps, stepMs) {
   if (uiState.charCreated) {
     if (prevGoldVal >= 0 && uiState.gold > prevGoldVal) {
       const diffG = uiState.gold - prevGoldVal;
-      if (diffG >= 15) spawnLootSidePill('./assets/ui_5.png', `엽전 +${diffG.toLocaleString()}`);
+      if (diffG >= 15) spawnLootSidePill('./assets/ui_5.png', `골드 +${diffG.toLocaleString()}`);
     }
     if (prevStonesVal >= 0 && uiState.evoStones > prevStonesVal) {
       spawnLootSidePill('./assets/ui_7.png', `진화의 돌 +${uiState.evoStones - prevStonesVal}`);
@@ -4001,9 +3741,33 @@ function renderBattlefield(tSec, dt) {
     } else if (rt === 3.0) {
       const esRaw = buf[idx + 7];
       const esInt = Math.floor(esRaw + 0.0001);
+      const elem = esInt % 10;
       const syncTier = Math.max(1, Math.floor(esInt / 10));
       const syncGauge = Math.min(1, Math.max(0, (esRaw - esInt) / 0.98));
-      actors.push({ kind: 'pet', slot: buf[idx + 1] | 0, x: buf[idx + 2], y: buf[idx + 3], sid: buf[idx + 4] | 0, stage: buf[idx + 5] | 0, skin: buf[idx + 6] | 0, syncTier, syncGauge });
+      const smRaw = Math.round(buf[idx + 6]);
+      const skin = smRaw % 10;
+      const tens = Math.floor(smRaw / 10) % 10;
+      const faceLeft = (tens & 1) !== 0;
+      const petMoving = (tens & 2) !== 0;
+      const pAnim = Math.floor(smRaw / 100);
+      const petState = Math.floor(pAnim / 10);
+      const petFrame = Math.min(2, pAnim % 10);
+      actors.push({
+        kind: 'pet',
+        slot: buf[idx + 1] | 0,
+        x: buf[idx + 2],
+        y: buf[idx + 3],
+        sid: buf[idx + 4] | 0,
+        stage: buf[idx + 5] | 0,
+        skin,
+        elem,
+        faceLeft,
+        petMoving,
+        petState,
+        petFrame,
+        syncTier,
+        syncGauge,
+      });
       idx += 8;
     } else if (rt === 4.0) {
       const peRaw = Math.round(buf[idx + 4]);
@@ -4096,67 +3860,76 @@ function renderBattlefield(tSec, dt) {
       if (meatImg?.complete) ctx.drawImage(meatImg, z.x - 22, z.y - 22 + Math.sin(tSec * 6 + z.x) * 3, 44, 44);
     } else {
       const d = z.r * 2.06;
-      const fImg = fieldImages[z.kind] || fieldImages[0];
-      if (fImg?.complete) {
+      const fImg = z.kind === 5 ? dkTempestVortexImg : (fieldImages[z.kind] || fieldImages[0]);
+      if (fImg?.complete && fImg.naturalWidth > 0) {
         ctx.save();
-        // 내부 채움 불투명도를 14%로 억제하여 장판 안쪽 시야 86% 확보!
-        ctx.globalAlpha = Math.min(0.16, 0.08 + z.ttl * 0.06);
+        // 내부 채움 불투명도를 14% 이하로 억제하고 2.5D 지면 원근(0.72)을 적용해 바닥 시야 86%+ 확보!
+        ctx.globalAlpha = Math.min(0.14, 0.06 + z.ttl * 0.05);
         ctx.translate(z.x, z.y);
+        ctx.scale(1, 0.72);
         if (z.kind === 0 || z.kind === 4 || z.kind === 5) ctx.rotate(tSec * (z.kind === 4 ? -1.4 : 0.6));
         ctx.drawImage(fImg, -d * 0.5, -d * 0.5, d, d);
         ctx.restore();
       }
       if (dkJadeRimImg?.complete && dkJadeRimImg.naturalWidth > 0) {
         ctx.save();
-        ctx.globalAlpha = Math.min(0.92, 0.45 + z.ttl * 0.35);
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = Math.min(0.36, 0.16 + z.ttl * 0.14);
         ctx.filter = zoneRimFilter[z.kind] || 'none';
-        ctx.drawImage(dkJadeRimImg, z.x - d * 0.5, z.y - d * 0.5, d, d);
+        ctx.translate(z.x, z.y);
+        ctx.scale(1, 0.72);
+        ctx.drawImage(dkJadeRimImg, -d * 0.5, -d * 0.5, d, d);
         ctx.filter = 'none';
         ctx.restore();
       }
     }
   }
 
-  // [v9.0] 3) 보스 & 현상금 엘리트 패턴 예고(Telegraph): 2px 고명도 코랄-화이트 고정 외곽선 + 내장형 면적 차오름 타이머!
+  // [v9.1] 3) 보스 & 현상금 엘리트 패턴 예고(Telegraph): 100% 핸드페인팅 마법 예고 림 & 방향성 레인 스프라이트 (코딩 도형 0%!)
   for (const tg of telegraphs) {
-    const pFill = Math.max(0.04, Math.min(1.0, tg.prog));
+    const pFill = Math.max(0.06, Math.min(1.0, tg.prog));
     if (tg.kind === 0) {
       const dOuter = tg.r * 2.08;
-      ctx.save();
-      ctx.translate(tg.x, tg.y);
-      // 내장형 원형 차오름 면적 (0% -> 100%)
-      ctx.beginPath();
-      ctx.arc(0, 0, (dOuter * 0.46) * pFill, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(244, 68, 78, ${(0.16 + pFill * 0.18).toFixed(3)})`;
-      ctx.fill();
-      // 2px 고명도 코랄-화이트 고정 외곽선 스프라이트
       if (dkTelegraphRimImg?.complete && dkTelegraphRimImg.naturalWidth > 0) {
+        ctx.save();
+        ctx.translate(tg.x, tg.y);
+        // 내장형 차오름 예고 원반 (0% -> 100% 팽창 스프라이트)
+        const dInner = dOuter * (0.20 + pFill * 0.80);
+        ctx.globalAlpha = 0.24 + pFill * 0.44;
+        ctx.drawImage(dkTelegraphRimImg, -dInner * 0.5, -dInner * 0.5, dInner, dInner);
+        // 바깥 고정 경계 림 스프라이트
         ctx.globalAlpha = 0.94;
         ctx.drawImage(dkTelegraphRimImg, -dOuter * 0.5, -dOuter * 0.5, dOuter, dOuter);
-      } else {
-        ctx.lineWidth = 2.5;
-        ctx.strokeStyle = '#ffd8d2';
-        ctx.beginPath();
-        ctx.arc(0, 0, tg.r, 0, Math.PI * 2);
-        ctx.stroke();
+        if (shopImages[0]?.complete && shopImages[0].naturalWidth > 0) {
+          const coreSz = Math.min(64, dOuter * 0.32);
+          ctx.globalAlpha = 0.35 + pFill * 0.45;
+          ctx.drawImage(shopImages[0], -coreSz * 0.5, -coreSz * 0.5, coreSz, coreSz);
+        }
+        ctx.restore();
       }
-      ctx.restore();
     } else {
       const ang = Math.atan2(tg.dy, tg.dx);
-      const h = tg.r * 1.9;
-      ctx.save();
-      ctx.translate(tg.x, tg.y);
-      ctx.rotate(ang);
-      // 전체 레인 바탕(투명도 90%) + 진행 방향으로 차오르는 레드 차징 면적
-      ctx.fillStyle = 'rgba(244, 68, 78, 0.10)';
-      ctx.fillRect(0, -h * 0.5, tg.len, h);
-      ctx.fillStyle = `rgba(248, 88, 92, ${(0.22 + pFill * 0.18).toFixed(3)})`;
-      ctx.fillRect(0, -h * 0.5, tg.len * pFill, h);
-      // 2px 고명도 코랄-화이트 칼선 테두리
-      ctx.lineWidth = 2.4;
-      ctx.strokeStyle = '#ffd8d2';
-      ctx.strokeRect(0, -h * 0.5, tg.len, h);
-      ctx.restore();
+      const h = tg.r * 2.05;
+      if (dkTelegraphLaneImg?.complete && dkTelegraphLaneImg.naturalWidth > 0) {
+        const lw = dkTelegraphLaneImg.naturalWidth;
+        const lh = dkTelegraphLaneImg.naturalHeight;
+        ctx.save();
+        ctx.translate(tg.x, tg.y);
+        ctx.rotate(ang);
+        // 바깥 고정 방향성 예고 레인 프레임
+        ctx.globalAlpha = 0.56;
+        ctx.drawImage(dkTelegraphLaneImg, 0, -h * 0.5, tg.len, h);
+        // 진행 방향으로 차오르는 레인 게이지 (소스 클리핑 스프라이트!)
+        const srcW = Math.max(4, Math.round(lw * pFill));
+        ctx.globalAlpha = 0.62 + pFill * 0.36;
+        ctx.drawImage(dkTelegraphLaneImg, 0, 0, srcW, lh, 0, -h * 0.48, tg.len * pFill, h * 0.96);
+        if (shopImages[1]?.complete && shopImages[1].naturalWidth > 0) {
+          const chSz = Math.min(h * 0.72, 54);
+          ctx.globalAlpha = 0.65 + Math.sin(tSec * 14) * 0.2;
+          ctx.drawImage(shopImages[1], Math.min(tg.len - chSz, tg.len * pFill * 0.65), -chSz * 0.5, chSz, chSz);
+        }
+        ctx.restore();
+      }
     }
   }
 
@@ -4176,6 +3949,15 @@ function renderBattlefield(tSec, dt) {
     [16, uiImages[11]],
   ];
 
+  const drawActorShadow = (sx, sy, sw, sh, hopPx, baseA = 0.52) => {
+    if (!actorShadowImg?.complete || !actorShadowImg.naturalWidth) return;
+    const sc = Math.max(0.62, 1.0 - Math.max(0, hopPx) * 0.022);
+    ctx.save();
+    ctx.globalAlpha = Math.max(0.18, baseA - Math.max(0, hopPx) * 0.014);
+    ctx.drawImage(actorShadowImg, sx - sw * sc * 0.5, sy - sh * sc * 0.5, sw * sc, sh * sc);
+    ctx.restore();
+  };
+
   for (const act of actors) {
     if (act.kind === 'enemy') {
       const hitFlash = (act.bf % 10) >= 1;
@@ -4190,13 +3972,17 @@ function renderBattlefield(tSec, dt) {
       // [v8.0] 보스 크기 일반 몬스터(52) 대비 정확히 10배(520 / 월드보스 560) 초거대화!
       const sz = isBoss ? (mode === 3 ? 560 : 520) : (eliteKind === 1 ? 84 : (eliteKind === 2 ? 74 : 52));
 
-      if ((isBoss || eliteKind > 0) && fieldImages[5]?.complete && eState !== 5) {
+      if (eState !== 5) {
+        drawActorShadow(act.x, act.y + sz * 0.36, sz * 0.76, sz * 0.28, 0, isBoss ? 0.62 : 0.48);
+      }
+
+      if ((isBoss || eliteKind > 0) && dkTelegraphRimImg?.complete && dkTelegraphRimImg.naturalWidth > 0 && eState !== 5) {
         ctx.save();
-        ctx.globalAlpha = isBoss ? 0.62 : 0.42;
-        const ringW = isBoss ? 420 : 74;
-        const ringH = isBoss ? 156 : 30;
+        ctx.globalAlpha = isBoss ? 0.36 : 0.28;
+        const ringW = isBoss ? 410 : 72;
+        const ringH = isBoss ? 152 : 28;
         const ringY = isBoss ? act.y + sz * 0.34 - ringH * 0.5 : act.y + 8;
-        ctx.drawImage(fieldImages[5], act.x - ringW * 0.5, ringY, ringW, ringH);
+        ctx.drawImage(dkTelegraphRimImg, act.x - ringW * 0.5, ringY, ringW, ringH);
         ctx.restore();
       }
 
@@ -4314,41 +4100,98 @@ function renderBattlefield(tSec, dt) {
         }
       }
     } else if (act.kind === 'pet') {
-      const dxP = act.x - px, dyP = act.y - py;
-      const distP = Math.hypot(dxP, dyP);
-      const rawRx = distP > 1 && distP < 88 ? px + (dxP / distP) * 88 : act.x;
-      const rawRy = distP > 1 && distP < 88 ? py + (dyP / distP) * 88 : act.y;
-      const rx = Math.max(leftW + 40, Math.min(leftW + viewW - 40, rawRx));
-      const ry = Math.max(topW + 96, Math.min(topW + viewH - 58, rawRy));
-      const petStep = Math.floor(tSec * 8.5 + act.slot * 1.7) % 3;
-      const bounce = [0, 6, 2.5][petStep];
+      const rx = Math.max(leftW + 40, Math.min(leftW + viewW - 40, act.x));
+      const ry = Math.max(topW + 96, Math.min(topW + viewH - 58, act.y));
       const sz = 48 + act.stage * 2.2 + (act.syncTier - 1) * (isHumbleZone ? 1.2 : 2.5);
+      const pDir = act.faceLeft ? -1 : 1;
 
-      if ((act.skin > 0 || (!isHumbleZone && act.syncTier >= 4)) && fieldImages[5]?.complete) {
+      // [v9.1] 동행 펫 지면 착지 그림자 + 4상태(보행·공격돌진·스킬시전·피격움찔·대기호흡) 자연 모션!
+      let offX = 0, hopY = 0, rot = 0, scX = 1, scY = 1, petFxIdx = -1, hitGlow = false;
+      if (act.petState === 1) {
+        // 3프레임 전방 돌진 공격 모션 (준비 웅크림 -> 날카로운 돌진 타격 -> 착지)
+        offX = [-5, 15, 5][act.petFrame] * pDir;
+        hopY = [0, 5.5, 1.5][act.petFrame];
+        rot = [-0.14, 0.22, 0.06][act.petFrame] * pDir;
+        scX = [0.92, 1.20, 1.05][act.petFrame];
+        scY = [1.08, 0.88, 0.97][act.petFrame];
+        petFxIdx = [0, 1, -1][act.petFrame];
+      } else if (act.petState === 2) {
+        // 3프레임 광역 스킬 발현 모션 (기운 응축 -> 점프 파동 방출 -> 안착)
+        hopY = [0, 9.5, 3.0][act.petFrame];
+        rot = [0.0, -0.08, 0.0][act.petFrame] * pDir;
+        scX = [1.14, 1.16, 1.03][act.petFrame];
+        scY = [0.86, 1.16, 0.97][act.petFrame];
+        if (act.petFrame === 1) petFxIdx = 3;
+      } else if (act.petState === 3) {
+        // 3프레임 피격 리액션 모션 (뒤로 밀림 + 경직 흔들림 + 피격 플래시)
+        offX = [-9, -5, -2][act.petFrame] * pDir;
+        hopY = [2, 0, 0][act.petFrame];
+        rot = [-0.24, 0.14, -0.05][act.petFrame] * pDir;
+        scX = [0.88, 1.16, 1.03][act.petFrame];
+        scY = [1.14, 0.82, 0.97][act.petFrame];
+        petFxIdx = 4 + act.petFrame;
+        hitGlow = act.petFrame === 0;
+      } else if (act.petMoving) {
+        // 지면을 실제로 딛고 달리는 좌·우 교차 보행 스텝 (발이 매 스텝 땅에 착지!)
+        const stride = Math.sin(tSec * 12.8 + act.slot * 2.1);
+        const absS = Math.abs(stride);
+        hopY = absS * 5.2;
+        rot = stride * 0.11;
+        scX = 1.05 - absS * 0.07;
+        scY = 0.95 + absS * 0.08;
+      } else {
+        // 정지 상태: 공중에 뜨지 않고 지면에 발을 붙인 채 차분한 호흡만 수행!
+        const breath = Math.sin(tSec * 3.8 + act.slot * 1.4);
+        hopY = 0;
+        scX = 1.0 + breath * 0.028;
+        scY = 1.0 - breath * 0.028;
+      }
+
+      // 1) 발밑 지면 접촉 그림자 (점프/스텝 높이에 반비례하여 자연스럽게 축소·연해짐!)
+      drawActorShadow(rx + offX * 0.6, ry + sz * 0.34, sz * 0.78, sz * 0.30, hopY, 0.54);
+
+      if ((act.skin > 0 || (!isHumbleZone && act.syncTier >= 4)) && dkJadeRimImg?.complete && dkJadeRimImg.naturalWidth > 0) {
         ctx.save();
-        ctx.globalAlpha = isHumbleZone ? 0.35 : 0.68;
-        ctx.drawImage(fieldImages[5], rx - 26, ry + 5, 52, 22);
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = isHumbleZone ? 0.20 : 0.30;
+        ctx.drawImage(dkJadeRimImg, rx + offX * 0.5 - 26, ry + 10, 52, 20);
+        ctx.restore();
+      }
+
+      // 보행 시 발밑 잔먼지 모션
+      if (act.petMoving && act.petState === 0 && Math.floor(tSec * 8 + act.slot) % 3 === 0 && mobFxImages[8]?.complete) {
+        ctx.save();
+        ctx.globalAlpha = 0.36;
+        ctx.drawImage(mobFxImages[8], rx - pDir * 18 - 12, ry + sz * 0.16, 24, 24);
         ctx.restore();
       }
 
       ctx.save();
-      ctx.translate(rx, ry - bounce);
-      ctx.scale(rx < px ? 1 : -1, 1);
+      ctx.translate(rx + offX, ry - hopY);
+      ctx.rotate(rot);
+      ctx.scale(-pDir * scX, scY); // pet_*.png 기본 시선 좌측 기준: pDir=+1(우측 이동/조준)일 때 좌우 반전!
       const pImg = petImages[act.sid];
       if (pImg?.complete) {
-        ctx.filter = 'drop-shadow(0 6px 4px rgba(0,0,0,0.5))';
+        ctx.filter = hitGlow ? 'brightness(2.1) contrast(1.15)' : 'none';
         ctx.drawImage(pImg, -sz * 0.5, -sz * 0.5, sz, sz);
         ctx.filter = 'none';
       }
       ctx.restore();
 
-      if (act.skin === 1 && dnaImages[17]?.complete) {
-        ctx.drawImage(dnaImages[17], rx - 11, ry - sz * 0.5 - bounce - 10, 22, 22);
+      // 공격 타격 발톱 / 스킬 발광 / 피격 별 오버레이 스프라이트!
+      if (petFxIdx >= 0 && mobFxImages[petFxIdx]?.complete) {
+        const fxX = act.petState === 1 ? rx + offX + pDir * (sz * 0.36) : rx + offX;
+        const fxY = ry - hopY - sz * 0.12;
+        ctx.drawImage(mobFxImages[petFxIdx], fxX - 19, fxY - 19, 38, 38);
       }
 
-      // 동행 펫 인런 각성 게이지 바 (kit_4/kit_5 스프라이트 게이지 + 1~5단 표시!)
+      if (act.skin === 1 && dnaImages[17]?.complete) {
+        ctx.drawImage(dnaImages[17], rx + offX - 11, ry - sz * 0.5 - hopY - 10, 22, 22);
+      }
+
+      // 동행 펫 인런 각성 게이지 바 (지면 고정 위치)
       const gaugeFill = act.syncTier >= 5 ? 1.0 : act.syncGauge;
-      drawSpriteHpBar(rx, ry + 20, 38, 7, gaugeFill, true);
+      drawSpriteHpBar(rx, ry + 23, 38, 7, gaugeFill, true);
 
       const petObj = uiState?.activePets?.[act.slot];
       const specName = uiState?.catalog?.[act.sid]?.name;
@@ -4361,8 +4204,8 @@ function renderBattlefield(tSec, dt) {
         const isRenamed = specName && petObj.name !== specName;
         ctx.fillStyle = act.syncTier >= 5 ? '#fde047' : (isRenamed ? '#f472b6' : '#bae6fd');
         const lbl = isRenamed ? `${petObj.name}·${act.syncTier}단` : `각성${act.syncTier}단`;
-        ctx.strokeText(lbl, rx, ry + 36);
-        ctx.fillText(lbl, rx, ry + 36);
+        ctx.strokeText(lbl, rx, ry + 38);
+        ctx.fillText(lbl, rx, ry + 38);
         ctx.restore();
       }
     } else if (act.kind === 'hero') {
@@ -4401,9 +4244,11 @@ function renderBattlefield(tSec, dt) {
         hHop = [1, 6, 2][runStep];
         hRot = [-0.06, 0.0, 0.06][runStep] * pFace;
       } else {
-        // 대기 호흡
-        hHop = Math.sin(tSec * 4.5) * 1.5;
+        // 대기 호흡 (발은 지면에 고정!)
+        hHop = 0;
       }
+
+      drawActorShadow(px, py + 29, 64, 24, hHop, 0.58);
 
       const eqGrade = uiState?.equipAuraGrade || 0;
       const fullSet = (uiState?.fullSetId ?? -1) >= 0;
@@ -4576,277 +4421,242 @@ function renderBattlefield(tSec, dt) {
     }
   }
 
-  ctx.save();
-  ctx.globalCompositeOperation = 'lighter';
-  const haloImg = isHumbleZone ? null : hdVfxImages[14];
-  const sparkImg = hdVfxImages[13];
+  // ===== [v9.1] 6프레임 연속 시퀀스 스킬 플립북 렌더링 엔진 (도입 응축 -> 극점 섬광 발현 -> 팽창 확산 -> 잔향 소멸!) =====
+  // 정지 이미지 1장을 단순 진열·확대하던 기존 방식을 전면 폐기하고, 6단계 형태 변이 플립북을 60fps 크로스 블렌딩으로 재생합니다.
+  const drawLivingFlipbook = (
+    stripImg,
+    rawProg,
+    cx,
+    cy,
+    baseW,
+    baseH,
+    rotRad = 0,
+    opacity = 1.0,
+    cellW = 256,
+    cellH = 256,
+    anchorY = 0.5,
+  ) => {
+    if (!stripImg?.complete || !stripImg.naturalWidth) return;
+    const p = Math.max(0, Math.min(0.999, rawProg));
+    // 도입부(0~0.20: Frame 0->1.5 응축) -> 발현부(0.20~0.55: Frame 1.5->3.6 급속 섬광·팽창) -> 종료부(0.55~1.0: Frame 3.6->5.0 확산·연기 소멸)
+    let fPos;
+    let dynScale;
+    if (p < 0.20) {
+      const u = p / 0.20;
+      fPos = u * 1.55;
+      dynScale = 0.86 - u * 0.08;
+    } else if (p < 0.56) {
+      const u = (p - 0.20) / 0.36;
+      const easeOut = 1.0 - Math.pow(1.0 - u, 2.4);
+      fPos = 1.55 + easeOut * 2.15;
+      dynScale = 0.78 + easeOut * 0.36;
+    } else {
+      const u = (p - 0.56) / 0.44;
+      fPos = 3.70 + u * 1.30;
+      dynScale = 1.14 + u * 0.14;
+    }
+    const f0 = Math.min(5, Math.floor(fPos));
+    const f1 = Math.min(5, f0 + 1);
+    const frac = fPos - f0;
+    const w = baseW * dynScale;
+    const h = baseH * dynScale;
+    const fadeTail = p > 0.78 ? Math.max(0, 1.0 - (p - 0.78) / 0.22) : 1.0;
+    const finalAlpha = Math.max(0, Math.min(1, opacity * fadeTail));
+    if (finalAlpha <= 0.01) return;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (rotRad !== 0) ctx.rotate(rotRad);
+    // 도입·발현 프레임(0~3)은 선명한 발광(lighter), 확산·연기 소멸 프레임(4~5)은 풍부한 수묵·연기 질감(source-over)으로 자연 전환!
+    if (f0 < 4) {
+      ctx.globalCompositeOperation = 'lighter';
+    } else {
+      ctx.globalCompositeOperation = 'source-over';
+    }
+    if (f0 === f1 || frac < 0.02) {
+      ctx.globalAlpha = finalAlpha;
+      ctx.drawImage(stripImg, f0 * cellW, 0, cellW, cellH, -w * 0.5, -h * anchorY, w, h);
+    } else {
+      ctx.globalAlpha = finalAlpha * (1.0 - frac);
+      ctx.drawImage(stripImg, f0 * cellW, 0, cellW, cellH, -w * 0.5, -h * anchorY, w, h);
+      if (f1 >= 4) ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = finalAlpha * frac;
+      ctx.drawImage(stripImg, f1 * cellW, 0, cellW, cellH, -w * 0.5, -h * anchorY, w, h);
+    }
+    ctx.restore();
+  };
+
+  const elemFlipbookMap = [
+    vfxSeqChiImg,      // 0: Physical
+    vfxSeqWaterImg,    // 1: Water
+    vfxSeqThunderImg,  // 2: Lightning
+    vfxSeqEmeraldImg,  // 3: Poison
+    vfxSeqFireImg,     // 4: Fire
+    vfxSeqIceImg,      // 5: Cold
+    vfxSeqVoidImg,     // 6: Gravity/Void
+  ];
 
   for (const fx of vfxs) {
-    const rawAlpha = Math.min(1, (fx.ea % 10) + (isHumbleZone ? 0.02 : 0.10)) * (isHumbleZone ? 0.72 : 0.88);
+    const elemId = Math.floor(fx.ea / 10) % 7;
     const prog = 1.0 - Math.min(1, fx.ea % 10);
-    // [v9.0 Flash-to-Ink 곡선] 폭발성 광역기는 초반 0.18 구간만 고휘도 발광하고 이후 눈부심을 즉시 걷어내 먹물 크레이터·캐릭터 대비를 살림!
-    const isBurstKind = fx.kind === 1 || fx.kind === 4 || fx.kind === 5 || fx.kind === 8 || fx.kind === 10;
-    const alpha = isBurstKind && prog > 0.20 ? rawAlpha * Math.max(0.18, 1.0 - (prog - 0.20) * 1.45) : rawAlpha;
-    ctx.save();
-    ctx.globalAlpha = alpha;
+    const baseOp = isHumbleZone ? 0.84 : 0.96;
 
     if (fx.kind === 0) {
+      // 연쇄 전격: 아크 광선 + 피격 지점 6프레임 전격 플립북 폭발!
       const bolt = hdVfxImages[12] || vfxImages[8];
       if (bolt?.complete) {
         const dx = fx.x2 - fx.x1, dy = fx.y2 - fx.y1;
         const lenBolt = Math.max(24, Math.hypot(dx, dy));
-        const bh = isHumbleZone ? 38 : 66;
+        const bh = isHumbleZone ? 36 : 58;
         ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = Math.max(0, (1.0 - prog) * 0.9);
         ctx.translate(fx.x1, fx.y1);
         ctx.rotate(Math.atan2(dy, dx));
         ctx.drawImage(bolt, 0, -bh * 0.5, lenBolt, bh);
         ctx.restore();
-        if (!isHumbleZone && sparkImg?.complete) {
-          ctx.drawImage(sparkImg, fx.x2 - 26, fx.y2 - 26, 52, 52);
-        }
       }
+      drawLivingFlipbook(vfxSeqThunderImg, prog, fx.x2, fx.y2, isHumbleZone ? 68 : 96, isHumbleZone ? 68 : 96, 0, baseOp);
     } else if (fx.kind === 1) {
-      if (!isHumbleZone && alpha > 0.78) shakeMag = Math.max(shakeMag, 5.0);
-      const d = fx.r * (1.48 + prog * 0.68);
-      if (prog < 0.18 && haloImg?.complete) {
-        ctx.save();
-        ctx.globalAlpha = alpha * 0.42;
-        const hd = d * 1.18;
-        ctx.drawImage(haloImg, fx.x1 - hd * 0.5, fx.y1 - hd * 0.5, hd, hd);
-        ctx.restore();
-      }
-      const fireCore = hdVfxImages[2] || vfxImages[9];
-      if (fireCore?.complete) {
-        ctx.translate(fx.x1, fx.y1);
-        ctx.rotate(prog * 1.4);
-        ctx.drawImage(fireCore, -d * 0.5, -d * 0.5, d, d);
-      }
+      // 원소/화염 폭발: 원소별 6프레임 플립북 (응축 -> 섬광 -> 화염구 팽창 -> 연기 링 소멸)
+      if (!isHumbleZone && prog < 0.25) shakeMag = Math.max(shakeMag, 4.5);
+      const d = Math.max(84, fx.r * 2.05);
+      const sheet = elemFlipbookMap[elemId] || vfxSeqFireImg;
+      drawLivingFlipbook(sheet, prog, fx.x1, fx.y1, d, d, 0, baseOp);
     } else if (fx.kind === 2) {
+      // 관통 레이저 빔 + 시작/종점 플립북 파열
       const beam = hdVfxImages[8] || vfxImages[10];
       if (beam?.complete) {
         const dx = fx.x2 - fx.x1, dy = fx.y2 - fx.y1;
         const dist = Math.max(48, Math.hypot(dx, dy));
-        const bh = Math.max(isHumbleZone ? 32 : 52, fx.r * 3.2);
+        const bh = Math.max(isHumbleZone ? 30 : 48, fx.r * 2.6) * (prog < 0.25 ? 0.6 + prog * 1.6 : Math.max(0.2, 1.15 - prog * 0.9));
         ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = Math.max(0, (1.0 - prog * 0.85) * 0.88);
         ctx.translate(fx.x1, fx.y1);
         ctx.rotate(Math.atan2(dy, dx));
-        if (!isHumbleZone) {
-          ctx.globalAlpha = alpha * 0.55;
-          ctx.drawImage(beam, 0, -bh * 0.75, dist, bh * 1.5);
-        }
-        ctx.globalAlpha = alpha;
-        ctx.drawImage(beam, 0, -bh * 0.42, dist, bh * 0.84);
+        ctx.drawImage(beam, 0, -bh * 0.5, dist, bh);
         ctx.restore();
-        if (!isHumbleZone && sparkImg?.complete) {
-          ctx.drawImage(sparkImg, fx.x1 - 38, fx.y1 - 38, 76, 76);
-        }
       }
+      drawLivingFlipbook(elemFlipbookMap[elemId] || vfxSeqVoidImg, prog, fx.x1, fx.y1, 86, 86, 0, baseOp * 0.85);
     } else if (fx.kind === 3) {
-      const xSlash = hdVfxImages[10] || vfxImages[11];
-      const d = fx.r * (1.9 + prog * 0.45);
-      if (haloImg?.complete) ctx.drawImage(haloImg, fx.x1 - d * 0.55, fx.y1 - d * 0.55, d * 1.1, d * 1.1);
-      if (xSlash?.complete) ctx.drawImage(xSlash, fx.x1 - d * 0.5, fx.y1 - d * 0.5, d, d);
+      // 검기 교차 참격 6프레임 플립북
+      const d = Math.max(96, fx.r * 2.15);
+      drawLivingFlipbook(vfxSeqSlashImg, prog, fx.x1, fx.y1, d, d, 0, baseOp);
     } else if (fx.kind === 4) {
-      if (!isHumbleZone && alpha > 0.80) shakeMag = Math.max(shakeMag, 5.5);
-      const pw = Math.max(isHumbleZone ? 78 : 120, fx.r * 1.6);
-      const ph = pw * 1.85;
-      if (prog < 0.28 && haloImg?.complete) {
-        const rw = pw * (0.9 + prog * 0.6);
-        ctx.drawImage(haloImg, fx.x1 - rw * 0.5, fx.y1 - rw * 0.28, rw, rw * 0.56);
-      }
-      if (hdVfxImages[1]?.complete) {
-        ctx.drawImage(hdVfxImages[1], fx.x1 - pw * 0.5, fx.y1 - ph * 0.84, pw, ph);
-      }
+      // [v9.1] 천공 낙뢰 강타: 상단 천공 포털 링에서 내려와 지면에 꽂히는 완결형 6프레임 수직 낙뢰 플립북 (윗동 칼단면 0%!)
+      if (!isHumbleZone && prog > 0.18 && prog < 0.45) shakeMag = Math.max(shakeMag, 5.5);
+      const pw = Math.max(isHumbleZone ? 110 : 156, fx.r * 1.95);
+      const ph = pw * 1.5;
+      drawLivingFlipbook(vfxSeqSkyboltImg, prog, fx.x1, fx.y1, pw, ph, 0, baseOp, 256, 384, 0.84);
     } else if (fx.kind === 5) {
-      const d = fx.r * (1.75 + prog * 0.55);
-      if (dkTempestVortexImg?.complete && dkTempestVortexImg.naturalWidth > 0) {
-        ctx.save();
-        ctx.translate(fx.x1, fx.y1);
-        ctx.rotate(-prog * 2.2);
-        ctx.drawImage(dkTempestVortexImg, -d * 0.52, -d * 0.52, d * 1.04, d * 1.04);
-        ctx.restore();
-      } else if (hdVfxImages[3]?.complete) {
-        ctx.drawImage(hdVfxImages[3], fx.x1 - d * 0.5, fx.y1 - d * 0.5, d, d);
-      }
+      // 에메랄드 독풍 / 서리 소용돌이 6프레임 플립북
+      const d = Math.max(96, fx.r * 2.1);
+      const sheet = elemId === 5 ? vfxSeqIceImg : vfxSeqEmeraldImg;
+      drawLivingFlipbook(sheet, prog, fx.x1, fx.y1, d, d, 0, baseOp);
     } else if (fx.kind === 6) {
-      const d = fx.r * (1.7 + prog * 0.6);
-      if (hdVfxImages[4]?.complete) {
-        ctx.translate(fx.x1, fx.y1);
-        ctx.rotate(-prog * 0.9);
-        ctx.drawImage(hdVfxImages[4], -d * 0.5, -d * 0.5, d, d);
-      }
+      // 빙하 결정 파열 6프레임 플립북
+      const d = Math.max(98, fx.r * 2.15);
+      drawLivingFlipbook(vfxSeqIceImg, prog, fx.x1, fx.y1, d, d, 0, baseOp);
     } else if (fx.kind === 7) {
-      // [v9.0] 공허 특이점: 초반 수축(Implosion) 정적 -> 수묵 청람 폭풍 해방!
-      if (prog < 0.26) {
-        const shrinkR = Math.max(10, fx.r * (1.0 - (prog / 0.26) * 0.72));
-        ctx.globalCompositeOperation = 'source-over';
-        ctx.beginPath();
-        ctx.arc(fx.x1, fx.y1, shrinkR, 0, Math.PI * 2);
-        ctx.fillStyle = '#09070f';
-        ctx.fill();
-        ctx.lineWidth = 2.6;
-        ctx.strokeStyle = prog < 0.16 ? '#c084fc' : '#67e8f9';
-        ctx.stroke();
-      } else if (dkTempestVortexImg?.complete && dkTempestVortexImg.naturalWidth > 0) {
-        const ep = (prog - 0.26) / 0.74;
-        const d = fx.r * (1.35 + ep * 0.85);
-        ctx.translate(fx.x1, fx.y1);
-        ctx.rotate(-ep * 3.2);
-        ctx.drawImage(dkTempestVortexImg, -d * 0.5, -d * 0.5, d, d);
-      } else if (hdVfxImages[5]?.complete) {
-        const d = fx.r * (1.95 - prog * 0.25);
-        ctx.translate(fx.x1, fx.y1);
-        ctx.rotate(tSec * 4.2);
-        ctx.drawImage(hdVfxImages[5], -d * 0.5, -d * 0.5, d, d);
-      }
+      // 중력 특이점 6프레임 플립북 (초반 암흑 수축 -> 초신성 섬광 -> 청보라 폭풍 확산 -> 성운 소멸! 코딩 원형 0%!)
+      const d = Math.max(116, fx.r * 2.2);
+      drawLivingFlipbook(vfxSeqVoidImg, prog, fx.x1, fx.y1, d, d, 0, baseOp);
     } else if (fx.kind === 8) {
-      const d = fx.r * (1.5 + prog * 0.75);
-      const sp8 = fx.x2 > 0.5 ? hdVfxImages[7] : hdVfxImages[6];
-      if (haloImg?.complete) ctx.drawImage(haloImg, fx.x1 - d * 0.58, fx.y1 - d * 0.58, d * 1.16, d * 1.16);
-      if (sp8?.complete) ctx.drawImage(sp8, fx.x1 - d * 0.5, fx.y1 - d * 0.5, d, d);
+      // 무도사 황금 투기 파열 vs 음유시인 공명 폭풍 6프레임 플립북
+      const d = Math.max(108, fx.r * 2.1);
+      const sheet = fx.x2 > 0.5 ? vfxSeqEmeraldImg : vfxSeqChiImg;
+      drawLivingFlipbook(sheet, prog, fx.x1, fx.y1, d, d, 0, baseOp);
     } else if (fx.kind === 9) {
-      const d = fx.r * (1.65 + prog * 0.55);
-      if (haloImg?.complete) ctx.drawImage(haloImg, fx.x1 - d * 0.55, fx.y1 - d * 0.35, d * 1.1, d * 0.7);
-      if (hdVfxImages[0]?.complete) ctx.drawImage(hdVfxImages[0], fx.x1 - d * 0.5, fx.y1 - d * 0.55, d, d);
+      // 심해 해일 소용돌이 6프레임 플립북
+      const d = Math.max(115, fx.r * 2.15);
+      drawLivingFlipbook(vfxSeqWaterImg, prog, fx.x1, fx.y1, d, d, 0, baseOp);
     } else if (fx.kind === 10) {
-      const d = fx.r * 1.65;
-      const fallOffset = (1.0 - prog) * (isHumbleZone ? 95 : 145);
-      if (hdVfxImages[11]?.complete) {
-        ctx.drawImage(hdVfxImages[11], fx.x1 - d * 0.5 + fallOffset * 0.65, fx.y1 - d * 0.5 - fallOffset, d, d);
-      }
-      if (prog > 0.45 && haloImg?.complete) {
-        const bd = fx.r * (0.9 + prog * 0.9);
-        ctx.drawImage(haloImg, fx.x1 - bd * 0.5, fx.y1 - bd * 0.5, bd, bd);
+      // 운석/위성 낙하 (0~0.30 도입부: 지면 응축 마법진 + 상공 운석 낙하 -> 0.30~1.0 발현·종료부: 대폭발 플립북!)
+      const d = Math.max(118, fx.r * 2.2);
+      const impSheet = elemId === 6 ? vfxSeqVoidImg : vfxSeqFireImg;
+      if (prog < 0.30) {
+        const u = prog / 0.30;
+        drawLivingFlipbook(impSheet, u * 0.22, fx.x1, fx.y1, d * 0.72, d * 0.52, 0, baseOp * 0.85);
+        if (hdVfxImages[11]?.complete) {
+          const fall = (1.0 - u) * (isHumbleZone ? 115 : 165);
+          const mSz = d * 0.58;
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = 0.92;
+          ctx.drawImage(hdVfxImages[11], fx.x1 - mSz * 0.5 + fall * 0.55, fx.y1 - mSz * 0.5 - fall, mSz, mSz);
+          ctx.restore();
+        }
+      } else {
+        const burstP = 0.20 + ((prog - 0.30) / 0.70) * 0.80;
+        drawLivingFlipbook(impSheet, burstP, fx.x1, fx.y1, d, d, 0, baseOp);
       }
     } else if (fx.kind === 11) {
-      if (fx.y2 > 0.5 && hdVfxImages[9]?.complete) {
-        const d = fx.r * (1.55 + prog * 0.45);
-        ctx.translate(fx.x1, fx.y1);
-        ctx.rotate(fx.x2);
-        ctx.drawImage(hdVfxImages[9], -d * 0.5, -d * 0.5, d, d);
-      } else if (sparkImg?.complete) {
-        const d = fx.r * 2.0;
-        ctx.translate(fx.x1, fx.y1);
-        ctx.rotate(prog * 2.2);
-        ctx.drawImage(sparkImg, -d * 0.5, -d * 0.5, d, d);
-      }
+      // 근접 초승달 베기 6프레임 플립북
+      const d = Math.max(92, fx.r * 1.95);
+      drawLivingFlipbook(vfxSeqSlashImg, prog, fx.x1, fx.y1, d, d, fx.x2, baseOp);
     }
-    ctx.restore();
   }
 
-  // [v7.3] 던전앤파이터 스타일 직업별 무박스 전장 직결 진 각성기(Awakening) 다단 이펙트 연출!
+  // [v9.1] 직업별 각성 필살기: 정지 아이콘 나열을 완전 제거하고 6프레임 시퀀스 플립북의 다중 연쇄 파동으로 연출!
   if (ultAwakeningTimer > 0) {
     const awkProg = 1.0 - Math.min(1, ultAwakeningTimer / 1.38);
-    const awkAlpha = Math.min(1, ultAwakeningTimer * 1.45);
-    ctx.save();
-    ctx.globalAlpha = awkAlpha;
-
-    // 공통 황금 투기 기둥 & 바닥 쇼크웨이브 링
-    if (hdVfxImages[15]?.complete) {
-      const aSz = 165 + awkProg * 75;
-      ctx.drawImage(hdVfxImages[15], px - aSz * 0.5, py - aSz * 0.62, aSz, aSz);
-    }
-    if (hdVfxImages[14]?.complete) {
-      const rSz = 190 + awkProg * 210;
-      ctx.drawImage(hdVfxImages[14], px - rSz * 0.5, py - rSz * 0.28, rSz, rSz * 0.56);
-    }
-
+    const subBursts = [
+      { dx: -118, dy: -46, delay: 0.12, sc: 0.68 },
+      { dx: 122,  dy: -38, delay: 0.22, sc: 0.72 },
+      { dx: -74,  dy: 78,  delay: 0.30, sc: 0.66 },
+      { dx: 86,   dy: 72,  delay: 0.38, sc: 0.70 },
+    ];
     if (ultAwakeningClass === 0) {
-      // 낚시꾼: 거대 심해 해일 쌍파도 + 포세이돈 삼지창 소용돌이!
-      if (hdVfxImages[0]?.complete) {
-        const wSz = 240 + awkProg * 150;
-        ctx.drawImage(hdVfxImages[0], px - wSz * 0.5, py - wSz * 0.55, wSz, wSz);
-      }
-      const tri = classProjImages[2];
-      if (tri?.complete) {
-        for (let k = 0; k < 6; k++) {
-          const a = awkProg * 7.5 + (k * Math.PI) / 3;
-          const dist = 65 + awkProg * 165;
-          ctx.save();
-          ctx.translate(px + Math.cos(a) * dist, py + Math.sin(a) * dist);
-          ctx.rotate(a);
-          ctx.drawImage(tri, -28, -28, 56, 56);
-          ctx.restore();
+      // 낚시꾼: 중심 거대 심해 해일 소용돌이 -> 사방 연쇄 파도 폭발
+      drawLivingFlipbook(vfxSeqWaterImg, awkProg, px, py, 360, 360, 0, 0.96);
+      for (const sb of subBursts) {
+        if (awkProg > sb.delay) {
+          const lp = Math.min(0.999, (awkProg - sb.delay) / (1.0 - sb.delay));
+          drawLivingFlipbook(vfxSeqWaterImg, lp, px + sb.dx, py + sb.dy, 240 * sb.sc, 240 * sb.sc, 0, 0.90);
         }
       }
     } else if (ultAwakeningClass === 1) {
-      // 음유시인: 3중 무지개 초음속 음파링 + 네온 스카이 썬더 기둥 4연발!
-      if (hdVfxImages[7]?.complete) {
-        for (let rIdx = 0; rIdx < 2; rIdx++) {
-          const sSz = 160 + ((awkProg + rIdx * 0.35) % 1) * 240;
-          ctx.save();
-          ctx.translate(px, py);
-          ctx.rotate(tSec * (rIdx === 0 ? 3.5 : -3.5));
-          ctx.drawImage(hdVfxImages[7], -sSz * 0.5, -sSz * 0.5, sSz, sSz);
-          ctx.restore();
-        }
-      }
-      if (hdVfxImages[1]?.complete) {
-        for (let k = 0; k < 4; k++) {
-          const a = (k * Math.PI) * 0.5 + 0.78;
-          const rx = px + Math.cos(a) * (105 + awkProg * 55);
-          const ry = py + Math.sin(a) * (75 + awkProg * 35);
-          ctx.drawImage(hdVfxImages[1], rx - 52, ry - 165, 104, 195);
+      // 음유시인: 에메랄드 초음속 공명 폭풍 + 천공 포털 낙뢰 연쇄 강타!
+      drawLivingFlipbook(vfxSeqEmeraldImg, awkProg, px, py, 350, 350, 0, 0.95);
+      for (const sb of subBursts) {
+        if (awkProg > sb.delay) {
+          const lp = Math.min(0.999, (awkProg - sb.delay) / (1.0 - sb.delay));
+          drawLivingFlipbook(vfxSeqSkyboltImg, lp, px + sb.dx, py + sb.dy, 175 * sb.sc, 262 * sb.sc, 0, 0.92, 256, 384, 0.84);
         }
       }
     } else if (ultAwakeningClass === 2) {
-      // 무도사: 차원 X-슬래시 파열 + 황금 패왕 파쇄권 5연속 대지 강타!
-      if (hdVfxImages[10]?.complete) {
-        const xSz = 230 + awkProg * 140;
-        ctx.drawImage(hdVfxImages[10], px - xSz * 0.5, py - xSz * 0.5, xSz, xSz);
-      }
-      if (hdVfxImages[6]?.complete) {
-        for (let k = 0; k < 5; k++) {
-          const a = k * 1.256 + awkProg * 2.2;
-          const d = 55 + k * 24 + awkProg * 45;
-          const fSz = 105 + (k % 2) * 25;
-          ctx.drawImage(hdVfxImages[6], px + Math.cos(a) * d - fSz * 0.5, py + Math.sin(a) * d * 0.7 - fSz * 0.5, fSz, fSz);
+      // 무도사: 황금 투기 대지 분쇄 돔 + 교차 검기 파열 (주먹 아이콘 나열 0%!)
+      drawLivingFlipbook(vfxSeqChiImg, awkProg, px, py, 370, 370, 0, 0.96);
+      drawLivingFlipbook(vfxSeqSlashImg, Math.min(0.999, awkProg * 1.12), px, py, 310, 310, 0, 0.88);
+      for (const sb of subBursts) {
+        if (awkProg > sb.delay) {
+          const lp = Math.min(0.999, (awkProg - sb.delay) / (1.0 - sb.delay));
+          drawLivingFlipbook(vfxSeqChiImg, lp, px + sb.dx, py + sb.dy, 235 * sb.sc, 235 * sb.sc, 0, 0.90);
         }
       }
     } else if (ultAwakeningClass === 3) {
-      // 요리사: 홍련 화염 폭풍 6연발 + 불타는 메테오 운석 낙하!
-      if (hdVfxImages[2]?.complete) {
-        for (let k = 0; k < 6; k++) {
-          const a = (k * Math.PI) / 3 + awkProg * 3.0;
-          const d = 70 + awkProg * 120;
-          ctx.drawImage(hdVfxImages[2], px + Math.cos(a) * d - 64, py + Math.sin(a) * d * 0.75 - 64, 128, 128);
+      // 요리사: 중심 거대 지옥불 화염 폭풍 -> 사방 연쇄 화염구 분출
+      drawLivingFlipbook(vfxSeqFireImg, awkProg, px, py, 370, 370, 0, 0.96);
+      for (const sb of subBursts) {
+        if (awkProg > sb.delay) {
+          const lp = Math.min(0.999, (awkProg - sb.delay) / (1.0 - sb.delay));
+          drawLivingFlipbook(vfxSeqFireImg, lp, px + sb.dx, py + sb.dy, 245 * sb.sc, 245 * sb.sc, 0, 0.92);
         }
-      }
-      if (hdVfxImages[11]?.complete) {
-        const fall = (1.0 - awkProg) * 140;
-        ctx.drawImage(hdVfxImages[11], px - 95 + fall * 0.5, py - 115 - fall, 190, 190);
       }
     } else {
-      // 게이머: 전 화면 교차 플라즈마 레이저 + 중력 특이점 + 대형 ENTER 키캡 위성 폭격!
-      if (hdVfxImages[5]?.complete) {
-        const gSz = 195 + awkProg * 90;
-        ctx.save();
-        ctx.translate(px, py);
-        ctx.rotate(-tSec * 5.0);
-        ctx.drawImage(hdVfxImages[5], -gSz * 0.5, -gSz * 0.5, gSz, gSz);
-        ctx.restore();
-      }
-      if (hdVfxImages[8]?.complete) {
-        for (let b = 0; b < 2; b++) {
-          ctx.save();
-          ctx.translate(px, py);
-          ctx.rotate((b === 0 ? -0.45 : 0.45) + awkProg * 0.3);
-          ctx.drawImage(hdVfxImages[8], -260, -36, 520, 72);
-          ctx.restore();
-        }
-      }
-      const keyEnt = classProjImages[14];
-      if (keyEnt?.complete) {
-        for (let k = 0; k < 6; k++) {
-          const a = (k * Math.PI) / 3 - awkProg * 4.5;
-          const d = 80 + awkProg * 135;
-          ctx.drawImage(keyEnt, px + Math.cos(a) * d - 26, py + Math.sin(a) * d * 0.75 - 26, 52, 52);
+      // 게이머: 중심 중력 특이점 초신성 해방 + 사방 위성 낙뢰 & 플라즈마 특이점 연쇄 폭발
+      drawLivingFlipbook(vfxSeqVoidImg, awkProg, px, py, 365, 365, 0, 0.96);
+      for (let idxS = 0; idxS < subBursts.length; idxS++) {
+        const sb = subBursts[idxS];
+        if (awkProg > sb.delay) {
+          const lp = Math.min(0.999, (awkProg - sb.delay) / (1.0 - sb.delay));
+          const sh = idxS % 2 === 0 ? vfxSeqVoidImg : vfxSeqThunderImg;
+          drawLivingFlipbook(sh, lp, px + sb.dx, py + sb.dy, 235 * sb.sc, 235 * sb.sc, 0, 0.92);
         }
       }
     }
-    ctx.restore();
   }
-  ctx.restore();
 
   for (const pop of popups) {
     ctx.save();
@@ -4886,10 +4696,6 @@ let uiSyncAcc = 0;
 function mainLoop(now) {
   const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
   lastTs = now;
-
-  if (currentTab === 'classes' && heroSubTab === 'arena') {
-    drawSkillArenaFrame(now * 0.001);
-  }
 
   if (wasm && currentTab === 'battle') {
     applyInputToRust();
