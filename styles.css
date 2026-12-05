@@ -1761,7 +1761,7 @@ html, body {
 .dex-tile img.pet-art { width: 52px; height: 52px; object-fit: contain; }
 
 /* ===== 모달 오버레이 & 카드 시스템 ===== */
-#capture-overlay, #stage-clear-overlay, #tactic-draft-overlay, #defeat-overlay, #card-reveal-overlay, #char-create-overlay, #recreate-confirm-overlay {
+#capture-overlay, #stage-clear-overlay, #tactic-draft-overlay, #defeat-overlay, #tower-result-overlay, #card-reveal-overlay, #char-create-overlay, #recreate-confirm-overlay {
   position: absolute;
   inset: 0;
   background: rgba(10, 11, 9, 0.84);
@@ -2789,3 +2789,270 @@ html, body {
   .cc-cls-btn img.slot-art { width: 28px; height: 28px; }
   .char-create-card { padding: 9px 10px; gap: 4.5px; }
 }
+
+/* ===== [v9.5] 『무한의 탑 (Infinite Survival Tower)』 실시간 생존 게이지 · 명예 기록실 · 정산 리포트 ===== */
+#tower-hud-strip {
+  margin-top: 3px;
+  padding: 2px 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(90deg, rgba(44, 34, 18, 0.88) 0%, rgba(20, 22, 18, 0.88) 100%);
+  border: 1px solid rgba(242, 196, 90, 0.48);
+  border-radius: 999px;
+  pointer-events: auto;
+}
+.tower-hud-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  color: #fde047;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+.tower-hud-ico {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+}
+.tower-hud-bar-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 16px;
+  background: rgba(10, 12, 9, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#tower-floor-bar-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0%;
+  background: linear-gradient(90deg, #b45309 0%, #eab308 55%, #fef08a 100%);
+  border-radius: 999px;
+  transition: width 0.12s linear;
+}
+#tower-floor-timer-txt {
+  position: relative;
+  z-index: 2;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 5px;
+}
+.tower-settle-chip {
+  flex-shrink: 0;
+  background: linear-gradient(180deg, #7d5496 0%, #5c3b73 100%);
+  border: 1px solid rgba(233, 213, 255, 0.5);
+  border-radius: 999px;
+  color: #faf5ff;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 2px 8px;
+  cursor: pointer;
+}
+#battle-page.has-tower-hud #left-quick-hub,
+#battle-page.has-tower-hud #floating-toggles {
+  top: 86px;
+}
+#battle-page.has-tower-hud.has-boss-hud #left-quick-hub,
+#battle-page.has-tower-hud.has-boss-hud #floating-toggles {
+  top: 120px;
+}
+
+.tower-hall-hero {
+  position: relative;
+  background: radial-gradient(circle at 24% 52%, rgba(202, 138, 4, 0.28) 0%, rgba(28, 24, 34, 0.92) 56%, rgba(14, 16, 13, 0.97) 100%);
+  border: 1.5px solid rgba(242, 196, 90, 0.55);
+  border-radius: 14px;
+  padding: 10px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+}
+.tower-hall-top {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+.tower-emblem-stage {
+  position: relative;
+  width: 92px;
+  height: 92px;
+  border-radius: 12px;
+  background: radial-gradient(circle, rgba(250, 204, 21, 0.22) 0%, rgba(12, 14, 11, 0.85) 75%);
+  border: 1px solid rgba(242, 196, 90, 0.42);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tower-emblem-stage img {
+  width: 82px;
+  height: 82px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.78));
+  animation: heroFloat 2.6s ease-in-out infinite;
+}
+.tower-hall-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+.tower-hall-kpi {
+  background: rgba(12, 14, 11, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 9px;
+  padding: 5px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  min-width: 0;
+}
+.tower-hall-kpi .k { font-size: 9px; color: #9ea099; white-space: nowrap; }
+.tower-hall-kpi .v { font-size: 11.5px; font-weight: 800; color: #fde047; white-space: nowrap; }
+
+.tower-rule-strip {
+  background: rgba(18, 20, 16, 0.86);
+  border: 1px solid rgba(142, 197, 201, 0.34);
+  border-radius: 10px;
+  padding: 6px 9px;
+  font-size: 10.5px;
+  color: #d6d3cb;
+  line-height: 1.36;
+  word-break: keep-all;
+}
+
+.tower-ms-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.tower-ms-card {
+  min-width: 0;
+  background: rgba(20, 22, 18, 0.90);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 10px;
+  padding: 6px 7px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 5px;
+}
+.tower-ms-card.ms-ready {
+  border-color: rgba(242, 196, 90, 0.72);
+  background: linear-gradient(180deg, rgba(64, 50, 22, 0.72) 0%, rgba(22, 24, 19, 0.94) 100%);
+}
+.tower-ms-card.ms-claimed {
+  opacity: 0.74;
+  border-color: rgba(110, 231, 183, 0.34);
+}
+
+.tower-history-box {
+  background: rgba(16, 18, 14, 0.84);
+  border: 1px solid var(--dk-border);
+  border-radius: 11px;
+  padding: 7px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tower-hist-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 6px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.035);
+  font-size: 10.5px;
+}
+
+/* 무한의 탑 최종 기록 리포트 모달 */
+.tower-result-card {
+  border-color: rgba(242, 196, 90, 0.62) !important;
+  background: radial-gradient(circle at 50% 16%, rgba(68, 52, 24, 0.94) 0%, rgba(18, 20, 16, 0.99) 74%) !important;
+}
+.tower-report-badge {
+  display: inline-block;
+  background: rgba(180, 118, 24, 0.36);
+  border: 1px solid rgba(250, 204, 21, 0.58);
+  border-radius: 999px;
+  padding: 2px 11px;
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #fef08a;
+  letter-spacing: 0.8px;
+}
+.tower-new-record-pill {
+  margin: 5px auto 0;
+  display: inline-block;
+  padding: 2px 12px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #b91c1c, #ca8a04);
+  border: 1px solid #fef08a;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+}
+.tower-res-hero-box {
+  margin-top: 7px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(12, 14, 11, 0.82);
+  border: 1px solid rgba(242, 196, 90, 0.40);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.tower-res-emblem {
+  width: 68px;
+  height: 68px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.tower-res-floor-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 1px;
+}
+.tower-res-floor-big {
+  font-size: 27px;
+  line-height: 1.08;
+  font-weight: 800;
+  color: #fde047;
+}
+.tower-res-kpi-grid {
+  margin-top: 6px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.tower-res-kpi-cell {
+  background: rgba(14, 16, 12, 0.84);
+  border: 1px solid rgba(142, 197, 201, 0.34);
+  border-radius: 9px;
+  padding: 5px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10.5px;
+}
+.tower-res-kpi-cell .k { color: #a8a49c; }
+.tower-res-kpi-cell .v { color: #e2f5f7; font-weight: 800; }

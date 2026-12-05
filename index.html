@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#161714" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>몬스터=펫 &amp; 스킬 서바이버 — 정식 출시 리마스터 (v9.4)</title>
-  <link rel="stylesheet" href="./styles.css?v=9.4" />
+  <title>몬스터=펫 &amp; 스킬 서바이버 — 정식 출시 리마스터 (v9.5)</title>
+  <link rel="stylesheet" href="./styles.css?v=9.5" />
 </head>
 <body>
   <div id="workbench">
@@ -62,6 +62,19 @@
             </div>
           </div>
 
+          <!-- [v9.5] 무한의 탑 실시간 생존 등반 게이지 바 -->
+          <div id="tower-hud-strip" class="hidden">
+            <div class="tower-hud-left">
+              <img src="./assets/dk_ico_tower.png?v=9.5" class="tower-hud-ico" alt="" />
+              <span id="tower-hud-floor" class="game-stroke">1층</span>
+            </div>
+            <div class="tower-hud-bar-wrap">
+              <div id="tower-floor-bar-fill"></div>
+              <span id="tower-floor-timer-txt" class="game-stroke">승급 12.0s · 상한 20 · 위협 x1.00</span>
+            </div>
+            <button type="button" id="btn-tower-settle-hud" class="tower-settle-chip game-stroke" title="현재 층수 기록 저장 및 정산">정산</button>
+          </div>
+
           <!-- 보스 / 현상금 엘리트 출현 시 초슬림 타겟 체력바 HUD -->
           <div id="boss-hud-bar" class="hidden">
             <div class="boss-portrait-ring">
@@ -95,6 +108,11 @@
             <button id="btn-open-missions" class="hud-icon-chip" title="일일 미션">
               <img src="./assets/dk_ico_mission.png?v=9.1" alt="미션" />
               <span id="dot-mission" class="red-dot" style="display:none;"></span>
+            </button>
+            <button id="btn-open-tower" class="hud-icon-chip" title="무한의 탑 · 최고 층수 기록실">
+              <img src="./assets/dk_ico_tower.png?v=9.5" alt="무한의탑" />
+              <span id="lbl-quick-tower" class="chip-cnt-badge game-stroke" style="display:none;">1F</span>
+              <span id="dot-tower" class="red-dot" style="display:none;"></span>
             </button>
           </div>
           <div style="display:flex;gap:4px;align-items:center;">
@@ -253,6 +271,10 @@
               <button type="button" class="dk-menu-tile" data-menu-nav="world_boss">
                 <img src="./assets/dk_ico_boss.png?v=9.1" alt="" />
                 <span>월드 보스</span>
+              </button>
+              <button type="button" class="dk-menu-tile" data-menu-nav="tower">
+                <img src="./assets/dk_ico_tower.png?v=9.5" alt="" />
+                <span>무한의 탑</span>
               </button>
             </div>
 
@@ -505,7 +527,66 @@
                 <img class="ico-inline" src="./assets/dk_ico_bag.png?v=9.1" alt="" /> 장비 합성 · 펫 강화하러 이동
               </button>
               <button id="btn-defeat-retreat" class="juicy-btn slate sm" style="width:100%;">
-                <img class="ico-inline" src="./assets/dk_ico_map.png?v=9.1" alt="" /> 보상 챙기고 캠페인 로비로 귀환
+                <img class="ico-inline" src="./assets/dk_ico_map.png?v=9.1" alt="" /> <span id="lbl-defeat-retreat">보상 챙기고 캠페인 로비로 귀환</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- [v9.5] 무한의 탑 등반 종료 · 최고 층수 최종 기록 리포트 모달 (mode === 8) -->
+        <div id="tower-result-overlay" class="hidden">
+          <div class="habby-modal-card clear-report-modal tower-result-card">
+            <div class="tower-report-badge">INFINITE TOWER RECORD</div>
+            <div id="tower-res-new-badge" class="tower-new-record-pill game-stroke hidden">NEW RECORD!! 최고 도달 층수 경신!</div>
+
+            <div class="tower-res-hero-box">
+              <img src="./assets/tower_emblem.png?v=9.5" class="tower-res-emblem" alt="" />
+              <div class="tower-res-floor-col">
+                <span style="font-size:10.5px;color:#cbd5e1;font-weight:700;">이번 등반 최종 도달 층수</span>
+                <div id="tower-res-floor" class="tower-res-floor-big game-stroke">5층</div>
+                <div id="tower-res-best" style="font-size:11px;color:#fde68a;font-weight:700;">역대 최고 기록: 5층</div>
+              </div>
+            </div>
+
+            <div class="tower-res-kpi-grid">
+              <div class="tower-res-kpi-cell">
+                <span class="k">총 생존 시간</span>
+                <span id="tower-res-time" class="v">00분 48.5초</span>
+              </div>
+              <div class="tower-res-kpi-cell">
+                <span class="k">격파한 마물</span>
+                <span id="tower-res-kills" class="v">84마리</span>
+              </div>
+            </div>
+
+            <div class="clear-currency-panel" style="margin-top:6px;">
+              <div class="clear-sec-hdr">등반 생존 전리품 정산 (100% 지급 완료)</div>
+              <div class="clear-currency-grid">
+                <div class="clear-cur-item">
+                  <div class="clear-cur-left"><img src="./assets/ui_5.png" class="ico-inline" alt="" /><span>획득 골드</span></div>
+                  <span id="tower-res-gold" style="color:#f2c45a;font-weight:700;">+1,240 G</span>
+                </div>
+                <div class="clear-cur-item">
+                  <div class="clear-cur-left"><img src="./assets/ui_7.png" class="ico-inline" alt="" /><span>진화의 돌</span></div>
+                  <span id="tower-res-stones" style="color:#8ec5c9;font-weight:700;">+4개</span>
+                </div>
+                <div class="clear-cur-item">
+                  <div class="clear-cur-left"><img src="./assets/cardpack_6.png?v=7" class="ico-inline" alt="" /><span>봉인 카드팩</span></div>
+                  <span id="tower-res-cards" style="color:#e9d5ff;font-weight:700;">+1장</span>
+                </div>
+                <div class="clear-cur-item">
+                  <div class="clear-cur-left"><img src="./assets/ui_12.png" class="ico-inline" alt="" /><span>수호보스 장비</span></div>
+                  <span id="tower-res-gears" style="color:#86efac;font-weight:700;">+0점</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="clear-two-btn-row">
+              <button type="button" id="btn-tower-go-hall" class="juicy-btn slate">
+                <img class="ico-inline" src="./assets/dk_ico_tower.png?v=9.5" alt="" /> 기록실 · 업적
+              </button>
+              <button type="button" id="btn-tower-retry" class="juicy-btn gold">
+                <img class="ico-inline" src="./assets/dk_ico_battle.png?v=9.1" alt="" /> 1층 즉시 재도전!
               </button>
             </div>
           </div>
@@ -727,6 +808,6 @@
     </section>
   </div>
 
-  <script type="module" src="./app.js?v=9.4"></script>
+  <script type="module" src="./app.js?v=9.5"></script>
 </body>
 </html>

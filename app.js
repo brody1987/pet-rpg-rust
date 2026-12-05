@@ -594,6 +594,8 @@ const WILD_MOB_NAMES = [
 ];
 const gachaAltarChestImg   = loadImg('./assets/gacha_altar_chest.png?v=9.4');
 const gachaJackpotCrestImg = loadImg('./assets/gacha_jackpot_crest.png?v=9.4');
+const towerEmblemImg       = loadImg('./assets/tower_emblem.png?v=9.5');
+const dkIcoTowerImg        = loadImg('./assets/dk_ico_tower.png?v=9.5');
 
 // ===== 전역 UI 상태 (v8.0 정식 출시 버전) =====
 const SAVE_KEY = 'pet_rpg_v8_official_save';
@@ -610,6 +612,7 @@ let lastDodgeSeq = 0;
 let lastCardRevealSeq = 0;
 let lastEquipSeq = 0;
 let lastBossWarnSeq = 0;
+let lastTowerFloorSeq = 0;
 let lastBossSpecies = -1;
 let lastSimMode = 0;
 let lastDraftSig = '';
@@ -1070,7 +1073,7 @@ function syncCharCreateUi() {
 }
 
 async function loadWasmEngine() {
-  const resp = await fetch('./pet_rpg_rust.wasm?v=9.4');
+  const resp = await fetch('./pet_rpg_rust.wasm?v=9.5');
   const bytes = await resp.arrayBuffer();
   const { instance } = await WebAssembly.instantiate(bytes, {});
   wasm = instance.exports;
@@ -1085,6 +1088,7 @@ async function loadWasmEngine() {
   lastCardRevealSeq = uiState?.cardRevealSeq || 0;
   lastEquipSeq = uiState?.equipSeq || 0;
   lastBossWarnSeq = uiState?.bossWarnSeq || 0;
+  lastTowerFloorSeq = uiState?.tower?.floorSeq || 0;
   lastSimMode = uiState?.mode || 0;
   mapZoneSel = uiState?.zone || 0;
   mapStageSel = uiState?.stage || 1;
@@ -1147,8 +1151,18 @@ function syncUiSnapshot() {
       showCardRevealModal(uiState.cardPulls || []);
     }
   }
+  if (typeof uiState.tower?.floorSeq === 'number') {
+    if (uiState.tower.floorSeq > lastTowerFloorSeq) {
+      if (lastTowerFloorSeq > 0 && uiState.mode === 7 && uiState.tower.floor > 1) {
+        playSfx(uiState.tower.floor % 5 === 0 ? 'jackpot_fanfare' : 'levelup');
+        shakeMag = Math.max(shakeMag, uiState.tower.floor % 10 === 0 ? 7.0 : 3.8);
+        saveProgress();
+      }
+      lastTowerFloorSeq = uiState.tower.floorSeq;
+    }
+  }
   if (uiState.mode !== lastSimMode) {
-    if (uiState.mode === 2 || uiState.mode === 4 || uiState.mode === 5 || uiState.mode === 6) {
+    if (uiState.mode === 2 || uiState.mode === 4 || uiState.mode === 5 || uiState.mode === 6 || uiState.mode === 8) {
       cutinRemainSec = 0;
       ultAwakeningTimer = 0;
       const fxEl = document.getElementById('dnf-awakening-fx');
@@ -1160,8 +1174,8 @@ function syncUiSnapshot() {
       shakeMag = Math.max(shakeMag, 9.0);
     }
     if (uiState.mode === 6) playSfx('draft');
-    else if (uiState.mode === 2 || uiState.mode === 4) {
-      playSfx('capture_win');
+    else if (uiState.mode === 2 || uiState.mode === 4 || uiState.mode === 8) {
+      playSfx(uiState.mode === 8 && uiState.tower?.newRecord ? 'jackpot_fanfare' : 'capture_win');
       saveProgress();
     }
     lastSimMode = uiState.mode;
@@ -1221,7 +1235,9 @@ battlePageEl.addEventListener('pointerdown', (e) => {
     e.target.closest('#capture-overlay') ||
     e.target.closest('#stage-clear-overlay') ||
     e.target.closest('#tactic-draft-overlay') ||
-    e.target.closest('#defeat-overlay')
+    e.target.closest('#defeat-overlay') ||
+    e.target.closest('#tower-result-overlay') ||
+    e.target.closest('#tower-hud-strip')
   ) return;
   document.getElementById('hud-drawer-menu')?.classList.add('hidden');
   document.getElementById('autohunt-drawer')?.classList.add('hidden');
@@ -1348,6 +1364,7 @@ function submitCreateCharacter() {
   lastCardRevealSeq = 0;
   lastEquipSeq = 0;
   lastBossWarnSeq = 0;
+  lastTowerFloorSeq = 0;
   lastBossSpecies = -1;
   lastSimMode = 0;
   lastDraftSig = '';
@@ -1365,6 +1382,7 @@ function submitCreateCharacter() {
   document.getElementById('dnf-awakening-fx')?.classList.add('hidden');
   document.getElementById('boss-warning-overlay')?.classList.add('hidden');
   document.getElementById('card-reveal-overlay')?.classList.add('hidden');
+  document.getElementById('tower-result-overlay')?.classList.add('hidden');
   document.getElementById('recreate-confirm-overlay')?.classList.add('hidden');
 
   playSfx('ult');
@@ -1596,6 +1614,9 @@ document.querySelectorAll('[data-menu-nav]').forEach((btn) => {
     } else if (dest === 'world_boss') {
       pokedexSubTab = 'market';
       switchTab('pokedex');
+    } else if (dest === 'tower') {
+      mapSubView = 'tower';
+      switchTab('map');
     }
   });
 });
@@ -1641,6 +1662,35 @@ document.getElementById('btn-open-missions')?.addEventListener('click', () => {
   shopSubTab = 'mission';
   switchTab('shop');
 });
+document.getElementById('btn-open-tower')?.addEventListener('click', () => {
+  mapSubView = 'tower';
+  switchTab('map');
+});
+document.getElementById('btn-tower-settle-hud')?.addEventListener('click', () => {
+  if (!wasm) return;
+  wasm.sim_finish_tower?.();
+  playSfx('capture_win');
+  syncUiSnapshot();
+  saveProgress();
+  updateHudAndMonitor(curFps, avgStepMs);
+});
+document.getElementById('btn-tower-go-hall')?.addEventListener('click', () => {
+  if (!wasm) return;
+  wasm.sim_exit_tower?.();
+  mapSubView = 'tower';
+  syncUiSnapshot();
+  saveProgress();
+  switchTab('map');
+});
+document.getElementById('btn-tower-retry')?.addEventListener('click', () => {
+  if (!wasm) return;
+  wasm.sim_start_infinite_tower?.();
+  camInitialized = false;
+  playSfx('ult');
+  syncUiSnapshot();
+  saveProgress();
+  updateHudAndMonitor(curFps, avgStepMs);
+});
 document.getElementById('pill-open-shop-gold')?.addEventListener('click', () => {
   shopSubTab = 'supply';
   switchTab('shop');
@@ -1681,17 +1731,27 @@ document.getElementById('btn-revive-now')?.addEventListener('click', () => {
 });
 document.getElementById('btn-defeat-gear')?.addEventListener('click', () => {
   if (!wasm) return;
-  wasm.sim_retreat_defeat?.();
+  if (uiState?.tower?.inRun) {
+    wasm.sim_finish_tower?.();
+    wasm.sim_exit_tower?.();
+  } else {
+    wasm.sim_retreat_defeat?.();
+  }
   syncUiSnapshot();
   saveProgress();
   switchTab('gear');
 });
 document.getElementById('btn-defeat-retreat')?.addEventListener('click', () => {
   if (!wasm) return;
+  const wasTower = Boolean(uiState?.tower?.inRun);
   wasm.sim_retreat_defeat?.();
   syncUiSnapshot();
   saveProgress();
-  switchTab('map');
+  if (wasTower || uiState?.mode === 8) {
+    updateHudAndMonitor(curFps, avgStepMs);
+  } else {
+    switchTab('map');
+  }
 });
 
 document.getElementById('btn-zoom')?.addEventListener('click', () => {
@@ -2670,26 +2730,170 @@ function renderPaperDollGearPage(body) {
   body.querySelector('#btn-merge-gear')?.addEventListener('click', triggerGearMergeCeremony);
 }
 
-// 3.5) [맵·로비 v7.0] 그래픽 대륙 월드맵 + 돌다리(Stepping-Stone) 20단계 + 로비 펫 카드팩 한번에 까기!
+// 3.5) [맵·로비 v9.5] 그래픽 대륙 월드맵 + 돌다리 20단계 + 로비 펫 카드팩 한번에 까기 + 『무한의 탑』 명예 기록실!
 function renderCampaignMapPage(body) {
   const cleared = uiState.clearedSerial || 0;
   const totalCards = uiState.totalCards || 0;
   const petCards = uiState.petCards || [0, 0, 0, 0, 0, 0, 0];
   const zm = ZONE_META[mapZoneSel] || ZONE_META[0];
+  const tw = uiState.tower || {
+    inRun: false, floor: 1, bestFloor: 0, bestTime: 0, bestKills: 0, runs: 0, claimableCnt: 0, milestones: [], history: [],
+  };
 
   const modeSegHtml = `
-    <div class="seg-bar" style="grid-template-columns:repeat(3,minmax(0,1fr));">
-      <button class="juicy-btn ${mapSubView === 'world' ? 'gold' : 'slate'} sm" data-map-view="world" style="padding:5px 3px;font-size:11px;min-width:0;white-space:nowrap;">
-        <img class="ico-inline" src="./assets/zone_0.png" alt="" /> 대륙 월드맵
+    <div class="seg-bar" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;">
+      <button class="juicy-btn ${mapSubView === 'world' ? 'gold' : 'slate'} sm" data-map-view="world" style="padding:5px 2px;font-size:10.5px;min-width:0;white-space:nowrap;">
+        <img class="ico-inline" src="./assets/zone_0.png" alt="" /> 월드맵
       </button>
-      <button class="juicy-btn ${mapSubView === 'road' ? 'gold' : 'slate'} sm" data-map-view="road" style="padding:5px 3px;font-size:11px;min-width:0;white-space:nowrap;">
-        <img class="ico-inline" src="./assets/stone_2.png?v=7" alt="" /> ${zm.code}존 돌다리맵
+      <button class="juicy-btn ${mapSubView === 'road' ? 'gold' : 'slate'} sm" data-map-view="road" style="padding:5px 2px;font-size:10.5px;min-width:0;white-space:nowrap;">
+        <img class="ico-inline" src="./assets/stone_2.png?v=7" alt="" /> ${zm.code}존 돌다리
       </button>
-      <button class="juicy-btn ${mapSubView === 'cards' ? 'gold' : (totalCards > 0 ? 'gem' : 'slate')} sm" data-map-view="cards" style="padding:5px 3px;font-size:11px;min-width:0;white-space:nowrap;position:relative;">
-        <img class="ico-inline" src="./assets/cardpack_6.png?v=7" alt="" /> 카드까기(${totalCards})
+      <button class="juicy-btn ${mapSubView === 'cards' ? 'gold' : (totalCards > 0 ? 'gem' : 'slate')} sm" data-map-view="cards" style="padding:5px 2px;font-size:10.5px;min-width:0;white-space:nowrap;position:relative;">
+        <img class="ico-inline" src="./assets/cardpack_6.png?v=7" alt="" /> 카드(${totalCards})
+      </button>
+      <button class="juicy-btn ${mapSubView === 'tower' ? 'gold' : (tw.claimableCnt > 0 ? 'gem' : 'slate')} sm" data-map-view="tower" style="padding:5px 2px;font-size:10.5px;min-width:0;white-space:nowrap;position:relative;">
+        <img class="ico-inline" src="./assets/tower_emblem.png?v=9.5" alt="" /> 무한의탑
       </button>
     </div>
   `;
+
+  if (mapSubView === 'tower') {
+    const msList = tw.milestones || [];
+    const histList = tw.history || [];
+    const isClimbingNow = Boolean(tw.inRun && uiState.mode === 7);
+
+    body.innerHTML = `
+      ${modeSegHtml}
+      <div class="tower-hall-hero">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <span class="habby-pill stage game-stroke" style="font-size:10px;">INFINITE SURVIVAL TOWER</span>
+          <span style="font-size:10.5px;color:#fde68a;font-weight:700;">
+            ${tw.bestFloor > 0 ? `내 최고 도달 기록: ${tw.bestFloor}층` : '첫 등반 신기록에 도전하세요!'}
+          </span>
+        </div>
+
+        <div class="tower-hall-top">
+          <div class="tower-emblem-stage">
+            <img src="./assets/tower_emblem.png?v=9.5" alt="무한의 탑" />
+          </div>
+          <div style="min-width:0;display:flex;flex-direction:column;gap:4px;">
+            <div class="game-stroke" style="font-size:16px;color:#fde047;line-height:1.2;">무한의 탑 · 끝없는 시련</div>
+            <div style="font-size:10.5px;color:#dbeafe;line-height:1.34;word-break:keep-all;">
+              <b>1층</b>에서 출발해 <b>${(tw.floorMax || 12).toFixed(0)}초 생존</b>할 때마다 전투 중단 없이 자동으로 층수가 올라갑니다!
+              층이 높아질수록 마물 물량과 공격력·체력이 기하급수로 강해집니다.
+            </div>
+          </div>
+        </div>
+
+        <div class="tower-hall-kpi-row">
+          <div class="tower-hall-kpi">
+            <span class="k">최고 도달</span>
+            <span class="v">${tw.bestFloor > 0 ? `${tw.bestFloor}층` : '미기록'}</span>
+          </div>
+          <div class="tower-hall-kpi">
+            <span class="k">최장 생존</span>
+            <span class="v">${tw.bestTime > 0 ? `${tw.bestTime.toFixed(1)}s` : '0.0s'}</span>
+          </div>
+          <div class="tower-hall-kpi">
+            <span class="k">최다 처치</span>
+            <span class="v">${Number(tw.bestKills || 0).toLocaleString()}체</span>
+          </div>
+          <div class="tower-hall-kpi">
+            <span class="k">누적 등반</span>
+            <span class="v">${tw.runs || 0}회</span>
+          </div>
+        </div>
+
+        ${isClimbingNow ? `
+          <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:6px;">
+            <button type="button" id="btn-resume-tower" class="juicy-btn green" style="font-size:12.5px;padding:8px 6px;">
+              <img class="ico-inline" src="./assets/dk_ico_battle.png?v=9.1" alt="" /> 등반 중(${tw.floor}층) 복귀
+            </button>
+            <button type="button" id="btn-start-infinite-tower" class="juicy-btn gold" style="font-size:12.5px;padding:8px 6px;">
+              <img class="ico-inline" src="./assets/dk_ico_tower.png?v=9.5" alt="" /> 1층 새로 출발
+            </button>
+          </div>
+        ` : `
+          <button type="button" id="btn-start-infinite-tower" class="juicy-btn gold" style="width:100%;font-size:14px;padding:9px 12px;">
+            <img class="ico-md" src="./assets/dk_ico_tower.png?v=9.5" alt="" /> 1층부터 무한의 탑 등반 시작!
+          </button>
+        `}
+      </div>
+
+      <div class="tower-rule-strip">
+        <div class="game-stroke" style="font-size:11.5px;color:#8ec5c9;margin-bottom:2px;">· 층별 자동 난이도 증폭 &amp; 수호보스 규칙</div>
+        <div>• 매 층 승급: 생존 체력 회복 + 방벽 충전 + 골드 즉시 지급 (짝수 층 진화의 돌 보너스)</div>
+        <div>• <b>5층마다</b> 봉인 펫 카드팩 + 수호장교 출현 · <b>10층마다</b> 초거대 층계 수호보스 강림 및 보스장비 드랍!</div>
+      </div>
+
+      <div class="tower-history-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="game-stroke" style="font-size:12px;color:#f3ead8;">· 최근 등반 기록 전당 (최대 8회 보존)</span>
+          <span style="font-size:9.5px;color:#9ea099;">자동 영구 기록</span>
+        </div>
+        ${histList.length === 0 ? `
+          <div style="padding:8px 6px;text-align:center;font-size:10.5px;color:#94a3b8;">
+            아직 완료된 등반 기록이 없습니다. 1층부터 출격해 첫 최고 층수를 세워보세요!
+          </div>
+        ` : histList.map((h, i) => `
+          <div class="tower-hist-row">
+            <span style="color:${h.floor >= tw.bestFloor ? '#fde047' : '#e2e8f0'};font-weight:700;">
+              #${i + 1} · ${h.floor}층 도달${h.floor >= tw.bestFloor ? ' (최고)' : ''}
+            </span>
+            <span style="color:#93c5fd;">생존 ${h.time.toFixed(1)}s · ${h.kills}처치</span>
+            <span style="color:#a8a49c;font-size:9.5px;">Lv.${h.lv} ${escHtml(h.cls)}</span>
+          </div>
+        `).join('')}
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:0 2px;">
+        <span class="game-stroke" style="font-size:12.5px;color:#fde047;">· 최초 도달 층수 영구 업적 보상</span>
+        <span style="font-size:10px;color:#93c5fd;">달성 즉시 크리스탈·진화석·카드팩 수령</span>
+      </div>
+      <div class="tower-ms-list">
+        ${msList.map((m) => `
+          <div class="tower-ms-card ${m.ready ? 'ms-ready' : ''} ${m.claimed ? 'ms-claimed' : ''}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+              <span class="game-stroke" style="font-size:12px;color:#fde047;">${m.floor}층 최초 돌파</span>
+              <span style="font-size:9.5px;color:${m.claimed ? '#86efac' : (m.ready ? '#fef08a' : '#94a3b8')};font-weight:700;">
+                ${m.claimed ? '달성완료' : `${Math.min(tw.bestFloor || 0, m.floor)}/${m.floor}층`}
+              </span>
+            </div>
+            <div style="font-size:10px;color:#cbd5e1;line-height:1.28;">
+              +${m.gems} 크리스탈 · 돌+${m.stones} · ${m.packZone}팩+2
+            </div>
+            <button type="button" class="juicy-btn ${m.ready ? 'green' : 'slate'} sm claim-tower-ms-btn" data-tmidx="${m.idx}" style="width:100%;padding:4px 6px;font-size:10.5px;">
+              ${m.claimed ? '<img class="ico-inline" src="./assets/kit_2.png" alt="" /> 수령 완료' : (m.ready ? '업적 보상 수령!' : `${m.floor}층 도달 필요`)}
+            </button>
+          </div>
+        `).join('')}
+      </div>
+    `;
+
+    bindMapSegBar(body);
+    body.querySelector('#btn-resume-tower')?.addEventListener('click', () => {
+      switchTab('battle');
+    });
+    body.querySelector('#btn-start-infinite-tower')?.addEventListener('click', () => {
+      wasm.sim_start_infinite_tower?.();
+      camInitialized = false;
+      playSfx('ult');
+      syncUiSnapshot();
+      saveProgress();
+      switchTab('battle');
+    });
+    body.querySelectorAll('.claim-tower-ms-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        wasm.sim_claim_tower_milestone?.(Number(btn.dataset.tmidx));
+        playSfx('jackpot_fanfare');
+        syncUiSnapshot();
+        saveProgress();
+        updateHudAndMonitor(curFps, avgStepMs);
+        renderFullPage();
+      });
+    });
+    return;
+  }
 
   if (mapSubView === 'world') {
     // 대륙 경로 연결 돌다리 징검점 (100% kit_0.png 스프라이트, SVG 0%)
@@ -3335,6 +3539,10 @@ function renderPokedexWorldPage(body) {
           <img class="ico-inline" src="./assets/${wbUnlocked ? 'zone_8.png' : 'kit_1.png'}" alt="" />
           ${wbUnlocked ? '월드 보스 콜로세움 즉시 출격!' : 'Lv.30 달성 시 월드 보스 해금'}
         </button>
+        <button id="btn-dex-go-tower" class="juicy-btn gold sm" style="width:100%;margin-top:6px;">
+          <img class="ico-inline" src="./assets/dk_ico_tower.png?v=9.5" alt="" />
+          무한의 탑 최고 층수 도전 (최고 ${uiState.tower?.bestFloor || 0}층)
+        </button>
       </div>
     `;
 
@@ -3429,6 +3637,10 @@ function renderPokedexWorldPage(body) {
       } else {
         renderFullPage();
       }
+    });
+    body.querySelector('#btn-dex-go-tower')?.addEventListener('click', () => {
+      mapSubView = 'tower';
+      switchTab('map');
     });
   }
 }
@@ -3826,7 +4038,11 @@ function updateHudAndMonitor(fps, stepMs) {
   document.getElementById('exp-bar-fill').style.width = `${Math.max(4, Math.round(uiState.expRatio * 100))}%`;
   const hName = (uiState.playerName || '').trim();
   document.getElementById('exp-lv-label').textContent = hName ? `Lv.${uiState.lv} ${hName}` : `Lv.${uiState.lv}`;
-  document.getElementById('txt-zone').textContent = `${uiState.zoneCode}-${uiState.stage}`;
+  const tw = uiState.tower;
+  const inTowerHud = Boolean(tw?.inRun && (uiState.mode === 7 || uiState.mode === 5 || uiState.mode === 6 || uiState.mode === 8));
+  document.getElementById('txt-zone').textContent = inTowerHud
+    ? `무한의탑 ${tw.floor}층`
+    : `${uiState.zoneCode}-${uiState.stage}`;
 
   // 인런 1~5단계 도파민 각성 게이지 & 페이즈/보스 타이머
   const rTier = uiState.runTier || 1;
@@ -3841,7 +4057,9 @@ function updateHudAndMonitor(fps, stepMs) {
   });
 
   const killEl = document.getElementById('txt-kills');
-  if (uiState.mode === 1) {
+  if (inTowerHud) {
+    killEl.textContent = `승급 ${Number(tw.floorTimer || 0).toFixed(1)}s · 최고${tw.bestFloor || 1}층`;
+  } else if (uiState.mode === 1) {
     killEl.textContent = `보스전 ${uiState.duelTimer.toFixed(1)}s`;
   } else if (uiState.mode === 3) {
     killEl.textContent = `레이드 ${uiState.wbTimer.toFixed(1)}s`;
@@ -3850,6 +4068,28 @@ function updateHudAndMonitor(fps, stepMs) {
   } else {
     const remSec = Math.max(0, Math.ceil(75 - (uiState.stageElapsed || 0)));
     killEl.textContent = `${uiState.wavePhase || 1}/5 · ${remSec}s`;
+  }
+
+  const towerStrip = document.getElementById('tower-hud-strip');
+  if (towerStrip) {
+    if (uiState.mode === 7 && tw) {
+      towerStrip.classList.remove('hidden');
+      battlePageEl?.classList.add('has-tower-hud');
+      const fMax = Math.max(1, Number(tw.floorMax || 12));
+      const fRem = Math.max(0, Math.min(fMax, Number(tw.floorTimer || 0)));
+      const fPct = Math.max(4, Math.min(100, Math.round(((fMax - fRem) / fMax) * 100)));
+      const flEl = document.getElementById('tower-hud-floor');
+      if (flEl) flEl.textContent = `${tw.floor}층`;
+      const fbEl = document.getElementById('tower-floor-bar-fill');
+      if (fbEl) fbEl.style.width = `${fPct}%`;
+      const ftEl = document.getElementById('tower-floor-timer-txt');
+      if (ftEl) {
+        ftEl.textContent = `다음 층 ${fRem.toFixed(1)}s · 상한 ${tw.mobCap} · 위협 x${Number(tw.powerMult || 1).toFixed(2)}`;
+      }
+    } else {
+      towerStrip.classList.add('hidden');
+      battlePageEl?.classList.remove('has-tower-hud');
+    }
   }
 
   document.getElementById('txt-gold').textContent = fmtCompact(uiState.gold);
@@ -3936,7 +4176,8 @@ function updateHudAndMonitor(fps, stepMs) {
   document.getElementById('dot-pets').style.display = uiState.evoStones >= 5 ? 'block' : 'none';
   document.getElementById('dot-gear').style.display = uiState.bagCount >= 2 ? 'block' : 'none';
   const dotMap = document.getElementById('dot-map');
-  if (dotMap) dotMap.style.display = ((uiState.clearedSerial || 0) >= curSerial || totalCardsNow > 0) ? 'block' : 'none';
+  const twClaimCnt = uiState.tower?.claimableCnt || 0;
+  if (dotMap) dotMap.style.display = ((uiState.clearedSerial || 0) >= curSerial || totalCardsNow > 0 || twClaimCnt > 0) ? 'block' : 'none';
   const quickCardsLbl = document.getElementById('lbl-quick-cards');
   if (quickCardsLbl) {
     quickCardsLbl.textContent = `${totalCardsNow}`;
@@ -3944,6 +4185,14 @@ function updateHudAndMonitor(fps, stepMs) {
   }
   const dotCards = document.getElementById('dot-cards');
   if (dotCards) dotCards.style.display = totalCardsNow > 0 ? 'block' : 'none';
+  const quickTwLbl = document.getElementById('lbl-quick-tower');
+  if (quickTwLbl) {
+    const bf = uiState.tower?.bestFloor || 0;
+    quickTwLbl.textContent = `${bf}F`;
+    quickTwLbl.style.display = bf > 0 ? 'block' : 'none';
+  }
+  const dotTower = document.getElementById('dot-tower');
+  if (dotTower) dotTower.style.display = twClaimCnt > 0 ? 'block' : 'none';
 
   const sh = uiState.shop;
   const anyMissionReady = (sh?.missions || []).some((m) => !m.claimed && m.prog >= m.target);
@@ -3968,11 +4217,11 @@ function updateHudAndMonitor(fps, stepMs) {
     pdEl.classList.toggle('hidden', (uiState.perfectDodge || 0) <= 0.05);
   }
 
-  // 상단 보스 / 현상금 엘리트 네임드 체력바 HUD
+  // 상단 보스 / 현상금 엘리트 / 무한의탑 수호장교·수호보스 네임드 체력바 HUD
   const bossHudEl = document.getElementById('boss-hud-bar');
   if (bossHudEl) {
     const bh = uiState.bossHud;
-    if (bh && (uiState.mode === 0 || uiState.mode === 1 || uiState.mode === 3)) {
+    if (bh && (uiState.mode === 0 || uiState.mode === 1 || uiState.mode === 3 || uiState.mode === 7)) {
       bossHudEl.classList.remove('hidden');
       battlePageEl?.classList.add('has-boss-hud');
       document.getElementById('boss-hud-ico').src = (bh.isBoss && BOSS_HD_SET.has(bh.species))
@@ -4066,8 +4315,41 @@ function updateHudAndMonitor(fps, stepMs) {
           ? '크리스탈 긴급 부활 (50 크리스탈 · 체력 100%)'
           : '무료 긴급 부활 (판당 1회 · 체력 100% + 방벽)';
       }
+      const defRetLbl = document.getElementById('lbl-defeat-retreat');
+      if (defRetLbl) {
+        defRetLbl.textContent = uiState.tower?.inRun
+          ? '등반 종료 · 최종 층수 기록 리포트 확인'
+          : '보상 챙기고 캠페인 로비로 귀환';
+      }
     } else {
       defeatModal.classList.add('hidden');
+    }
+  }
+
+  // [v9.5] 무한의 탑 등반 최종 기록 리포트 모달 (mode === 8)
+  const towerResModal = document.getElementById('tower-result-overlay');
+  if (towerResModal) {
+    if (uiState.mode === 8 && tw) {
+      towerResModal.classList.remove('hidden');
+      document.getElementById('tower-res-new-badge')?.classList.toggle('hidden', !tw.newRecord);
+      const flEl = document.getElementById('tower-res-floor');
+      if (flEl) flEl.textContent = `${tw.floor}층`;
+      const bstEl = document.getElementById('tower-res-best');
+      if (bstEl) bstEl.textContent = `역대 최고 기록: ${tw.bestFloor}층 (누적 ${tw.runs}회 도전)`;
+      const tmEl = document.getElementById('tower-res-time');
+      if (tmEl) tmEl.textContent = formatClearTime(tw.totalTime);
+      const klEl = document.getElementById('tower-res-kills');
+      if (klEl) klEl.textContent = `${Number(tw.kills || 0).toLocaleString()}마리`;
+      const gEl = document.getElementById('tower-res-gold');
+      if (gEl) gEl.textContent = `+${Number(tw.goldEarned || 0).toLocaleString()} G`;
+      const stEl = document.getElementById('tower-res-stones');
+      if (stEl) stEl.textContent = `+${tw.stonesEarned || 0}개`;
+      const cdEl = document.getElementById('tower-res-cards');
+      if (cdEl) cdEl.textContent = `+${tw.cardsEarned || 0}장`;
+      const grEl = document.getElementById('tower-res-gears');
+      if (grEl) grEl.textContent = `+${tw.gearsEarned || 0}점`;
+    } else {
+      towerResModal.classList.add('hidden');
     }
   }
 
@@ -4217,8 +4499,8 @@ function renderBattlefield(tSec, dt) {
   ctx.scale(canvas.width / viewW, canvas.height / viewH);
   ctx.translate(-leftW, -topW);
 
-  // 7대 조닝 + 월드보스 콜로세움 전용 심리스 바닥 바이옴 렌더링!
-  const bIdx = mode === 3 ? 7 : Math.min(6, Math.max(0, curZone));
+  // 7대 조닝 + 월드보스·심층 무한의탑 콜로세움 전용 심리스 바닥 바이옴 렌더링!
+  const bIdx = mode === 3 ? 7 : Math.min(7, Math.max(0, curZone));
   if (!biomeCtxPatterns[bIdx] && biomeCanvases[bIdx]) {
     biomeCtxPatterns[bIdx] = ctx.createPattern(biomeCanvases[bIdx], 'repeat');
   }
