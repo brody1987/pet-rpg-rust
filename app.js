@@ -492,6 +492,21 @@ const dkLotusStageImg     = loadImg('./assets/dk_lotus_stage.png?v=9.1');
 const dkSpotlightImg      = loadImg('./assets/dk_spotlight.png?v=9.1');
 const dkSilhouetteImg     = loadImg('./assets/dk_silhouette.png?v=9.1');
 const actorShadowImg      = loadImg('./assets/actor_shadow.png?v=9.1');
+// [v9.2] 2.5D 입체 6프레임 연속 일렁임 지속 장판(독구름·수류·기름·용암·중력·빙결) 볼류메트릭 플립북 6종
+const zoneSeqWaterImg     = loadImg('./assets/zone_seq_water.png?v=9.2');
+const zoneSeqPoisonImg    = loadImg('./assets/zone_seq_poison.png?v=9.2');
+const zoneSeqOilImg       = loadImg('./assets/zone_seq_oil.png?v=9.2');
+const zoneSeqMagmaImg     = loadImg('./assets/zone_seq_magma.png?v=9.2');
+const zoneSeqVoidImg      = loadImg('./assets/zone_seq_void.png?v=9.2');
+const zoneSeqFrostImg     = loadImg('./assets/zone_seq_frost.png?v=9.2');
+const zoneSeqSheets = [
+  zoneSeqWaterImg,   // 0: 심해 수류 소용돌이
+  zoneSeqPoisonImg,  // 1: 입체 맹독 안개 구름 (독구름)
+  zoneSeqOilImg,     // 2: 끓는 가연성 기름 늪
+  zoneSeqMagmaImg,   // 3: 분화하는 용암 화구
+  zoneSeqVoidImg,    // 4: 중력 심연 왜곡장
+  zoneSeqFrostImg,   // 5: 시공 빙결 서리 폭풍
+];
 
 // ===== 전역 UI 상태 (v8.0 정식 출시 버전) =====
 const SAVE_KEY = 'pet_rpg_v8_official_save';
@@ -826,7 +841,7 @@ function syncCharCreateUi() {
 }
 
 async function loadWasmEngine() {
-  const resp = await fetch('./pet_rpg_rust.wasm?v=9.1');
+  const resp = await fetch('./pet_rpg_rust.wasm?v=9.2');
   const bytes = await resp.arrayBuffer();
   const { instance } = await WebAssembly.instantiate(bytes, {});
   wasm = instance.exports;
@@ -3704,12 +3719,10 @@ function renderBattlefield(tSec, dt) {
     ctx.fillRect(leftW, topW, viewW, viewH);
   }
 
-  if ((mode === 1 || mode === 2 || mode === 3) && fieldImages[5]?.complete) {
+  if ((mode === 1 || mode === 2 || mode === 3) && dkInkCraterImg?.complete && dkInkCraterImg.naturalWidth > 0) {
     ctx.save();
-    ctx.globalAlpha = 0.62;
-    ctx.translate(arenaW * 0.5, arenaH * 0.5);
-    ctx.rotate(tSec * 0.35);
-    ctx.drawImage(fieldImages[5], -245, -245, 490, 490);
+    ctx.globalAlpha = 0.46;
+    ctx.drawImage(dkInkCraterImg, arenaW * 0.5 - 260, arenaH * 0.5 - 185, 520, 370);
     ctx.restore();
   }
 
@@ -3718,7 +3731,10 @@ function renderBattlefield(tSec, dt) {
   while (idx < len) {
     const rt = buf[idx];
     if (rt === 1.0) {
-      zones.push({ x: buf[idx + 1], y: buf[idx + 2], r: buf[idx + 3], kind: buf[idx + 4] | 0, ttl: buf[idx + 5] });
+      const kmRaw = Math.round(buf[idx + 4]);
+      const zKind = kmRaw % 10;
+      const zMaxTtl = Math.max(0.3, Math.floor(kmRaw / 10) * 0.1);
+      zones.push({ x: buf[idx + 1], y: buf[idx + 2], r: buf[idx + 3], kind: zKind, ttl: buf[idx + 5], maxTtl: zMaxTtl });
       idx += 6;
     } else if (rt === 8.0) {
       telegraphs.push({
@@ -3844,43 +3860,93 @@ function renderBattlefield(tSec, dt) {
     }
   }
 
-  // [v9.0] 2) 지속 장판(Zones): 내부 투명도 85%+ 유지 & 외곽 소프트 림(Rim) 발광으로 바닥·몬스터 가림 0%!
-  const zoneRimFilter = [
-    'hue-rotate(55deg) brightness(1.12)',   // 0: 수속성 청록 림
-    'none',                                 // 1: 맹독/생명 비취 림
-    'hue-rotate(-72deg) saturate(1.3)',     // 2: 기름 호박 림
-    'hue-rotate(-115deg) saturate(1.5)',    // 3: 용암 주홍 림
-    'hue-rotate(138deg) saturate(1.4)',     // 4: 중력 심연 퍼플 림
-    'hue-rotate(72deg) brightness(1.2)',    // 5: 시공 시안 림
-  ];
+  // [v9.2] 2) 2.5D 입체 다중프레임 지속 장판(독구름·해일·기름·용암·중력·서리) — 하단 볼류메트릭 베이스 패스!
+  // 1차원 정지 이미지 + 기계적 원형 테두리를 완전 폐기하고, 도입 분출 -> 연속 요동/기포 파열 -> 연기 소멸 6프레임 플립북으로 살아 움직입니다.
+  const drawZoneStripCrossfade = (stripImg, fPos, wrapLoop, cx, cy, w, h, alpha, compositeOp = 'source-over', flipX = false) => {
+    if (!stripImg?.complete || !stripImg.naturalWidth || alpha <= 0.01) return;
+    const f0 = wrapLoop ? (((Math.floor(fPos) % 6) + 6) % 6) : Math.min(5, Math.max(0, Math.floor(fPos)));
+    const f1 = wrapLoop ? ((f0 + 1) % 6) : Math.min(5, f0 + 1);
+    const frac = fPos - Math.floor(fPos);
+    ctx.save();
+    ctx.globalCompositeOperation = compositeOp;
+    ctx.translate(cx, cy);
+    if (flipX) ctx.scale(-1, 1);
+    if (f0 === f1 || frac < 0.02) {
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(stripImg, f0 * 256, 0, 256, 256, -w * 0.5, -h * 0.54, w, h);
+    } else {
+      ctx.globalAlpha = alpha * (1.0 - frac);
+      ctx.drawImage(stripImg, f0 * 256, 0, 256, 256, -w * 0.5, -h * 0.54, w, h);
+      ctx.globalAlpha = alpha * frac;
+      ctx.drawImage(stripImg, f1 * 256, 0, 256, 256, -w * 0.5, -h * 0.54, w, h);
+    }
+    ctx.restore();
+  };
+
   for (const z of zones) {
     if (Math.abs(z.x - camX) > viewW && Math.abs(z.y - camY) > viewH) continue;
     if (z.kind === 6) {
       const meatImg = fieldImages[9];
-      if (meatImg?.complete) ctx.drawImage(meatImg, z.x - 22, z.y - 22 + Math.sin(tSec * 6 + z.x) * 3, 44, 44);
-    } else {
-      const d = z.r * 2.06;
-      const fImg = z.kind === 5 ? dkTempestVortexImg : (fieldImages[z.kind] || fieldImages[0]);
-      if (fImg?.complete && fImg.naturalWidth > 0) {
-        ctx.save();
-        // 내부 채움 불투명도를 14% 이하로 억제하고 2.5D 지면 원근(0.72)을 적용해 바닥 시야 86%+ 확보!
-        ctx.globalAlpha = Math.min(0.14, 0.06 + z.ttl * 0.05);
-        ctx.translate(z.x, z.y);
-        ctx.scale(1, 0.72);
-        if (z.kind === 0 || z.kind === 4 || z.kind === 5) ctx.rotate(tSec * (z.kind === 4 ? -1.4 : 0.6));
-        ctx.drawImage(fImg, -d * 0.5, -d * 0.5, d, d);
-        ctx.restore();
+      if (meatImg?.complete) {
+        drawActorShadow(z.x, z.y + 15, 34, 14, 0, 0.42);
+        ctx.drawImage(meatImg, z.x - 22, z.y - 22 + Math.sin(tSec * 6 + z.x) * 3, 44, 44);
       }
-      if (dkJadeRimImg?.complete && dkJadeRimImg.naturalWidth > 0) {
-        ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = Math.min(0.36, 0.16 + z.ttl * 0.14);
-        ctx.filter = zoneRimFilter[z.kind] || 'none';
-        ctx.translate(z.x, z.y);
-        ctx.scale(1, 0.72);
-        ctx.drawImage(dkJadeRimImg, -d * 0.5, -d * 0.5, d, d);
-        ctx.filter = 'none';
-        ctx.restore();
+    } else {
+      const zSheet = zoneSeqSheets[z.kind] || zoneSeqWaterImg;
+      const age = Math.max(0, (z.maxTtl || 3.5) - z.ttl);
+      const seed = Math.abs(z.x * 0.031 + z.y * 0.047) % 6.283;
+      const isBubbleCycle = z.kind === 2 || z.kind === 3; // 기름·용암은 기포 팽창->파열->연기 6프레임 연속 순환!
+      let fPos = 2.0;
+      let sc = 1.0;
+      let lifeAlpha = 0.86;
+      let wrapLoop = false;
+
+      if (age < 0.42) {
+        const u = age / 0.42;
+        const ease = 1.0 - Math.pow(1.0 - u, 2.2);
+        fPos = u * 2.25;
+        sc = 0.56 + ease * 0.46;
+        lifeAlpha = 0.36 + ease * 0.52;
+      } else if (z.ttl < 0.68) {
+        const v = 1.0 - Math.max(0, z.ttl / 0.68);
+        fPos = 3.75 + v * 1.25;
+        sc = 1.02 + v * 0.14;
+        lifeAlpha = Math.pow(1.0 - v, 0.85) * 0.86;
+      } else if (isBubbleCycle) {
+        wrapLoop = true;
+        fPos = (tSec * 3.1 + seed) % 6.0;
+        sc = 1.0 + Math.sin(tSec * 3.8 + seed) * 0.035;
+        lifeAlpha = 0.88;
+      } else {
+        // 독구름·해일·중력·빙결: 중간 피크 볼륨 프레임(1.15 ~ 3.95) 사이를 유기적으로 일렁이며 요동!
+        const wave = 0.5 + 0.5 * Math.sin(tSec * 4.35 + seed);
+        fPos = 1.15 + wave * 2.80;
+        sc = 1.0 + Math.sin(tSec * 3.4 + seed * 1.7) * 0.048;
+        lifeAlpha = z.kind === 1 ? 0.86 : 0.82;
+      }
+
+      const baseD = z.r * (z.kind === 1 ? 2.38 : 2.28) * sc;
+      const baseH = z.kind === 1 || z.kind === 5 ? baseD * 0.94 : baseD * 0.84;
+      drawZoneStripCrossfade(zSheet, fPos, wrapLoop, z.x, z.y, baseD, baseH, lifeAlpha, 'source-over', false);
+
+      // 독구름(1) & 서리폭풍(5): 다중 구름 덩어리가 서로 다른 위상으로 뭉게뭉게 피어오르며 입체 볼륨 형성!
+      if ((z.kind === 1 || z.kind === 5) && z.ttl > 0.25) {
+        const subWave = 0.5 + 0.5 * Math.cos(tSec * 3.6 + seed * 2.3);
+        const subF = 1.3 + subWave * 2.55;
+        const driftX = Math.cos(tSec * 1.7 + seed) * (z.r * 0.22);
+        const driftY = Math.sin(tSec * 2.1 + seed) * (z.r * 0.14) - 6;
+        drawZoneStripCrossfade(
+          zSheet,
+          subF,
+          false,
+          z.x + driftX,
+          z.y + driftY,
+          baseD * 0.76,
+          baseH * 0.78,
+          lifeAlpha * 0.58,
+          'source-over',
+          true,
+        );
       }
     }
   }
@@ -4336,6 +4402,37 @@ function renderBattlefield(tSec, dt) {
     }
   }
 
+  // [v9.2] 2-B) 지속 장판 상단 볼류메트릭 피어오름 패스 (액터 발목·허리 위로 피어오르는 입체 독연기·기포·용암 열기·서리 안개!)
+  for (const z of zones) {
+    if (z.kind === 6 || z.ttl <= 0.18) continue;
+    if (Math.abs(z.x - camX) > viewW && Math.abs(z.y - camY) > viewH) continue;
+    const zSheet = zoneSeqSheets[z.kind] || zoneSeqWaterImg;
+    const seed = Math.abs(z.x * 0.031 + z.y * 0.047) % 6.283;
+    const puffCnt = z.kind === 1 ? 2 : 1;
+    for (let pIdx = 0; pIdx < puffCnt; pIdx++) {
+      const cyc = (tSec * (z.kind === 1 ? 0.92 : 0.78) + seed * 0.35 + pIdx * 0.5) % 1.0;
+      const bell = Math.sin(cyc * Math.PI); // 0 -> 1 -> 0 부드러운 입체 상승 호흡
+      const riseY = cyc * (z.kind === 1 ? 30 : 20);
+      const swayX = Math.sin(tSec * 2.4 + seed + pIdx * 2.2) * (z.r * 0.28);
+      const topF = 2.6 + cyc * 2.35; // 피크 기포(3) -> 상단 확산 연기(4~5) 프레임 연속 전이!
+      const wispSz = z.r * (z.kind === 1 ? 1.42 : 1.18) * (0.84 + cyc * 0.28);
+      const fadeEnd = Math.min(1, z.ttl / 0.55);
+      const topAlpha = bell * fadeEnd * (z.kind === 1 ? 0.42 : 0.30);
+      drawZoneStripCrossfade(
+        zSheet,
+        topF,
+        false,
+        z.x + swayX,
+        z.y + z.r * 0.10 - riseY,
+        wispSz,
+        wispSz * 0.92,
+        topAlpha,
+        z.kind === 3 || z.kind === 4 ? 'lighter' : 'source-over',
+        pIdx === 1,
+      );
+    }
+  }
+
   // ===== 직업별 고유 시그니처 투사체(cproj_0..15) & 동행 펫 투사체 렌더링 =====
   // D존(저난이도)은 5단 강화여도 잔상·광휘가 소박하며, 상위 조닝으로 갈수록 압도적으로 화려해짐!
   const trailSteps = isHumbleZone ? (runTier >= 4 ? 1 : 0) : (isHighSpectacleZone ? 3 : 2);
@@ -4555,9 +4652,14 @@ function renderBattlefield(tSec, dt) {
       const sheet = elemId === 5 ? vfxSeqIceImg : vfxSeqEmeraldImg;
       drawLivingFlipbook(sheet, prog, fx.x1, fx.y1, d, d, 0, baseOp);
     } else if (fx.kind === 6) {
-      // 빙하 결정 파열 6프레임 플립북
+      // 빙하 결정 파열 vs 맹독 포자 구름 기폭 6프레임 플립북
       const d = Math.max(98, fx.r * 2.15);
-      drawLivingFlipbook(vfxSeqIceImg, prog, fx.x1, fx.y1, d, d, 0, baseOp);
+      if (elemId === 3) {
+        drawLivingFlipbook(zoneSeqPoisonImg, prog, fx.x1, fx.y1, d * 1.08, d * 0.98, 0, baseOp);
+        drawLivingFlipbook(vfxSeqEmeraldImg, Math.min(0.999, prog * 1.15), fx.x1, fx.y1, d * 0.85, d * 0.85, 0, baseOp * 0.72);
+      } else {
+        drawLivingFlipbook(vfxSeqIceImg, prog, fx.x1, fx.y1, d, d, 0, baseOp);
+      }
     } else if (fx.kind === 7) {
       // 중력 특이점 6프레임 플립북 (초반 암흑 수축 -> 초신성 섬광 -> 청보라 폭풍 확산 -> 성운 소멸! 코딩 원형 0%!)
       const d = Math.max(116, fx.r * 2.2);
