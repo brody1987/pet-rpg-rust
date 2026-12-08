@@ -1697,7 +1697,7 @@ html, body {
   height: 318px;
   border-radius: 14px;
   border: 1px solid var(--dk-border-hi);
-  background: linear-gradient(180deg, rgba(16, 15, 12, 0.48), rgba(16, 15, 12, 0.76)), url('./assets/dna_tree_bg.jpg?v=10.1') center/cover no-repeat;
+  background: linear-gradient(180deg, rgba(16, 15, 12, 0.48), rgba(16, 15, 12, 0.76)), url('./assets/dna_tree_bg.jpg?v=11.0') center/cover no-repeat;
   overflow: hidden;
   flex-shrink: 0;
 }
@@ -1880,7 +1880,7 @@ html, body {
   position: relative;
   width: 720px;
   height: 660px;
-  background: url('./assets/world_map_v7.jpg?v=10.1') center/100% 100% no-repeat;
+  background: url('./assets/world_map_v7.jpg?v=11.0') center/100% 100% no-repeat;
 }
 .world-map-floating-hint {
   position: sticky;
@@ -2044,7 +2044,7 @@ html, body {
   border-radius: 14px;
   border: 1px solid var(--dk-border-hi);
   padding: 11px;
-  background: linear-gradient(180deg, rgba(20, 18, 14, 0.62), rgba(20, 18, 14, 0.94)), url('./assets/gacha_shrine_bg.jpg?v=10.1') center/cover no-repeat;
+  background: linear-gradient(180deg, rgba(20, 18, 14, 0.62), rgba(20, 18, 14, 0.94)), url('./assets/gacha_shrine_bg.jpg?v=11.0') center/cover no-repeat;
   display: flex;
   flex-direction: column;
   gap: 7px;
@@ -3169,4 +3169,339 @@ html, body {
 .gacha-vessel-art,
 .tower-res-emblem {
   filter: contrast(1.05) saturate(1.06) drop-shadow(0 2px 5px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 5px rgba(255, 224, 140, 0.18));
+}
+
+
+/* ===== [v11.0] 정통 TCG 실사 초상화 3D 플립 카드 & 7단계 직관적 등급 프레임 시스템 ===== */
+.tcg-flip-scene {
+  perspective: 1150px;
+  width: 100%;
+}
+.tcg-flip-inner {
+  position: relative;
+  width: 100%;
+  min-height: 218px;
+  transform-style: preserve-3d;
+  transition: transform 0.58s cubic-bezier(0.22, 0.78, 0.26, 1);
+}
+.tcg-flip-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+.tcg-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.tcg-face-front {
+  position: relative;
+  width: 100%;
+  min-height: 218px;
+  display: grid;
+  grid-template-columns: 142px 1fr;
+  gap: 10px;
+  padding: 8px 10px;
+  align-items: stretch;
+}
+.tcg-face-back {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 9px 11px;
+  gap: 6px;
+}
+@media (max-width: 380px) {
+  .tcg-face-front {
+    grid-template-columns: 122px 1fr;
+    padding: 8px;
+    gap: 8px;
+  }
+}
+
+/* 7단계 등급별 직관적 실물 재질 테두리 · 배경 · 광택 (글씨 없이도 0.1초 만에 등급 식별!) */
+.tcg-rar-D {
+  background: linear-gradient(155deg, #23262b 0%, #141619 100%);
+  border: 2px solid #6b7280;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 4px 10px rgba(0,0,0,0.65);
+}
+.tcg-rar-C {
+  background: linear-gradient(155deg, #2d2219 0%, #17130f 65%, #182620 100%);
+  border: 2px solid #b87b4b;
+  box-shadow: inset 0 0 0 1px rgba(110,231,183,0.18), 0 4px 12px rgba(0,0,0,0.7);
+}
+.tcg-rar-B {
+  background: linear-gradient(155deg, #1d2b3f 0%, #121a28 60%, #243449 100%);
+  border: 2px solid #93c5fd;
+  box-shadow: inset 0 0 0 1px rgba(226,232,240,0.35), 0 0 10px rgba(59,130,246,0.22);
+}
+.tcg-rar-A {
+  background:
+    linear-gradient(160deg, rgba(16, 52, 42, 0.92) 0%, rgba(12, 24, 21, 0.96) 65%, rgba(42, 34, 14, 0.92) 100%);
+  border: 2px solid #34d399;
+  box-shadow: inset 0 0 0 1.5px rgba(242,196,90,0.45), 0 0 14px rgba(16,185,129,0.28);
+}
+.tcg-rar-S {
+  background:
+    radial-gradient(circle at 20% 15%, rgba(168, 121, 28, 0.42) 0%, transparent 58%),
+    linear-gradient(155deg, #3b2a10 0%, #1a140b 62%, #33220c 100%);
+  border: 2.5px solid #facc15;
+  box-shadow: inset 0 0 0 1.5px rgba(254,240,138,0.52), 0 0 18px rgba(234,179,8,0.36);
+}
+.tcg-rar-SR {
+  background:
+    radial-gradient(circle at 80% 18%, rgba(225, 29, 72, 0.44) 0%, transparent 58%),
+    linear-gradient(155deg, #47151d 0%, #1c0e13 58%, #3b1d10 100%);
+  border: 2.5px solid #fb7185;
+  box-shadow: inset 0 0 0 1.5px rgba(251,191,36,0.62), 0 0 20px rgba(244,63,94,0.42);
+}
+.tcg-rar-SSR {
+  background:
+    radial-gradient(circle at 50% 12%, rgba(250, 204, 21, 0.36) 0%, rgba(190, 18, 60, 0.34) 48%, rgba(15, 12, 24, 0.98) 88%);
+  border: 2.5px solid #fde047;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(244, 63, 94, 0.72),
+    0 0 24px rgba(250, 204, 21, 0.48),
+    0 0 10px rgba(244, 63, 94, 0.38);
+}
+
+/* 미니 TCG 카드 그리드 (무장열전 3열 컬렉터블 카드 덱!) */
+.tcg-deck-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 150px;
+  gap: 7px;
+  padding: 4px 2px 8px;
+  align-content: start;
+}
+.tcg-mini-card,
+.dex-tile.tcg-mini-card {
+  position: relative;
+  aspect-ratio: auto;
+  height: 150px;
+  min-height: 150px;
+  padding: 0;
+  align-items: stretch;
+  border-radius: 11px;
+  overflow: hidden;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  user-select: none;
+}
+.tcg-mini-card.selected {
+  outline: 2.5px solid #ffffff;
+  outline-offset: 1px;
+  transform: translateY(-2px);
+}
+.tcg-mini-card.uncaught .tcg-port-img {
+  filter: grayscale(0.78) brightness(0.46) contrast(1.08);
+}
+.tcg-port-img {
+  position: absolute;
+  inset: 3px;
+  width: calc(100% - 6px);
+  height: calc(100% - 6px);
+  object-fit: cover;
+  object-position: center 16%;
+  border-radius: 8px;
+  z-index: 1;
+}
+.tcg-card-frame-overlay {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 2px rgba(255, 236, 175, 0.24), inset 0 -46px 36px -10px rgba(6, 8, 12, 0.95);
+  z-index: 2;
+}
+.tcg-rar-S .tcg-card-frame-overlay,
+.tcg-rar-SR .tcg-card-frame-overlay,
+.tcg-rar-SSR .tcg-card-frame-overlay {
+  background: linear-gradient(
+    118deg,
+    transparent 28%,
+    rgba(255, 240, 180, 0.18) 45%,
+    rgba(255, 255, 255, 0.44) 50%,
+    rgba(255, 190, 120, 0.16) 55%,
+    transparent 72%
+  );
+  background-size: 250% 100%;
+  animation: tkMetalFoilSweep 4.2s ease-in-out infinite;
+}
+.tcg-mini-top {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 6px 0;
+}
+.tcg-grade-gem {
+  font-size: 9px;
+  font-weight: 900;
+  padding: 1px 5px;
+  border-radius: 999px;
+  letter-spacing: 0.3px;
+  border: 1px solid rgba(255,255,255,0.45);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.85);
+}
+.tcg-rar-D .tcg-grade-gem { background: #374151; color: #e5e7eb; }
+.tcg-rar-C .tcg-grade-gem { background: #7c4a21; color: #fed7aa; }
+.tcg-rar-B .tcg-grade-gem { background: #1d4ed8; color: #dbeafe; }
+.tcg-rar-A .tcg-grade-gem { background: #047857; color: #a7f3d0; }
+.tcg-rar-S .tcg-grade-gem { background: linear-gradient(90deg, #b45309, #eab308); color: #fffbeb; }
+.tcg-rar-SR .tcg-grade-gem { background: linear-gradient(90deg, #be123c, #d97706); color: #fff1f2; }
+.tcg-rar-SSR .tcg-grade-gem { background: linear-gradient(90deg, #9f1239, #ca8a04, #7e22ce); color: #fef08a; border-color: #fde047; }
+
+.tcg-mini-bot {
+  position: relative;
+  z-index: 3;
+  padding: 14px 6px 5px;
+  background: linear-gradient(180deg, transparent 0%, rgba(8, 10, 14, 0.92) 45%, rgba(8, 10, 14, 0.98) 100%);
+  text-align: center;
+}
+.tcg-mini-name {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 3px #000;
+}
+.tcg-mini-sub {
+  font-size: 8.5px;
+  color: #fde68a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 미니 카드 뒷면 모드 (덱 일괄 뒤집기 시 캐릭터 전신 디자인 + 핵심 스탯 직관 노출) */
+.tcg-mini-back-body {
+  position: relative;
+  z-index: 3;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 5px;
+  gap: 2px;
+}
+.tcg-mini-sprite {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 5px rgba(0,0,0,0.85));
+}
+.tcg-mini-stat-pills {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  font-size: 8px;
+  color: #e2e8f0;
+}
+.tcg-mini-stat-pills span {
+  background: rgba(0,0,0,0.55);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 4px;
+  padding: 1px 3px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* 상단 대표 카드 앞면 초상화 프레임 & 뒷면 스탯 그리드 */
+.tcg-hero-portrait-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 178px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1.5px solid rgba(255, 232, 165, 0.55);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.78);
+}
+.tcg-hero-portrait-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 15%;
+}
+.tcg-stat-matrix {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+.tcg-stat-cell {
+  background: rgba(10, 12, 16, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 7px;
+  padding: 4px 7px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10.5px;
+}
+.tcg-stat-cell .k { color: #94a3b8; }
+.tcg-stat-cell .v { color: #fde68a; font-weight: 800; }
+
+/* ===== [v11.0] 주군 4분할 탭 & 간소화된 신병 행낭(Armory) 레이아웃 ===== */
+.hero-subtab-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  background: rgba(14, 15, 12, 0.92);
+  border: 1px solid var(--dk-border);
+  border-radius: 11px;
+  padding: 4px;
+}
+.hero-stat-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.hero-stat-box {
+  background: rgba(16, 17, 14, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 9px;
+  padding: 7px 9px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+}
+.hero-stat-box .k { color: #a8a49c; }
+.hero-stat-box .v { color: #f8fafc; font-weight: 800; }
+
+.armory-top-slots {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  background: radial-gradient(circle at 50% 30%, rgba(52, 42, 24, 0.55) 0%, rgba(16, 17, 14, 0.94) 80%);
+  border: 1px solid rgba(229, 184, 75, 0.36);
+  border-radius: 13px;
+  padding: 9px 8px;
+}
+.armory-filter-bar {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+}
+.armory-grid-5 {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  padding: 6px;
+  background: rgba(14, 16, 13, 0.84);
+  border: 1px solid var(--dk-border);
+  border-radius: 11px;
+  max-height: 168px;
+  overflow-y: auto;
 }
