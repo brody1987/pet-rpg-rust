@@ -6,7 +6,7 @@ const CLASS_META = [
     awkTag: '眞 무쌍각성 · 대도독',
     awkTitle: '極義 · 적벽 대수공 파천해일!!',
     awkColor: '#38bdf8',
-    slashImg: './assets/hd_vfx_0.png?v=10.0',
+    slashImg: './assets/hd_vfx_0.png?v=10.1',
   },
   {
     id: 1, name: '경국악사', badge: '3부장 가속·고무', rar: 'A',
@@ -15,7 +15,7 @@ const CLASS_META = [
     awkTag: '眞 무쌍각성 · 절세가인',
     awkTitle: '極義 · 폐월수화 천뢰주악진!!',
     awkColor: '#c084fc',
-    slashImg: './assets/hd_vfx_7.png?v=10.0',
+    slashImg: './assets/hd_vfx_7.png?v=10.1',
   },
   {
     id: 2, name: '패왕창장', badge: '1:1 일기토 최강', rar: 'S',
@@ -24,7 +24,7 @@ const CLASS_META = [
     awkTag: '眞 무쌍각성 · 패왕창장',
     awkTitle: '極義 · 일기당천 패왕무쌍격!!',
     awkColor: '#fde047',
-    slashImg: './assets/hd_vfx_10.png?v=10.0',
+    slashImg: './assets/hd_vfx_10.png?v=10.1',
   },
   {
     id: 3, name: '기문책사', badge: '화계기폭·군량치유', rar: 'SR',
@@ -33,7 +33,7 @@ const CLASS_META = [
     awkTag: '眞 무쌍각성 · 와룡승상',
     awkTitle: '極義 · 팔진도 적벽화룡소각!!',
     awkColor: '#fb923c',
-    slashImg: './assets/hd_vfx_9.png?v=10.0',
+    slashImg: './assets/hd_vfx_9.png?v=10.1',
   },
   {
     id: 4, name: '신궁연노', badge: '제갈연노·연성운', rar: 'SSR',
@@ -42,7 +42,7 @@ const CLASS_META = [
     awkTag: '眞 무쌍각성 · 천하신궁',
     awkTitle: '極義 · 제갈신기 만발유성폭격!!',
     awkColor: '#22d3ee',
-    slashImg: './assets/hd_vfx_8.png?v=10.0',
+    slashImg: './assets/hd_vfx_8.png?v=10.1',
   },
 ];
 
@@ -59,44 +59,44 @@ function renderFacBadge(facIdOrStr, extraCls = '') {
 
 const DNA_TREE_NODES = {
   elem: [
-    { val: 0, reqLv: 1, icon: 'dna_0.png?v=10.0', xPct: 13,   yPx: 104, name: '고유 정통 병법', tag: '1단계 · 원소 계책 [기본]', desc: '무장 고유의 원소 계책과 기본 상태이상 판정을 그대로 유지합니다.' },
-    { val: 1, reqLv: 5, icon: 'dna_1.png?v=10.0', xPct: 31.5, yPx: 104, name: '태평 천뢰계 전수', tag: '1단계 · Lv.5 해금 [천뢰]', desc: '모든 피해를 [천뢰]로 전환합니다. [침수] 상태 적병 타격 시 연쇄 낙뢰가 폭발합니다.' },
-    { val: 2, reqLv: 5, icon: 'dna_2.png?v=10.0', xPct: 50,   yPx: 104, name: '적벽 화공계 전수', tag: '1단계 · Lv.5 해금 [화계]', desc: '맹렬한 [화계] 속성으로 전환합니다. 독무·화유 장판 위 적병 타격 시 화공 대폭발이 일어납니다.' },
-    { val: 3, reqLv: 5, icon: 'dna_3.png?v=10.0', xPct: 68.5, yPx: 104, name: '북방 한빙계 전수', tag: '1단계 · Lv.5 해금 [한빙]', desc: '[한빙] 속성으로 전환하여 적중 시 적병의 발을 묶는 [빙결] 제압 효과를 부여합니다.' },
-    { val: 4, reqLv: 5, icon: 'dna_4.png?v=10.0', xPct: 87,   yPx: 104, name: '남만 독무계 전수', tag: '1단계 · Lv.5 해금 [독무]', desc: '[독무] 속성으로 전환하여 지속 중독과 화계 기폭이 가능한 가연성 독안개를 남깁니다.' },
+    { val: 0, reqLv: 1, icon: 'dna_0.png?v=10.1', xPct: 13,   yPx: 104, name: '고유 정통 병법', tag: '1단계 · 원소 계책 [기본]', desc: '무장 고유의 원소 계책과 기본 상태이상 판정을 그대로 유지합니다.' },
+    { val: 1, reqLv: 5, icon: 'dna_1.png?v=10.1', xPct: 31.5, yPx: 104, name: '태평 천뢰계 전수', tag: '1단계 · Lv.5 해금 [천뢰]', desc: '모든 피해를 [천뢰]로 전환합니다. [침수] 상태 적병 타격 시 연쇄 낙뢰가 폭발합니다.' },
+    { val: 2, reqLv: 5, icon: 'dna_2.png?v=10.1', xPct: 50,   yPx: 104, name: '적벽 화공계 전수', tag: '1단계 · Lv.5 해금 [화계]', desc: '맹렬한 [화계] 속성으로 전환합니다. 독무·화유 장판 위 적병 타격 시 화공 대폭발이 일어납니다.' },
+    { val: 3, reqLv: 5, icon: 'dna_3.png?v=10.1', xPct: 68.5, yPx: 104, name: '북방 한빙계 전수', tag: '1단계 · Lv.5 해금 [한빙]', desc: '[한빙] 속성으로 전환하여 적중 시 적병의 발을 묶는 [빙결] 제압 효과를 부여합니다.' },
+    { val: 4, reqLv: 5, icon: 'dna_4.png?v=10.1', xPct: 87,   yPx: 104, name: '남만 독무계 전수', tag: '1단계 · Lv.5 해금 [독무]', desc: '[독무] 속성으로 전환하여 지속 중독과 화계 기폭이 가능한 가연성 독안개를 남깁니다.' },
   ],
   morph: [
-    { val: 0, reqLv: 1,  icon: 'dna_5.png?v=10.0',  xPct: 10, yPx: 192, name: '단기 직사 진형', tag: '2단계 · 진형 기전 [기본]', desc: '패널티 없이 무장 고유의 기본 공격 궤적과 100% 단일 돌파 화력을 유지합니다.' },
-    { val: 1, reqLv: 25, icon: 'dna_6.png?v=10.0',  xPct: 26, yPx: 192, name: '학익 산탄 진형', tag: '2단계 · Lv.25 해금 [+2발]', desc: '투사체가 +2발 추가 전개되어 학익진 부채꼴 탄막을 형성합니다. (단발 피해 78% 보정)' },
-    { val: 2, reqLv: 25, icon: 'dna_7.png?v=10.0',  xPct: 42, yPx: 192, name: '팔괘 광역 진형', tag: '2단계 · Lv.25 해금 [범위 +65%]', desc: '화공 장판·폭발·충격파 반경이 +65% 확장되어 적 대군을 동시에 휩씁니다.' },
-    { val: 3, reqLv: 25, icon: 'dna_8.png?v=10.0',  xPct: 58, yPx: 192, name: '질풍 속공 진형', tag: '2단계 · Lv.25 해금 [쿨 -35%]', desc: '무장 고유기 재사용 대기시간을 35% 단축시켜 전장을 쉴 새 없이 압박합니다.' },
-    { val: 4, reqLv: 25, icon: 'dna_9.png?v=10.0',  xPct: 74, yPx: 192, name: '연환 도탄 진형', tag: '2단계 · Lv.25 해금 [연쇄 +3회]', desc: '투사체 적중 시 인접한 적병에게 최대 +3회 연환 도탄 타격을 가합니다.' },
-    { val: 5, reqLv: 25, icon: 'dna_10.png?v=10.0', xPct: 90, yPx: 192, name: '방원 호위 진형', tag: '2단계 · Lv.25 해금 [호위궤도]', desc: '투사체를 주군 주위를 고속 선회하는 호위 검기 방패로 개편합니다.' },
+    { val: 0, reqLv: 1,  icon: 'dna_5.png?v=10.1',  xPct: 10, yPx: 192, name: '단기 직사 진형', tag: '2단계 · 진형 기전 [기본]', desc: '패널티 없이 무장 고유의 기본 공격 궤적과 100% 단일 돌파 화력을 유지합니다.' },
+    { val: 1, reqLv: 25, icon: 'dna_6.png?v=10.1',  xPct: 26, yPx: 192, name: '학익 산탄 진형', tag: '2단계 · Lv.25 해금 [+2발]', desc: '투사체가 +2발 추가 전개되어 학익진 부채꼴 탄막을 형성합니다. (단발 피해 78% 보정)' },
+    { val: 2, reqLv: 25, icon: 'dna_7.png?v=10.1',  xPct: 42, yPx: 192, name: '팔괘 광역 진형', tag: '2단계 · Lv.25 해금 [범위 +65%]', desc: '화공 장판·폭발·충격파 반경이 +65% 확장되어 적 대군을 동시에 휩씁니다.' },
+    { val: 3, reqLv: 25, icon: 'dna_8.png?v=10.1',  xPct: 58, yPx: 192, name: '질풍 속공 진형', tag: '2단계 · Lv.25 해금 [쿨 -35%]', desc: '무장 고유기 재사용 대기시간을 35% 단축시켜 전장을 쉴 새 없이 압박합니다.' },
+    { val: 4, reqLv: 25, icon: 'dna_9.png?v=10.1',  xPct: 74, yPx: 192, name: '연환 도탄 진형', tag: '2단계 · Lv.25 해금 [연쇄 +3회]', desc: '투사체 적중 시 인접한 적병에게 최대 +3회 연환 도탄 타격을 가합니다.' },
+    { val: 5, reqLv: 25, icon: 'dna_10.png?v=10.1', xPct: 90, yPx: 192, name: '방원 호위 진형', tag: '2단계 · Lv.25 해금 [호위궤도]', desc: '투사체를 주군 주위를 고속 선회하는 호위 검기 방패로 개편합니다.' },
   ],
   trig: [
-    { val: 0, reqLv: 1,  icon: 'dna_11.png?v=10.0', xPct: 10, yPx: 280, name: '비전 인장 봉인', tag: '3단계 · 팔진 오의 [비활성]', desc: '추가 비전 발동 없이 기본 원소 상성 반응만 적용합니다.' },
-    { val: 1, reqLv: 50, icon: 'dna_12.png?v=10.0', xPct: 26, yPx: 280, name: '수뢰 합격진', tag: '3단계 · Lv.50 해금 [침수×천뢰]', desc: '[침수] 적병에게 천뢰 적중 시 전이 반경 240% 확장 및 최대 6체 동시 뇌격이 작렬합니다!' },
-    { val: 2, reqLv: 50, icon: 'dna_13.png?v=10.0', xPct: 42, yPx: 280, name: '박망포 연환화공', tag: '3단계 · Lv.50 해금 [독무×화계]', desc: '독무·화유 위 적병에게 화계 적중 시 반경 135 연쇄 화염폭풍 대폭발을 일으킵니다!' },
-    { val: 3, reqLv: 50, icon: 'dna_14.png?v=10.0', xPct: 58, yPx: 280, name: '빙하 파쇄격', tag: '3단계 · Lv.50 해금 [빙결파쇄]', desc: '[빙결] 적병 타격 시 얼음을 분쇄하며 사방으로 빙창 파편 6발을 2차 사출합니다!' },
-    { val: 4, reqLv: 50, icon: 'dna_15.png?v=10.0', xPct: 74, yPx: 280, name: '오장원 팔문금쇄', tag: '3단계 · Lv.50 해금 [진형흡입]', desc: '치명타 적중 시 팔문금쇄 소용돌이를 열어 주변 적병을 한 점으로 강제 결박합니다!' },
-    { val: 5, reqLv: 50, icon: 'dna_16.png?v=10.0', xPct: 90, yPx: 280, name: '무쌍 그림자 합공', tag: '3단계 · Lv.50 해금 [2연속 발동]', desc: '단일 피해 72% 보정 대신 무장의 모든 고유 비기가 잔상과 함께 2연속 발동됩니다!' },
+    { val: 0, reqLv: 1,  icon: 'dna_11.png?v=10.1', xPct: 10, yPx: 280, name: '비전 인장 봉인', tag: '3단계 · 팔진 오의 [비활성]', desc: '추가 비전 발동 없이 기본 원소 상성 반응만 적용합니다.' },
+    { val: 1, reqLv: 50, icon: 'dna_12.png?v=10.1', xPct: 26, yPx: 280, name: '수뢰 합격진', tag: '3단계 · Lv.50 해금 [침수×천뢰]', desc: '[침수] 적병에게 천뢰 적중 시 전이 반경 240% 확장 및 최대 6체 동시 뇌격이 작렬합니다!' },
+    { val: 2, reqLv: 50, icon: 'dna_13.png?v=10.1', xPct: 42, yPx: 280, name: '박망포 연환화공', tag: '3단계 · Lv.50 해금 [독무×화계]', desc: '독무·화유 위 적병에게 화계 적중 시 반경 135 연쇄 화염폭풍 대폭발을 일으킵니다!' },
+    { val: 3, reqLv: 50, icon: 'dna_14.png?v=10.1', xPct: 58, yPx: 280, name: '빙하 파쇄격', tag: '3단계 · Lv.50 해금 [빙결파쇄]', desc: '[빙결] 적병 타격 시 얼음을 분쇄하며 사방으로 빙창 파편 6발을 2차 사출합니다!' },
+    { val: 4, reqLv: 50, icon: 'dna_15.png?v=10.1', xPct: 74, yPx: 280, name: '오장원 팔문금쇄', tag: '3단계 · Lv.50 해금 [진형흡입]', desc: '치명타 적중 시 팔문금쇄 소용돌이를 열어 주변 적병을 한 점으로 강제 결박합니다!' },
+    { val: 5, reqLv: 50, icon: 'dna_16.png?v=10.1', xPct: 90, yPx: 280, name: '무쌍 그림자 합공', tag: '3단계 · Lv.50 해금 [2연속 발동]', desc: '단일 피해 72% 보정 대신 무장의 모든 고유 비기가 잔상과 함께 2연속 발동됩니다!' },
   ],
 };
 
 const SKIN_DATA = [
-  { id: 0, icon: 'dna_0.png?v=10.0',  name: '기본 전포', cost: '무료' },
-  { id: 1, icon: 'dna_17.png?v=10.0', name: '황제 금갑', cost: '180 옥벽' },
-  { id: 2, icon: 'dna_18.png?v=10.0', name: '창천 신갑', cost: '220 옥벽' },
-  { id: 3, icon: 'dna_15.png?v=10.0', name: '마신 귀갑', cost: '260 옥벽' },
-  { id: 4, icon: 'dna_19.png?v=10.0', name: '성운 도포', cost: '320 옥벽' },
+  { id: 0, icon: 'dna_0.png?v=10.1',  name: '기본 전포', cost: '무료' },
+  { id: 1, icon: 'dna_17.png?v=10.1', name: '황제 금갑', cost: '180 옥벽' },
+  { id: 2, icon: 'dna_18.png?v=10.1', name: '창천 신갑', cost: '220 옥벽' },
+  { id: 3, icon: 'dna_15.png?v=10.1', name: '마신 귀갑', cost: '260 옥벽' },
+  { id: 4, icon: 'dna_19.png?v=10.1', name: '성운 도포', cost: '320 옥벽' },
 ];
 
 const GEAR_SLOTS = [
-  { slot: 0, name: '주무기(신병)', icon: 'ui_12.png?v=10.0' },
-  { slot: 1, name: '명갑(갑주)',   icon: 'ui_13.png?v=10.0' },
-  { slot: 2, name: '비취옥패',     icon: 'ui_14.png?v=10.0' },
-  { slot: 3, name: '병법보물',     icon: 'ui_15.png?v=10.0' },
-  { slot: 4, name: '전국옥새',     icon: 'ui_10.png?v=10.0' },
+  { slot: 0, name: '주무기(신병)', icon: 'ui_12.png?v=10.1' },
+  { slot: 1, name: '명갑(갑주)',   icon: 'ui_13.png?v=10.1' },
+  { slot: 2, name: '비취옥패',     icon: 'ui_14.png?v=10.1' },
+  { slot: 3, name: '병법보물',     icon: 'ui_15.png?v=10.1' },
+  { slot: 4, name: '전국옥새',     icon: 'ui_10.png?v=10.1' },
 ];
 
 const ZONE_META = [
@@ -193,12 +193,12 @@ const MILESTONES = [
 ];
 
 const PAGE_HEADERS = {
-  classes: { title: '주군 · 무예', icon: './assets/dk_ico_hero.png?v=10.0' },
-  pets:    { title: '부장 · 팔진도', icon: './assets/dk_ico_pet.png?v=10.0' },
-  map:     { title: '중원지도 · 등용', icon: './assets/dk_ico_map.png?v=10.0' },
-  gear:    { title: '신병 · 행낭', icon: './assets/dk_ico_bag.png?v=10.0' },
-  pokedex: { title: '무장열전 · 교역', icon: './assets/dk_ico_dex.png?v=10.0' },
-  shop:    { title: '군수상점 · 군령', icon: './assets/dk_ico_shop_gold.png?v=10.0' },
+  classes: { title: '주군 · 무예', icon: './assets/dk_ico_hero.png?v=10.1' },
+  pets:    { title: '부장 · 팔진도', icon: './assets/dk_ico_pet.png?v=10.1' },
+  map:     { title: '중원지도 · 등용', icon: './assets/dk_ico_map.png?v=10.1' },
+  gear:    { title: '신병 · 행낭', icon: './assets/dk_ico_bag.png?v=10.1' },
+  pokedex: { title: '무장열전 · 교역', icon: './assets/dk_ico_dex.png?v=10.1' },
+  shop:    { title: '군수상점 · 군령', icon: './assets/dk_ico_shop_gold.png?v=10.1' },
 };
 
 // ===== [v10.0] 스튜디오 심포닉 오케스트라 + 동양 국악(고쟁·비파·대금·전북) WebAudio 2.0 사운드 엔진 =====
@@ -219,25 +219,25 @@ const GEM_PENTATONIC_HZ = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.6
 const GEM_PENTATONIC_RATES = [0.92, 1.03, 1.15, 1.32, 1.48, 1.68, 1.88, 2.10];
 
 const STUDIO_SFX_FILES = {
-  war_horn:      './assets/audio/sfx_war_horn.mp3?v=10.0',
-  musou_ult:     './assets/audio/sfx_musou_ult.mp3?v=10.0',
-  blade_hit:     './assets/audio/sfx_blade_hit.mp3?v=10.0',
-  heavy_crit:    './assets/audio/sfx_heavy_crit.mp3?v=10.0',
-  fire_blast:    './assets/audio/sfx_fire_blast.mp3?v=10.0',
-  thunder_bolt:  './assets/audio/sfx_thunder_bolt.mp3?v=10.0',
-  war_drum:      './assets/audio/sfx_war_drum.mp3?v=10.0',
-  dodge_wind:    './assets/audio/sfx_dodge_wind.mp3?v=10.0',
-  gacha_incense: './assets/audio/sfx_gacha_incense.mp3?v=10.0',
-  gacha_jackpot: './assets/audio/sfx_gacha_jackpot.mp3?v=10.0',
-  seal_equip:    './assets/audio/sfx_seal_equip.mp3?v=10.0',
-  gem_jade:      './assets/audio/sfx_gem_jade.mp3?v=10.0',
+  war_horn:      './assets/audio/sfx_war_horn.mp3?v=10.1',
+  musou_ult:     './assets/audio/sfx_musou_ult.mp3?v=10.1',
+  blade_hit:     './assets/audio/sfx_blade_hit.mp3?v=10.1',
+  heavy_crit:    './assets/audio/sfx_heavy_crit.mp3?v=10.1',
+  fire_blast:    './assets/audio/sfx_fire_blast.mp3?v=10.1',
+  thunder_bolt:  './assets/audio/sfx_thunder_bolt.mp3?v=10.1',
+  war_drum:      './assets/audio/sfx_war_drum.mp3?v=10.1',
+  dodge_wind:    './assets/audio/sfx_dodge_wind.mp3?v=10.1',
+  gacha_incense: './assets/audio/sfx_gacha_incense.mp3?v=10.1',
+  gacha_jackpot: './assets/audio/sfx_gacha_jackpot.mp3?v=10.1',
+  seal_equip:    './assets/audio/sfx_seal_equip.mp3?v=10.1',
+  gem_jade:      './assets/audio/sfx_gem_jade.mp3?v=10.1',
 };
 const sfxBuffers = {};
 
 const BGM_TRACK_URLS = {
-  lobby:  './assets/audio/bgm_lobby.mp3?v=10.0',
-  battle: './assets/audio/bgm_battle.mp3?v=10.0',
-  boss:   './assets/audio/bgm_boss.mp3?v=10.0',
+  lobby:  './assets/audio/bgm_lobby.mp3?v=10.1',
+  battle: './assets/audio/bgm_battle.mp3?v=10.1',
+  boss:   './assets/audio/bgm_boss.mp3?v=10.1',
 };
 const bgmAudios = {};
 const BGM_TARGET_VOL = { lobby: 0.42, battle: 0.46, boss: 0.52 };
@@ -512,7 +512,7 @@ function loadImg(src) {
   return im;
 }
 
-const tileImg = loadImg('./assets/arena_tile.jpg?v=10.0');
+const tileImg = loadImg('./assets/arena_tile.jpg?v=10.1');
 let tilePattern = null;
 tileImg.onload = () => {
   const off = document.createElement('canvas');
@@ -530,7 +530,7 @@ tileImg.onload = () => {
 const biomeCanvases = Array(8).fill(null);
 const biomeCtxPatterns = Array(8).fill(null);
 const biomeImages = Array.from({ length: 8 }, (_, i) => {
-  const im = loadImg(`./assets/biome_${i}.jpg?v=10.0`);
+  const im = loadImg(`./assets/biome_${i}.jpg?v=10.1`);
   im.onload = () => {
     const off = document.createElement('canvas');
     off.width = 256;
@@ -547,49 +547,49 @@ const biomeImages = Array.from({ length: 8 }, (_, i) => {
   };
   return im;
 });
-const shopImages      = Array.from({ length: 16 }, (_, i) => loadImg(`./assets/shop_${i}.png?v=10.0`));
-const classImages     = Array.from({ length: 5 }, (_, i) => loadImg(`./assets/class_${i}.png?v=10.0`));
-const heroAnimImages  = Array.from({ length: 5 }, (_, c) => Array.from({ length: 16 }, (__, f) => loadImg(`./assets/hero_${c}_${f}.png?v=10.0`)));
-const classProjImages = Array.from({ length: 16 }, (_, i) => loadImg(`./assets/cproj_${i}.png?v=10.0`));
-const mobFxImages     = Array.from({ length: 16 }, (_, i) => loadImg(`./assets/mobfx_${i}.png?v=10.0`));
-const cutinImages     = Array.from({ length: 5 }, (_, i) => loadImg(`./assets/cutin_${i}.jpg?v=10.0`));
-const petImages       = Array.from({ length: 100 }, (_, i) => loadImg(`./assets/pet_${i}.png?v=10.0`));
-const cardPackImages  = Array.from({ length: 7 }, (_, i) => loadImg(`./assets/cardpack_${i}.png?v=10.0`));
-const stoneImages     = Array.from({ length: 5 }, (_, i) => loadImg(`./assets/stone_${i}.png?v=10.0`));
-const roadBgImages    = Array.from({ length: 7 }, (_, i) => loadImg(`./assets/road_bg_${i}.jpg?v=10.0`));
-const worldMapPreload = loadImg('./assets/world_map_v7.jpg?v=10.0');
-const shrinePreload   = loadImg('./assets/gacha_shrine_bg.jpg?v=10.0');
-const fieldImages     = Array.from({ length: 10 }, (_, i) => loadImg(`./assets/field_${i}.png?v=10.0`));
-const vfxImages       = Array.from({ length: 12 }, (_, i) => loadImg(`./assets/vfx_${i}.png?v=10.0`));
-const hdVfxImages     = Array.from({ length: 16 }, (_, i) => loadImg(`./assets/hd_vfx_${i}.png?v=10.0`));
-const zoneImages      = Array.from({ length: 9 }, (_, i) => loadImg(`./assets/zone_${i}.png?v=10.0`));
-const dnaImages       = Array.from({ length: 20 }, (_, i) => loadImg(`./assets/dna_${i}.png?v=10.0`));
-const uiImages        = Array.from({ length: 16 }, (_, i) => loadImg(`./assets/ui_${i}.png?v=10.0`));
-const kitImages       = Array.from({ length: 9 }, (_, i) => loadImg(`./assets/kit_${i}.png?v=10.0`));
+const shopImages      = Array.from({ length: 16 }, (_, i) => loadImg(`./assets/shop_${i}.png?v=10.1`));
+const classImages     = Array.from({ length: 5 }, (_, i) => loadImg(`./assets/class_${i}.png?v=10.1`));
+const heroAnimImages  = Array.from({ length: 5 }, (_, c) => Array.from({ length: 16 }, (__, f) => loadImg(`./assets/hero_${c}_${f}.png?v=10.1`)));
+const classProjImages = Array.from({ length: 16 }, (_, i) => loadImg(`./assets/cproj_${i}.png?v=10.1`));
+const mobFxImages     = Array.from({ length: 16 }, (_, i) => loadImg(`./assets/mobfx_${i}.png?v=10.1`));
+const cutinImages     = Array.from({ length: 5 }, (_, i) => loadImg(`./assets/cutin_${i}.jpg?v=10.1`));
+const petImages       = Array.from({ length: 100 }, (_, i) => loadImg(`./assets/pet_${i}.png?v=10.1`));
+const cardPackImages  = Array.from({ length: 7 }, (_, i) => loadImg(`./assets/cardpack_${i}.png?v=10.1`));
+const stoneImages     = Array.from({ length: 5 }, (_, i) => loadImg(`./assets/stone_${i}.png?v=10.1`));
+const roadBgImages    = Array.from({ length: 7 }, (_, i) => loadImg(`./assets/road_bg_${i}.jpg?v=10.1`));
+const worldMapPreload = loadImg('./assets/world_map_v7.jpg?v=10.1');
+const shrinePreload   = loadImg('./assets/gacha_shrine_bg.jpg?v=10.1');
+const fieldImages     = Array.from({ length: 10 }, (_, i) => loadImg(`./assets/field_${i}.png?v=10.1`));
+const vfxImages       = Array.from({ length: 12 }, (_, i) => loadImg(`./assets/vfx_${i}.png?v=10.1`));
+const hdVfxImages     = Array.from({ length: 16 }, (_, i) => loadImg(`./assets/hd_vfx_${i}.png?v=10.1`));
+const zoneImages      = Array.from({ length: 9 }, (_, i) => loadImg(`./assets/zone_${i}.png?v=10.1`));
+const dnaImages       = Array.from({ length: 20 }, (_, i) => loadImg(`./assets/dna_${i}.png?v=10.1`));
+const uiImages        = Array.from({ length: 16 }, (_, i) => loadImg(`./assets/ui_${i}.png?v=10.1`));
+const kitImages       = Array.from({ length: 9 }, (_, i) => loadImg(`./assets/kit_${i}.png?v=10.1`));
 // 6프레임 연속 시퀀스 스킬 플립북 & 지면 데칼·단상 프리로드
-const vfxSeqFireImg       = loadImg('./assets/vfx_seq_fire.png?v=10.0');
-const vfxSeqWaterImg      = loadImg('./assets/vfx_seq_water.png?v=10.0');
-const vfxSeqIceImg        = loadImg('./assets/vfx_seq_ice.png?v=10.0');
-const vfxSeqThunderImg    = loadImg('./assets/vfx_seq_thunder.png?v=10.0');
-const vfxSeqVoidImg       = loadImg('./assets/vfx_seq_void.png?v=10.0');
-const vfxSeqChiImg        = loadImg('./assets/vfx_seq_chi.png?v=10.0');
-const vfxSeqSlashImg      = loadImg('./assets/vfx_seq_slash.png?v=10.0');
-const vfxSeqEmeraldImg    = loadImg('./assets/vfx_seq_emerald.png?v=10.0');
-const vfxSeqSkyboltImg    = loadImg('./assets/vfx_seq_skybolt.png?v=10.0');
-const dkJadeRimImg        = loadImg('./assets/dk_vfx_jade_rim.png?v=10.0');
-const dkTelegraphRimImg   = loadImg('./assets/dk_vfx_telegraph_rim.png?v=10.0');
-const dkTelegraphLaneImg  = loadImg('./assets/dk_vfx_telegraph_lane.png?v=10.0');
-const dkLotusStageImg     = loadImg('./assets/dk_lotus_stage.png?v=10.0');
-const dkSpotlightImg      = loadImg('./assets/dk_spotlight.png?v=10.0');
-const dkSilhouetteImg     = loadImg('./assets/dk_silhouette.png?v=10.0');
-const actorShadowImg      = loadImg('./assets/actor_shadow.png?v=10.0');
+const vfxSeqFireImg       = loadImg('./assets/vfx_seq_fire.png?v=10.1');
+const vfxSeqWaterImg      = loadImg('./assets/vfx_seq_water.png?v=10.1');
+const vfxSeqIceImg        = loadImg('./assets/vfx_seq_ice.png?v=10.1');
+const vfxSeqThunderImg    = loadImg('./assets/vfx_seq_thunder.png?v=10.1');
+const vfxSeqVoidImg       = loadImg('./assets/vfx_seq_void.png?v=10.1');
+const vfxSeqChiImg        = loadImg('./assets/vfx_seq_chi.png?v=10.1');
+const vfxSeqSlashImg      = loadImg('./assets/vfx_seq_slash.png?v=10.1');
+const vfxSeqEmeraldImg    = loadImg('./assets/vfx_seq_emerald.png?v=10.1');
+const vfxSeqSkyboltImg    = loadImg('./assets/vfx_seq_skybolt.png?v=10.1');
+const dkJadeRimImg        = loadImg('./assets/dk_vfx_jade_rim.png?v=10.1');
+const dkTelegraphRimImg   = loadImg('./assets/dk_vfx_telegraph_rim.png?v=10.1');
+const dkTelegraphLaneImg  = loadImg('./assets/dk_vfx_telegraph_lane.png?v=10.1');
+const dkLotusStageImg     = loadImg('./assets/dk_lotus_stage.png?v=10.1');
+const dkSpotlightImg      = loadImg('./assets/dk_spotlight.png?v=10.1');
+const dkSilhouetteImg     = loadImg('./assets/dk_silhouette.png?v=10.1');
+const actorShadowImg      = loadImg('./assets/actor_shadow.png?v=10.1');
 // 4막 생애주기 부장 전용 2.5D 입체 장판 6종
-const zoneSeqWaterImg     = loadImg('./assets/zone_seq_water.png?v=10.0');
-const zoneSeqPoisonImg    = loadImg('./assets/zone_seq_poison.png?v=10.0');
-const zoneSeqOilImg       = loadImg('./assets/zone_seq_oil.png?v=10.0');
-const zoneSeqMagmaImg     = loadImg('./assets/zone_seq_magma.png?v=10.0');
-const zoneSeqVoidImg      = loadImg('./assets/zone_seq_void.png?v=10.0');
-const zoneSeqFrostImg     = loadImg('./assets/zone_seq_frost.png?v=10.0');
+const zoneSeqWaterImg     = loadImg('./assets/zone_seq_water.png?v=10.1');
+const zoneSeqPoisonImg    = loadImg('./assets/zone_seq_poison.png?v=10.1');
+const zoneSeqOilImg       = loadImg('./assets/zone_seq_oil.png?v=10.1');
+const zoneSeqMagmaImg     = loadImg('./assets/zone_seq_magma.png?v=10.1');
+const zoneSeqVoidImg      = loadImg('./assets/zone_seq_void.png?v=10.1');
+const zoneSeqFrostImg     = loadImg('./assets/zone_seq_frost.png?v=10.1');
 const zoneSeqSheets = [
   zoneSeqWaterImg,
   zoneSeqPoisonImg,
@@ -599,13 +599,13 @@ const zoneSeqSheets = [
   zoneSeqFrostImg,
 ];
 // 동행 부장 전용 원소 투사체 7종 + 비도탄막 + 무절단 창끝 레이저·천뢰 아크
-const projSeqFireImg      = loadImg('./assets/proj_seq_fire.png?v=10.0');
-const projSeqWaterImg     = loadImg('./assets/proj_seq_water.png?v=10.0');
-const projSeqPoisonImg    = loadImg('./assets/proj_seq_poison.png?v=10.0');
-const projSeqThunderImg   = loadImg('./assets/proj_seq_thunder.png?v=10.0');
-const projSeqChiImg       = loadImg('./assets/proj_seq_chi.png?v=10.0');
-const projSeqIceImg       = loadImg('./assets/proj_seq_ice.png?v=10.0');
-const projSeqVoidImg      = loadImg('./assets/proj_seq_void.png?v=10.0');
+const projSeqFireImg      = loadImg('./assets/proj_seq_fire.png?v=10.1');
+const projSeqWaterImg     = loadImg('./assets/proj_seq_water.png?v=10.1');
+const projSeqPoisonImg    = loadImg('./assets/proj_seq_poison.png?v=10.1');
+const projSeqThunderImg   = loadImg('./assets/proj_seq_thunder.png?v=10.1');
+const projSeqChiImg       = loadImg('./assets/proj_seq_chi.png?v=10.1');
+const projSeqIceImg       = loadImg('./assets/proj_seq_ice.png?v=10.1');
+const projSeqVoidImg      = loadImg('./assets/proj_seq_void.png?v=10.1');
 const projSeqElemMap = [
   projSeqChiImg,
   projSeqWaterImg,
@@ -615,37 +615,37 @@ const projSeqElemMap = [
   projSeqIceImg,
   projSeqVoidImg,
 ];
-const beamSeqArcImg       = loadImg('./assets/beam_seq_arc.png?v=10.0');
-const beamSeqLaserImg     = loadImg('./assets/beam_seq_laser.png?v=10.0');
-const petSeqThornImg      = loadImg('./assets/pet_seq_thorn.png?v=10.0');
+const beamSeqArcImg       = loadImg('./assets/beam_seq_arc.png?v=10.1');
+const beamSeqLaserImg     = loadImg('./assets/beam_seq_laser.png?v=10.1');
+const petSeqThornImg      = loadImg('./assets/pet_seq_thorn.png?v=10.1');
 
 // 주군 5병과 전용 투사체 5종 & 전용 무쌍 각성기 5종 & 호위 진막 버프 시트
-const heroProjSheets      = Array.from({ length: 5 }, (_, i) => loadImg(`./assets/hero_proj_${i}.png?v=10.0`));
-const heroUltSheets       = Array.from({ length: 5 }, (_, i) => loadImg(`./assets/hero_ult_${i}.png?v=10.0`));
-const buffSeqAegisImg     = loadImg('./assets/buff_seq_aegis.png?v=10.0');
+const heroProjSheets      = Array.from({ length: 5 }, (_, i) => loadImg(`./assets/hero_proj_${i}.png?v=10.1`));
+const heroUltSheets       = Array.from({ length: 5 }, (_, i) => loadImg(`./assets/hero_ult_${i}.png?v=10.1`));
+const buffSeqAegisImg     = loadImg('./assets/buff_seq_aegis.png?v=10.1');
 
 // 적군 총대장 거대 보스 전용 512px 원화 16종 + 보스 전용 재앙탄·파멸브레스·대지파열 6종
 const BOSS_HD_IDS = [17, 18, 25, 29, 35, 42, 47, 51, 55, 67, 80, 83, 92, 96, 98, 99];
 const BOSS_HD_SET = new Set(BOSS_HD_IDS);
 const bossHdImages = {};
 for (const bId of BOSS_HD_IDS) {
-  bossHdImages[bId] = loadImg(`./assets/boss_hd_${bId}.png?v=10.0`);
+  bossHdImages[bId] = loadImg(`./assets/boss_hd_${bId}.png?v=10.1`);
 }
-const bossProjSeqImg      = loadImg('./assets/boss_proj_seq.png?v=10.0');
-const bossBeamSeqImg      = loadImg('./assets/boss_beam_seq.png?v=10.0');
+const bossProjSeqImg      = loadImg('./assets/boss_proj_seq.png?v=10.1');
+const bossBeamSeqImg      = loadImg('./assets/boss_beam_seq.png?v=10.1');
 const bossSlamSheets = [
-  loadImg('./assets/boss_slam_water.png?v=10.0'),
-  loadImg('./assets/boss_slam_nature.png?v=10.0'),
-  loadImg('./assets/boss_slam_frost.png?v=10.0'),
-  loadImg('./assets/boss_slam_storm.png?v=10.0'),
-  loadImg('./assets/boss_slam_inferno.png?v=10.0'),
-  loadImg('./assets/boss_slam_abyss.png?v=10.0'),
+  loadImg('./assets/boss_slam_water.png?v=10.1'),
+  loadImg('./assets/boss_slam_nature.png?v=10.1'),
+  loadImg('./assets/boss_slam_frost.png?v=10.1'),
+  loadImg('./assets/boss_slam_storm.png?v=10.1'),
+  loadImg('./assets/boss_slam_inferno.png?v=10.1'),
+  loadImg('./assets/boss_slam_abyss.png?v=10.1'),
 ];
 
 // 삼국 전장 적군 병종 전용 원화 32종 + 전용 화시·충격파 시트
-const mobWildImages       = Array.from({ length: 32 }, (_, i) => loadImg(`./assets/mob_wild_${i}.png?v=10.0`));
-const mobProjSeqImg       = loadImg('./assets/mob_proj_seq.png?v=10.0');
-const mobHitSeqImg        = loadImg('./assets/mob_hit_seq.png?v=10.0');
+const mobWildImages       = Array.from({ length: 32 }, (_, i) => loadImg(`./assets/mob_wild_${i}.png?v=10.1`));
+const mobProjSeqImg       = loadImg('./assets/mob_proj_seq.png?v=10.1');
+const mobHitSeqImg        = loadImg('./assets/mob_hit_seq.png?v=10.1');
 const WILD_MOB_NAMES = [
   '황건 단검보졸', '황건 창기병', '황건 방패역사', '태평도 부적술사',
   '동탁군 곡도병', '서량 돌격기병', '낙양 중갑보병', '이각군 독화궁수',
@@ -656,10 +656,10 @@ const WILD_MOB_NAMES = [
   '사마군 현갑사병', '오장원 기문술사', '청동 목우전차병', '사령 주술음양사',
   '정예 선봉교위', '군량 수송치중병', '무신전 금위대장', '오장원 팔진수호장',
 ];
-const gachaAltarChestImg   = loadImg('./assets/gacha_altar_chest.png?v=10.0');
-const gachaJackpotCrestImg = loadImg('./assets/gacha_jackpot_crest.png?v=10.0');
-const towerEmblemImg       = loadImg('./assets/tower_emblem.png?v=10.0');
-const dkIcoTowerImg        = loadImg('./assets/dk_ico_tower.png?v=10.0');
+const gachaAltarChestImg   = loadImg('./assets/gacha_altar_chest.png?v=10.1');
+const gachaJackpotCrestImg = loadImg('./assets/gacha_jackpot_crest.png?v=10.1');
+const towerEmblemImg       = loadImg('./assets/tower_emblem.png?v=10.1');
+const dkIcoTowerImg        = loadImg('./assets/dk_ico_tower.png?v=10.1');
 
 // ===== 전역 UI 상태 (v10.0 삼국 무쌍록 정식 에디션 — V8_SAVE 100% 호환) =====
 const SAVE_KEY = 'pet_rpg_v8_official_save';
@@ -873,7 +873,7 @@ function runGachaTheater(cfg) {
   if (ikEl) ikEl.textContent = cfg.introKicker || 'IMPERIAL RECRUITMENT ALTAR';
   if (itEl) itEl.textContent = cfg.introTitle || '구룡 향로가 천하 영웅의 기운에 공명합니다…';
   if (isEl) isEl.textContent = cfg.introSub || '전북의 울림과 함께 등용 등급이 결정됩니다!';
-  if (ivEl) ivEl.src = cfg.vesselSrc || './assets/gacha_altar_chest.png?v=10.0';
+  if (ivEl) ivEl.src = cfg.vesselSrc || './assets/gacha_altar_chest.png?v=10.1';
   if (haloEl) {
     haloEl.className = `gacha-omen-halo ${cfg.omenClass || 'tier-gold'}`;
   }
@@ -892,7 +892,7 @@ function runGachaTheater(cfg) {
   if (cdEl) cdEl.textContent = cfg.climaxDesc || '최종 등용 리포트를 집계하고 있습니다…';
   if (hcEl) hcEl.className = `gacha-climax-showcase rar-${cfg.bestGrade || 'A'}`;
   if (hgEl) hgEl.textContent = cfg.bestBadge || `${cfg.bestGrade || 'A'}명장`;
-  if (haEl) haEl.src = cfg.bestArt || './assets/gacha_altar_chest.png?v=10.0';
+  if (haEl) haEl.src = cfg.bestArt || './assets/gacha_altar_chest.png?v=10.1';
   if (hnEl) hnEl.textContent = cfg.bestName || '영입 완료';
   if (hrEl) {
     hrEl.textContent = cfg.bestRibbon || '영입!';
@@ -970,7 +970,7 @@ function showCardRevealModal(pulls) {
       <div class="pulled-pet-card sq-slot rar-${p.grade}" style="width:100%;height:auto;animation-delay:${Math.min(idx * 0.03, 0.35)}s;cursor:default;">
         <span class="slot-tier-tag">${p.grade}등급</span>
         ${renderFacBadge(p.factionId ?? p.faction, 'slot-fac-corner')}
-        <img class="pulled-art" src="./assets/pet_${p.species}.png?v=10.0" alt="" />
+        <img class="pulled-art" src="./assets/pet_${p.species}.png?v=10.1" alt="" />
         <div class="game-stroke" style="font-size:11px;color:#fff;max-width:96%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(p.name)}</div>
         <span class="pulled-tag-ribbon game-stroke" style="background:${ribbonBg};">${ribbonTxt}</span>
       </div>
@@ -982,7 +982,7 @@ function showCardRevealModal(pulls) {
     introKicker: `HERO RECRUITMENT · ${pulls.length}통`,
     introTitle: '삼국 영웅 등용첩이 구룡 향로 위에서 공명합니다…',
     introSub: isHighTier ? '찬란한 황금 용기의 상서로운 기운이 솟구칩니다!!' : '조서 인장이 열리며 난세의 명장이 응답합니다!',
-    vesselSrc: `./assets/cardpack_${Math.min(6, Math.max(0, bestR))}.png?v=10.0`,
+    vesselSrc: `./assets/cardpack_${Math.min(6, Math.max(0, bestR))}.png?v=10.1`,
     omenClass,
     isHighTier,
     climaxKicker: best.tradeable ? 'IMPERIAL EDICT JACKPOT!!' : (isHighTier ? 'WARLORD AWAKENING!!' : 'GENERAL RECRUITED!'),
@@ -990,7 +990,7 @@ function showCardRevealModal(pulls) {
     climaxDesc: `총 ${pulls.length}통의 등용 결과를 최종 리포트로 정리합니다…`,
     bestGrade: best.grade,
     bestBadge: `${best.faction || ''} ${best.grade}명장`.trim(),
-    bestArt: `./assets/pet_${best.species}.png?v=10.0`,
+    bestArt: `./assets/pet_${best.species}.png?v=10.1`,
     bestName: `${best.name} (${best.stage}성)`,
     bestRibbon: best.tradeable ? '조서밀봉 교역가능 대박!' : (best.isNew ? '무장열전 신규 등재!' : `${best.stage}성 전력 합류!`),
     bestRibbonBg: best.tradeable ? 'linear-gradient(90deg,#db2777,#7e22ce)' : 'linear-gradient(90deg,#ca8a04,#16a34a)',
@@ -1054,8 +1054,8 @@ function triggerDnfAwakening(clsId) {
   const poseEl = document.getElementById('dnf-hero-pose');
   const tagEl = document.getElementById('dnf-awk-tag');
   const titleEl = document.getElementById('dnf-awk-title');
-  if (slashEl) slashEl.src = meta.slashImg || './assets/hd_vfx_8.png?v=10.0';
-  if (poseEl) poseEl.src = `./assets/class_${clsId}.png?v=10.0`;
+  if (slashEl) slashEl.src = meta.slashImg || './assets/hd_vfx_8.png?v=10.1';
+  if (poseEl) poseEl.src = `./assets/class_${clsId}.png?v=10.1`;
   if (tagEl) tagEl.textContent = meta.awkTag;
   if (titleEl) {
     titleEl.textContent = meta.awkTitle;
@@ -1081,7 +1081,7 @@ function updateBossWarningOverlay() {
 
   const sprEl = document.getElementById('boss-warn-sprite');
   if (sprEl) {
-    const targetSrc = BOSS_HD_SET.has(spId) ? `./assets/boss_hd_${spId}.png?v=10.0` : `./assets/mob_wild_${spId % 32}.png?v=10.0`;
+    const targetSrc = BOSS_HD_SET.has(spId) ? `./assets/boss_hd_${spId}.png?v=10.1` : `./assets/mob_wild_${spId % 32}.png?v=10.1`;
     if (sprEl.getAttribute('src') !== targetSrc) {
       sprEl.src = targetSrc;
     }
@@ -1116,7 +1116,7 @@ function syncCharCreatePreview() {
   const titleEl = document.getElementById('cc-cls-title');
   const descEl = document.getElementById('cc-cls-desc');
   const ultEl = document.getElementById('cc-cls-ult');
-  if (prevImg) prevImg.src = `./assets/class_${cMeta.id}.png?v=10.0`;
+  if (prevImg) prevImg.src = `./assets/class_${cMeta.id}.png?v=10.1`;
   if (badgeEl) badgeEl.textContent = cMeta.badge;
   if (titleEl) titleEl.textContent = cMeta.name;
   if (descEl) descEl.textContent = cMeta.desc;
@@ -1138,7 +1138,7 @@ function syncCharCreateUi() {
 }
 
 async function loadWasmEngine() {
-  const resp = await fetch('./pet_rpg_rust.wasm?v=10.0');
+  const resp = await fetch('./pet_rpg_rust.wasm?v=10.1');
   const bytes = await resp.arrayBuffer();
   const { instance } = await WebAssembly.instantiate(bytes, {});
   wasm = instance.exports;
@@ -2024,8 +2024,8 @@ function renderHeroPage(body) {
         </div>
       </div>
       <div class="pd-center-hero" style="height:142px;">
-        <img class="pd-pedestal-img" src="./assets/dk_lotus_stage.png?v=10.0" style="width:132px;height:66px;" alt="" />
-        <img class="pd-hero-img" src="./assets/class_${curCls.id}.png?v=10.0" style="width:94px;height:94px;bottom:26px;" alt="" />
+        <img class="pd-pedestal-img" src="./assets/dk_lotus_stage.png?v=10.1" style="width:132px;height:66px;" alt="" />
+        <img class="pd-hero-img" src="./assets/class_${curCls.id}.png?v=10.1" style="width:94px;height:94px;bottom:26px;" alt="" />
       </div>
     </div>
 
@@ -2040,7 +2040,7 @@ function renderHeroPage(body) {
         <div class="stat-up-row" style="padding:7px 9px;border-color:${idx === 2 ? 'rgba(242,196,90,0.42)' : 'rgba(255,255,255,0.10)'};">
           <div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;">
             <div class="sq-slot ${idx === 2 ? 'rar-SSR' : (idx === 1 ? 'rar-A' : 'rar-B')}" style="width:40px;height:40px;flex-shrink:0;">
-              <img class="slot-art" src="./assets/${idx === 2 ? 'ui_11.png?v=10.0' : `cproj_${s.proj}.png?v=10.0`}" style="width:27px;height:27px;" alt="" />
+              <img class="slot-art" src="./assets/${idx === 2 ? 'ui_11.png?v=10.1' : `cproj_${s.proj}.png?v=10.1`}" style="width:27px;height:27px;" alt="" />
             </div>
             <div style="min-width:0;flex:1;">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
@@ -2065,7 +2065,7 @@ function renderHeroPage(body) {
           const unlocked = uiState.lv >= m.lv;
           return `
             <div style="display:flex;align-items:center;gap:6px;background:rgba(16,15,12,0.82);border:1px solid ${unlocked ? 'rgba(94,178,128,0.55)' : 'rgba(255,255,255,0.09)'};border-radius:8px;padding:4px 7px;font-size:10.5px;color:${unlocked ? '#eae6df' : '#8c8880'};">
-              <img src="./assets/${unlocked ? 'kit_2.png?v=10.0' : 'kit_1.png?v=10.0'}" style="width:14px;height:14px;object-fit:contain;flex-shrink:0;" alt="" />
+              <img src="./assets/${unlocked ? 'kit_2.png?v=10.1' : 'kit_1.png?v=10.1'}" style="width:14px;height:14px;object-fit:contain;flex-shrink:0;" alt="" />
               <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${m.label}</span>
             </div>
           `;
@@ -2079,9 +2079,9 @@ function renderHeroPage(body) {
         <span class="habby-pill stage" style="font-size:10.5px;">잔여 역량: ${uiState.statPts} PT</span>
       </div>
       ${[
-        { kind: 0, icon: 'ui_12.png?v=10.0', name: '무력 (STR)', val: uiState.statStr, desc: '주군 공격력 +3.5% · 1:1 일기토 +1.5%' },
-        { kind: 1, icon: 'dk_ico_pet.png?v=10.0', name: '통솔 (CMD)', val: uiState.statBnd, desc: '출진 부장 3인 고유기 피해 +3.8%' },
-        { kind: 2, icon: 'ui_9.png?v=10.0', name: '지략 (INT)', val: uiState.statIns, desc: '치명타 +0.25% · 고등급 등용운 +0.15%' },
+        { kind: 0, icon: 'ui_12.png?v=10.1', name: '무력 (STR)', val: uiState.statStr, desc: '주군 공격력 +3.5% · 1:1 일기토 +1.5%' },
+        { kind: 1, icon: 'dk_ico_pet.png?v=10.1', name: '통솔 (CMD)', val: uiState.statBnd, desc: '출진 부장 3인 고유기 피해 +3.8%' },
+        { kind: 2, icon: 'ui_9.png?v=10.1', name: '지략 (INT)', val: uiState.statIns, desc: '치명타 +0.25% · 고등급 등용운 +0.15%' },
       ].map((st) => `
         <div class="stat-up-row">
           <div style="display:flex;align-items:center;gap:8px;min-width:0;">
@@ -2162,7 +2162,7 @@ function renderPetsDnaPage(body) {
             ${p ? `
               <span class="slot-tier-tag">${p.grade} · ${p.stage}성</span>
               ${renderFacBadge(p.factionId ?? p.faction, 'slot-fac-corner')}
-              <img class="slot-art" src="./assets/pet_${p.species}.png?v=10.0" style="width:42px;height:42px;" alt="" />
+              <img class="slot-art" src="./assets/pet_${p.species}.png?v=10.1" style="width:42px;height:42px;" alt="" />
               <span class="game-stroke" style="font-size:11px;max-width:92%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(p.name)}</span>
             ` : `<span style="font-size:11px;color:#94a3b8;">부장 ${idx + 1} 공석</span>`}
           </div>
@@ -2241,7 +2241,7 @@ function renderPetsDnaPage(body) {
         <span class="tier-side-tag game-stroke" style="top:${Math.round(236 * yScale)}px;">3단계 오의</span>
         ${beams}
         <button class="dna-node-btn root-pet" style="left:${rootX}%;top:${rootY}px;">
-          <img class="node-main" src="./assets/pet_${activePet.species}.png?v=10.0" alt="" />
+          <img class="node-main" src="./assets/pet_${activePet.species}.png?v=10.1" alt="" />
         </button>
         ${renderTierNodes('elem')}
         ${renderTierNodes('morph')}
@@ -2317,9 +2317,9 @@ function renderPetsDnaPage(body) {
     body.innerHTML = `
       ${topSlotsHtml}
       <div class="dk-shinsu-stage">
-        <img class="dk-shinsu-spotlight" src="./assets/dk_spotlight.png?v=10.0" alt="" />
-        <img class="dk-shinsu-altar-img" src="./assets/dk_lotus_stage.png?v=10.0" alt="" />
-        <img class="dk-shinsu-pet-actor" src="./assets/pet_${activePet.species}.png?v=10.0" style="filter:${skinHueFilter};" alt="" />
+        <img class="dk-shinsu-spotlight" src="./assets/dk_spotlight.png?v=10.1" alt="" />
+        <img class="dk-shinsu-altar-img" src="./assets/dk_lotus_stage.png?v=10.1" alt="" />
+        <img class="dk-shinsu-pet-actor" src="./assets/pet_${activePet.species}.png?v=10.1" style="filter:${skinHueFilter};" alt="" />
         <div class="dk-shinsu-hdr-pill">
           <span class="habby-pill stage">${renderFacBadge(activePet.factionId ?? activePet.faction)} [${activePet.grade}] ${escHtml(activePet.name)} · ${activePet.stage}/5성</span>
           <span class="habby-pill" style="color:#f2c45a;">전포: ${escHtml(curSkinObj.name)}</span>
@@ -2328,12 +2328,12 @@ function renderPetsDnaPage(body) {
 
       <div style="display:grid;grid-template-columns:${fuseCandidates.length > 0 ? '1fr 1fr' : '1fr'};gap:6px;">
         <button id="btn-evo-pet" class="juicy-btn ${activePet.stage >= 5 ? 'slate' : 'green'} sm">
-          <img class="ico-inline" src="./assets/ui_7.png?v=10.0" alt="" />
+          <img class="ico-inline" src="./assets/ui_7.png?v=10.1" alt="" />
           ${activePet.stage >= 5 ? '최종 5성 무신 각성 완료' : `${activePet.stage + 1}성 관직 승급 (무혼석 ${activePet.evoCost}개)`}
         </button>
         ${fuseCandidates.length > 0 ? `
           <button id="btn-fuse-first" class="juicy-btn blue sm" data-st-idx="${fuseCandidates[0].idx}" style="font-size:10.5px;padding:5.5px 7px;">
-            <img class="ico-inline" src="./assets/pet_${fuseCandidates[0].species}.png?v=10.0" alt="" />
+            <img class="ico-inline" src="./assets/pet_${fuseCandidates[0].species}.png?v=10.1" alt="" />
             무혼 전승 +1성 (${escHtml(fuseCandidates[0].name)})
           </button>
         ` : ''}
@@ -2553,7 +2553,7 @@ function renderPaperDollGearPage(body) {
             장비는 일반 사냥 중 드랍되지 않으며, <b>[스테이지 보스]</b> 또는 <b>[월드 보스]</b> 격파 시에만 확정 획득됩니다.
           </div>
           <button id="btn-gear-go-boss" class="juicy-btn red sm" style="width:100%;margin-top:8px;">
-            <img class="ico-inline" src="./assets/dk_ico_boss.png?v=10.0" alt="" /> 스테이지 보스 즉시 토벌하러 출격
+            <img class="ico-inline" src="./assets/dk_ico_boss.png?v=10.1" alt="" /> 스테이지 보스 즉시 토벌하러 출격
           </button>
         </div>
       `;
@@ -2626,7 +2626,7 @@ function renderPaperDollGearPage(body) {
         <div style="position:absolute;top:22px;font-size:9.5px;color:#b8b4ab;">
           ATK ${Number(uiState.atk).toLocaleString()} · 결투 x${uiState.duelMult.toFixed(2)}
         </div>
-        <img class="dk-silhouette-img" src="./assets/dk_silhouette.png?v=10.0" alt="" />
+        <img class="dk-silhouette-img" src="./assets/dk_silhouette.png?v=10.1" alt="" />
       </div>
       <div class="pd-side-col">
         ${renderEquipSlot(1, 'right-side')}
@@ -2634,7 +2634,7 @@ function renderPaperDollGearPage(body) {
         <div class="dk-pd-slot-row right-side">
           <div id="slot-go-shop-chest" class="sq-slot rar-SSR" title="장비 보급 상점">
             <span class="slot-tier-tag">보급함</span>
-            <img class="slot-art" src="./assets/dk_ico_shop_gold.png?v=10.0" alt="" />
+            <img class="slot-art" src="./assets/dk_ico_shop_gold.png?v=10.1" alt="" />
             <span class="slot-bot-lvl">${uiState.shop?.pity || 0}/10</span>
           </div>
         </div>
@@ -2668,7 +2668,7 @@ function renderPaperDollGearPage(body) {
         </div>
       ` : ''}
       <button id="btn-merge-gear" class="juicy-btn ${uiState.bagCount >= 2 ? 'gold' : 'slate'} sm" style="width:100%;margin-top:6px;">
-        <img class="ico-inline" src="./assets/dk_ico_bag.png?v=10.0" alt="" />
+        <img class="ico-inline" src="./assets/dk_ico_bag.png?v=10.1" alt="" />
         ${uiState.bagCount >= 2 ? `보스 장비 2개 상위 합성 (보유 ${uiState.bagCount}개)` : `상위 합성 (${uiState.bagCount}/2개 — 보스 처치 시 획득)`}
       </button>
     </div>
@@ -2759,7 +2759,7 @@ function renderPaperDollGearPage(body) {
         introKicker: 'IMPERIAL SMITHY FORGE · 신병 연성',
         introTitle: '황실 주조로에서 명장 신병 2점이 적염을 뿜습니다…',
         introSub: isHighTier ? '무신전승의 금빛 불길이 주조로를 뒤흔듭니다!!' : '백련강철이 단조되어 상위 등급 명장 보구로 재탄생합니다!',
-        vesselSrc: './assets/gacha_altar_chest.png?v=10.0',
+        vesselSrc: './assets/gacha_altar_chest.png?v=10.1',
         omenClass,
         isHighTier,
         climaxKicker: forged.mythic ? 'MYTHIC MUTATION FORGED!!' : (isHighTier ? 'EPIC RELIC FORGED!!' : 'ALCHEMY COMPLETE!'),
@@ -2813,16 +2813,16 @@ function renderCampaignMapPage(body) {
   const modeSegHtml = `
     <div class="seg-bar" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;">
       <button class="juicy-btn ${mapSubView === 'world' ? 'gold' : 'slate'} sm" data-map-view="world" style="padding:5px 2px;font-size:10.5px;min-width:0;white-space:nowrap;">
-        <img class="ico-inline" src="./assets/zone_0.png?v=10.0" alt="" /> 중원지도
+        <img class="ico-inline" src="./assets/zone_0.png?v=10.1" alt="" /> 중원지도
       </button>
       <button class="juicy-btn ${mapSubView === 'road' ? 'gold' : 'slate'} sm" data-map-view="road" style="padding:5px 2px;font-size:10.5px;min-width:0;white-space:nowrap;">
-        <img class="ico-inline" src="./assets/stone_2.png?v=10.0" alt="" /> ${zm.code}존 진군
+        <img class="ico-inline" src="./assets/stone_2.png?v=10.1" alt="" /> ${zm.code}존 진군
       </button>
       <button class="juicy-btn ${mapSubView === 'cards' ? 'gold' : (totalCards > 0 ? 'gem' : 'slate')} sm" data-map-view="cards" style="padding:5px 2px;font-size:10.5px;min-width:0;white-space:nowrap;position:relative;">
-        <img class="ico-inline" src="./assets/cardpack_6.png?v=10.0" alt="" /> 등용(${totalCards})
+        <img class="ico-inline" src="./assets/cardpack_6.png?v=10.1" alt="" /> 등용(${totalCards})
       </button>
       <button class="juicy-btn ${mapSubView === 'tower' ? 'gold' : (tw.claimableCnt > 0 ? 'gem' : 'slate')} sm" data-map-view="tower" style="padding:5px 2px;font-size:10.5px;min-width:0;white-space:nowrap;position:relative;">
-        <img class="ico-inline" src="./assets/tower_emblem.png?v=10.0" alt="" /> 무신탑
+        <img class="ico-inline" src="./assets/tower_emblem.png?v=10.1" alt="" /> 무신탑
       </button>
     </div>
   `;
@@ -2844,7 +2844,7 @@ function renderCampaignMapPage(body) {
 
         <div class="tower-hall-top">
           <div class="tower-emblem-stage">
-            <img src="./assets/tower_emblem.png?v=10.0" alt="무한의 탑" />
+            <img src="./assets/tower_emblem.png?v=10.1" alt="무한의 탑" />
           </div>
           <div style="min-width:0;display:flex;flex-direction:column;gap:4px;">
             <div class="game-stroke" style="font-size:16px;color:#fde047;line-height:1.2;">통천무신탑 · 일기당천 혈전</div>
@@ -2877,15 +2877,15 @@ function renderCampaignMapPage(body) {
         ${isClimbingNow ? `
           <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:6px;">
             <button type="button" id="btn-resume-tower" class="juicy-btn green" style="font-size:12.5px;padding:8px 6px;">
-              <img class="ico-inline" src="./assets/dk_ico_battle.png?v=10.0" alt="" /> 등반 중(${tw.floor}층) 복귀
+              <img class="ico-inline" src="./assets/dk_ico_battle.png?v=10.1" alt="" /> 등반 중(${tw.floor}층) 복귀
             </button>
             <button type="button" id="btn-start-infinite-tower" class="juicy-btn gold" style="font-size:12.5px;padding:8px 6px;">
-              <img class="ico-inline" src="./assets/dk_ico_tower.png?v=10.0" alt="" /> 1층 새로 출발
+              <img class="ico-inline" src="./assets/dk_ico_tower.png?v=10.1" alt="" /> 1층 새로 출발
             </button>
           </div>
         ` : `
           <button type="button" id="btn-start-infinite-tower" class="juicy-btn gold" style="width:100%;font-size:14px;padding:9px 12px;">
-            <img class="ico-md" src="./assets/dk_ico_tower.png?v=10.0" alt="" /> 1층부터 통천무신탑 출진 시작!
+            <img class="ico-md" src="./assets/dk_ico_tower.png?v=10.1" alt="" /> 1층부터 통천무신탑 출진 시작!
           </button>
         `}
       </div>
@@ -2988,7 +2988,7 @@ function renderCampaignMapPage(body) {
       const zDone = Math.max(0, Math.min(20, cleared - z.z * 20));
       const isCur = z.z === mapZoneSel;
       const boss20 = getStageBossId(z.z, 20);
-      const pinArt = z.z >= 6 ? `./assets/boss_hd_${boss20}.png?v=10.0` : `./assets/cardpack_${z.z}.png?v=10.0`;
+      const pinArt = z.z >= 6 ? `./assets/boss_hd_${boss20}.png?v=10.1` : `./assets/cardpack_${z.z}.png?v=10.1`;
       return `
         <button class="world-zone-pin danger-${z.z} ${isCur ? 'current-zone' : ''} ${zUnlocked ? '' : 'locked-zone'}" data-world-zone="${z.z}" style="left:${z.wx}%;top:${z.wy}%;">
           <img class="pin-pack-ico" src="${pinArt}" alt="" />
@@ -2996,7 +2996,7 @@ function renderCampaignMapPage(body) {
           <div class="game-stroke" style="font-size:10.5px;color:#fff;white-space:nowrap;">${z.code}존 · ${z.shortName}</div>
           <span class="pin-danger-tag game-stroke">${z.dangerLabel}</span>
           <div style="font-size:8.5px;color:${zUnlocked ? '#fde68a' : '#94a3b8'};display:flex;align-items:center;gap:2px;">
-            <img src="./assets/${!zUnlocked ? 'kit_1.png' : (zDone >= 20 ? 'kit_2.png' : 'stone_2.png?v=10.0')}" style="width:10px;height:10px;object-fit:contain;" alt="" />
+            <img src="./assets/${!zUnlocked ? 'kit_1.png' : (zDone >= 20 ? 'kit_2.png' : 'stone_2.png?v=10.1')}" style="width:10px;height:10px;object-fit:contain;" alt="" />
             <span>${zUnlocked ? `${zDone}/20 · ${z.rec}` : `${z.rec}`}</span>
           </div>
         </button>
@@ -3008,7 +3008,7 @@ function renderCampaignMapPage(body) {
       <div id="world-map-vp" class="world-map-viewport">
         <div class="world-map-canvas">
           <div class="world-map-floating-hint game-stroke">
-            <img src="./assets/kit_8.png?v=10.0" style="width:12px;height:12px;object-fit:contain;" alt="" />
+            <img src="./assets/kit_8.png?v=10.1" style="width:12px;height:12px;object-fit:contain;" alt="" />
             드래그 이동 · 전역 거점 터치 시 진군로 개방 (${cleared}/140)
           </div>
           ${routeDots.join('')}
@@ -3019,7 +3019,7 @@ function renderCampaignMapPage(body) {
       <div class="bottom-inspector" style="padding:7px 10px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div style="display:flex;align-items:center;gap:7px;min-width:0;flex:1;">
-            <img src="./assets/cardpack_${zm.z}.png?v=10.0" style="width:34px;height:34px;object-fit:contain;flex-shrink:0;" alt="" />
+            <img src="./assets/cardpack_${zm.z}.png?v=10.1" style="width:34px;height:34px;object-fit:contain;flex-shrink:0;" alt="" />
             <div style="min-width:0;flex:1;">
               <div class="game-stroke" style="font-size:12px;color:#fde047;line-height:1.25;word-break:keep-all;">${zm.title} (${zm.dangerLabel})</div>
               <div style="font-size:10px;color:#cbd5e1;font-family:'Pretendard',sans-serif;line-height:1.3;word-break:keep-all;">${escHtml(zm.conceptDesc)}</div>
@@ -3119,7 +3119,7 @@ function renderCampaignMapPage(body) {
           </div>
         </div>
         <button id="btn-bulk-open-all" class="juicy-btn ${totalCards > 0 ? 'gem' : 'slate'}" style="width:100%;font-size:14px;padding:9px 10px;line-height:1.25;">
-          <img class="ico-md" src="./assets/cardpack_6.png?v=10.0" alt="" />
+          <img class="ico-md" src="./assets/cardpack_6.png?v=10.1" alt="" />
           ${totalCards > 0 ? `모아둔 전 전역 등용첩 한번에 개봉!! (총 ${totalCards}통)` : '보유 등용첩 0통 — 적장 보스를 격파해 등용첩을 확보하십시오!'}
         </button>
       </div>
@@ -3130,7 +3130,7 @@ function renderCampaignMapPage(body) {
           return `
             <div class="pack-card-box ${cnt > 0 ? 'has-cards' : ''}">
               <div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;">
-                <img class="pack-art" src="./assets/cardpack_${z.z}.png?v=10.0" alt="" />
+                <img class="pack-art" src="./assets/cardpack_${z.z}.png?v=10.1" alt="" />
                 <div style="min-width:0;flex:1;display:flex;flex-direction:column;gap:2px;">
                   <div class="game-stroke" style="font-size:12.5px;color:#fde047;line-height:1.25;word-break:keep-all;">[${z.code}존] ${z.packName}</div>
                   <div style="font-size:10.5px;color:${cnt > 0 ? '#4ade80' : '#94a3b8'};line-height:1.25;">보유 수량: <b>${cnt}장</b> · ${z.shortName}</div>
@@ -3229,7 +3229,7 @@ function renderCampaignMapPage(body) {
       const bx = p1.xPct + (p2.xPct - p1.xPct) * t;
       const by = p1.yPx + (p2.yPx - p1.yPx) * t;
       bridgePebbles.push(
-        `<img class="stone-bridge-pebble ${nextOpen ? '' : 'locked-pebble'}" src="./assets/stone_1.png?v=10.0" style="left:${bx.toFixed(1)}%;top:${Math.round(by)}px;" alt="" />`
+        `<img class="stone-bridge-pebble ${nextOpen ? '' : 'locked-pebble'}" src="./assets/stone_1.png?v=10.1" style="left:${bx.toFixed(1)}%;top:${Math.round(by)}px;" alt="" />`
       );
     }
   }
@@ -3253,9 +3253,9 @@ function renderCampaignMapPage(body) {
     else stoneIdx = 2;
 
     const stBossId = getStageBossId(mapZoneSel, st);
-    const stBossArt = BOSS_HD_SET.has(stBossId) ? `./assets/boss_hd_${stBossId}.png?v=10.0` : `./assets/pet_${stBossId}.png?v=10.0`;
+    const stBossArt = BOSS_HD_SET.has(stBossId) ? `./assets/boss_hd_${stBossId}.png?v=10.1` : `./assets/pet_${stBossId}.png?v=10.1`;
     const topActorHtml = isSelected
-      ? `<img class="stone-top-actor" src="./assets/class_${uiState.playerClass}.png?v=10.0" alt="" />`
+      ? `<img class="stone-top-actor" src="./assets/class_${uiState.playerClass}.png?v=10.1" alt="" />`
       : (isBoss ? `<img class="stone-top-actor" src="${stBossArt}" style="${isUnlocked ? '' : 'filter:brightness(0.55);'}" alt="" />` : '');
     const cornerBadge = isCleared
       ? '<img class="stone-corner-ico" src="./assets/kit_2.png" alt="" />'
@@ -3264,7 +3264,7 @@ function renderCampaignMapPage(body) {
     return `
       <button class="stepping-stone-node ${isBoss ? 'boss-stone' : ''} ${isSelected ? 'selected-stone' : ''}" data-mst="${st}" style="left:${pos.xPct}%;top:${pos.yPx}px;">
         ${topActorHtml}
-        <img class="stone-plat-img" src="./assets/stone_${stoneIdx}.png?v=10.0" style="${!isUnlocked && isBoss ? 'filter:grayscale(0.65) brightness(0.75);' : ''}" alt="" />
+        <img class="stone-plat-img" src="./assets/stone_${stoneIdx}.png?v=10.1" style="${!isUnlocked && isBoss ? 'filter:grayscale(0.65) brightness(0.75);' : ''}" alt="" />
         ${cornerBadge}
         <span class="stone-num-pill game-stroke">${zm.code}-${st}${st === 20 ? ' 군주' : (isBoss ? ' 보스' : '')}</span>
       </button>
@@ -3282,7 +3282,7 @@ function renderCampaignMapPage(body) {
       </div>
     </div>
 
-    <div id="stone-road-vp" class="stone-road-viewport" style="background-image:url('./assets/road_bg_${zm.z}.jpg?v=10.0');">
+    <div id="stone-road-vp" class="stone-road-viewport" style="background-image:url('./assets/road_bg_${zm.z}.jpg?v=10.1');">
       <div class="stone-road-canvas">
         <div class="stone-road-shade"></div>
         ${bridgePebbles.join('')}
@@ -3293,7 +3293,7 @@ function renderCampaignMapPage(body) {
     <div class="bottom-inspector" style="padding:7px 9px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:5px;">
         <div class="game-stroke" style="font-size:12.5px;color:#fde047;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-          [${zm.code}-${mapStageSel}] ${mapStageSel === 20 ? '조닝 최종 군주 제단' : (mapStageSel % 5 === 0 ? '중간 보스 수호석' : '돌다리 돌파 전장')}
+          [${zm.code}-${mapStageSel}] ${mapStageSel === 20 ? '조닝 최종 군주 제단' : (mapStageSel % 5 === 0 ? '중간 보스 수호석' : '전역 요충지 전장')}
           <span style="font-size:10.5px;color:#93c5fd;">(권장 Lv.${recLv})</span>
         </div>
         <span class="habby-pill game-stroke" style="font-size:10px;padding:1px 6px;border-color:${diffInfo.color};color:${diffInfo.color};">
@@ -3304,7 +3304,7 @@ function renderCampaignMapPage(body) {
       <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;background:rgba(13,19,34,0.88);border:1.5px solid var(--ink);border-radius:11px;padding:4px 7px;margin-bottom:5px;">
         <div style="display:flex;align-items:center;gap:6px;min-width:0;flex:1;">
           <div class="sq-slot rar-${bossSpec.grade}" style="width:34px;height:34px;flex-shrink:0;cursor:default;">
-            <img class="slot-art" src="./assets/${BOSS_HD_SET.has(bossId) ? `boss_hd_${bossId}.png?v=10.0` : `pet_${bossId}.png?v=10.0`}" style="width:27px;height:27px;" alt="" />
+            <img class="slot-art" src="./assets/${BOSS_HD_SET.has(bossId) ? `boss_hd_${bossId}.png?v=10.1` : `pet_${bossId}.png?v=10.1`}" style="width:27px;height:27px;" alt="" />
           </div>
           <div style="min-width:0;flex:1;">
             <div style="font-size:10px;color:#f472b6;line-height:1.25;word-break:keep-all;">적군 총대장 · ${escHtml(bossSpec.name)} (${escHtml(bossSpec.skill)})</div>
@@ -3313,7 +3313,7 @@ function renderCampaignMapPage(body) {
               <div style="display:flex;gap:3px;align-items:center;">
                 ${[0, 1, 2, 3].map((k) => {
                   const mid = (mapZoneSel * 4 + k) % 32;
-                  return `<img src="./assets/mob_wild_${mid}.png?v=10.0" title="${escHtml(WILD_MOB_NAMES[mid] || '야생 몬스터')}" style="width:21px;height:21px;object-fit:contain;background:rgba(30,41,59,0.85);border:1px solid #475569;border-radius:5px;padding:1px;" alt="" />`;
+                  return `<img src="./assets/mob_wild_${mid}.png?v=10.1" title="${escHtml(WILD_MOB_NAMES[mid] || '야생 몬스터')}" style="width:21px;height:21px;object-fit:contain;background:rgba(30,41,59,0.85);border:1px solid #475569;border-radius:5px;padding:1px;" alt="" />`;
                 }).join('')}
               </div>
             </div>
@@ -3322,7 +3322,7 @@ function renderCampaignMapPage(body) {
         <div style="display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(88,28,135,0.48);border:1.5px solid #fde047;border-radius:9px;padding:3px 6px;flex-shrink:0;">
           <div style="display:flex;align-items:center;gap:2px;">
             <img src="./assets/ui_12.png" style="width:16px;height:16px;object-fit:contain;" alt="" />
-            <img src="./assets/cardpack_${zm.z}.png?v=10.0" style="width:18px;height:18px;object-fit:contain;" alt="" />
+            <img src="./assets/cardpack_${zm.z}.png?v=10.1" style="width:18px;height:18px;object-fit:contain;" alt="" />
           </div>
           <span class="game-stroke" style="font-size:8.5px;color:#fde047;">보스장비+${cardMin}~${cardMax}팩</span>
         </div>
@@ -3330,7 +3330,7 @@ function renderCampaignMapPage(body) {
 
       <button id="btn-launch-stage" class="juicy-btn ${selUnlocked ? 'green' : 'slate'}" style="width:100%;font-size:13px;padding:6px 10px;">
         <img class="ico-inline" src="./assets/${selUnlocked ? 'ui_2.png' : 'kit_1.png'}" alt="" />
-        ${selUnlocked ? `[${zm.code}-${mapStageSel}] 돌다리 출격! (${selCleared ? '카드 파밍' : '첫 클리어 +1장'})` : `선행 돌다리 클리어 시 [${zm.code}-${mapStageSel}] 해금`}
+        ${selUnlocked ? `[${zm.code}-${mapStageSel}] 요충지 출진! (${selCleared ? '카드 파밍' : '첫 클리어 +1장'})` : `선행 요충지 평정 시 [${zm.code}-${mapStageSel}] 해금`}
       </button>
     </div>
   `;
@@ -3359,7 +3359,7 @@ function renderCampaignMapPage(body) {
   body.querySelector('#btn-launch-stage')?.addEventListener('click', () => {
     if (!selUnlocked) {
       playSfx('click');
-      showToast('이전 돌다리 스테이지 보스를 먼저 클리어해 해금하세요!');
+      showToast('선행 요충지 수비장을 먼저 격파해 진군로를 여세요!');
       return;
     }
     wasm.sim_set_zone_stage(mapZoneSel, mapStageSel);
@@ -3402,7 +3402,7 @@ function renderPokedexWorldPage(body) {
     const collReady = nextColl && !nextColl.claimed && nextColl.cur >= nextColl.req;
 
     const isBossEntry = BOSS_HD_SET.has(sp.id);
-    const spArtSrc = isBossEntry ? `./assets/boss_hd_${sp.id}.png?v=10.0` : `./assets/pet_${sp.id}.png?v=10.0`;
+    const spArtSrc = isBossEntry ? `./assets/boss_hd_${sp.id}.png?v=10.1` : `./assets/pet_${sp.id}.png?v=10.1`;
     const habitatZoneIdx = Math.max(0, ZONE_META.findIndex((zm) => zm.pool.includes(sp.id)));
     const habitatMeta = ZONE_META[habitatZoneIdx] || ZONE_META[0];
     const activePetsNow = uiState.activePets || [];
@@ -3434,13 +3434,13 @@ function renderPokedexWorldPage(body) {
       <div class="dex-grid-4" style="flex:1;min-height:0;overflow-y:auto;align-content:start;padding:4px 2px;">
         ${filtered.map((c) => {
           const cIsBoss = BOSS_HD_SET.has(c.id);
-          const cArt = cIsBoss ? `./assets/boss_hd_${c.id}.png?v=10.0` : `./assets/pet_${c.id}.png?v=10.0`;
+          const cArt = cIsBoss ? `./assets/boss_hd_${c.id}.png?v=10.1` : `./assets/pet_${c.id}.png?v=10.1`;
           return `
             <div class="dex-tile sq-slot rar-${c.grade} ${c.id === selectedDexId ? 'selected' : ''}" data-dex-id="${c.id}" style="width:100%;height:auto;">
               <span class="slot-tier-tag">${cIsBoss ? `${c.grade}총대장` : `#${c.id + 1}`}</span>
               ${renderFacBadge(c.factionId ?? c.faction, 'slot-fac-corner')}
               <img class="pet-art" src="${cArt}" style="${c.caught ? '' : 'filter:brightness(0.45) grayscale(0.55);'}" alt="" />
-              ${c.caught ? '<img src="./assets/kit_2.png?v=10.0" style="position:absolute;bottom:3px;right:3px;width:17px;height:17px;" alt="" />' : ''}
+              ${c.caught ? '<img src="./assets/kit_2.png?v=10.1" style="position:absolute;bottom:3px;right:3px;width:17px;height:17px;" alt="" />' : ''}
             </div>
           `;
         }).join('')}
@@ -3460,7 +3460,7 @@ function renderPokedexWorldPage(body) {
         </div>
         ${isBossEntry ? `
           <button id="btn-dex-go-habitat" class="juicy-btn red sm" data-hz="${habitatZoneIdx}" style="width:100%;margin-top:8px;">
-            <img class="ico-inline" src="./assets/dk_ico_boss.png?v=10.0" alt="" />
+            <img class="ico-inline" src="./assets/dk_ico_boss.png?v=10.1" alt="" />
             보스전 전용 군주 — [${habitatMeta.title}] 토벌 전장 이동
           </button>
         ` : (sp.caught ? `
@@ -3484,8 +3484,8 @@ function renderPokedexWorldPage(body) {
           </div>
         ` : `
           <button id="btn-dex-go-habitat" class="juicy-btn blue sm" data-hz="${habitatZoneIdx}" style="width:100%;margin-top:8px;">
-            <img class="ico-inline" src="./assets/cardpack_${habitatZoneIdx}.png?v=10.0" alt="" />
-            서식지 [${habitatMeta.title}] 돌다리 보스 카드팩 파밍 이동
+            <img class="ico-inline" src="./assets/cardpack_${habitatZoneIdx}.png?v=10.1" alt="" />
+            서식지 [${habitatMeta.title}] 전역 출정 · 명장 등용첩 획득 이동
           </button>
         `)}
       </div>
@@ -3550,15 +3550,15 @@ function renderPokedexWorldPage(body) {
       <div style="background:rgba(15,23,42,0.84);border:2.5px solid var(--ink);border-radius:16px;padding:8px 10px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
           <span class="game-stroke" style="font-size:13px;color:#fde047;">
-            <img class="ico-inline" src="./assets/shop_14.png" alt="" /> 실시간 조련사 밀봉 펫 카드 거래소
+            <img class="ico-inline" src="./assets/shop_14.png" alt="" /> 천하 제후 명장 등용첩 교역소
           </span>
-          <span style="font-size:10.5px;color:#93c5fd;">카드팩 밀봉 개체 직거래</span>
+          <span style="font-size:10.5px;color:#93c5fd;">등용첩 봉인 명장 직교역</span>
         </div>
         <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;">
           ${marketList.map((m) => `
             <div style="min-width:0;background:#11192d;border:2px solid var(--ink);border-radius:12px;padding:7px 7px;display:flex;flex-direction:column;justify-content:space-between;gap:5px;">
               <div style="display:flex;align-items:center;gap:6px;min-width:0;">
-                <img src="./assets/pet_${m.species}.png?v=10.0" style="width:30px;height:30px;object-fit:contain;flex-shrink:0;" alt="" />
+                <img src="./assets/pet_${m.species}.png?v=10.1" style="width:30px;height:30px;object-fit:contain;flex-shrink:0;" alt="" />
                 <div style="min-width:0;flex:1;">
                   <div class="game-stroke" style="font-size:11px;color:#fff;line-height:1.25;word-break:keep-all;">[${m.grade}] ${escHtml(m.name)} ${m.stage}성</div>
                   <div style="font-size:9.5px;color:#94a3b8;line-height:1.25;word-break:keep-all;">판매자: ${escHtml(m.seller)}</div>
@@ -3584,7 +3584,7 @@ function renderPokedexWorldPage(body) {
           <div class="stat-up-row" style="padding:6px 9px;">
             <div style="display:flex;align-items:center;gap:8px;">
               <div class="sq-slot rar-${p.grade}" style="width:44px;height:44px;cursor:default;">
-                <img class="slot-art" src="./assets/pet_${p.species}.png?v=10.0" style="width:34px;height:34px;" alt="" />
+                <img class="slot-art" src="./assets/pet_${p.species}.png?v=10.1" style="width:34px;height:34px;" alt="" />
               </div>
               <div>
                 <div class="game-stroke" style="font-size:12.5px;">[${p.grade}] ${escHtml(p.name)} ${p.stage}성</div>
@@ -3602,18 +3602,18 @@ function renderPokedexWorldPage(body) {
       </div>
       <div class="bottom-inspector">
         <div style="display:flex;align-items:center;gap:10px;">
-          <img src="./assets/boss_hd_98.png?v=10.0" style="width:48px;height:48px;object-fit:contain;" alt="" />
+          <img src="./assets/boss_hd_98.png?v=10.1" style="width:48px;height:48px;object-fit:contain;" alt="" />
           <div style="flex:1;">
             <div class="game-stroke" style="font-size:14px;color:#fde047;">마신 토벌전: 천하무쌍 마신 여포</div>
             <div style="font-size:11px;color:#cbd5e1;font-family:'Pretendard',sans-serif;">최고 누적 피해: ${Number(uiState.bestWbDmg).toLocaleString()} · 5성 승급용 무혼석 대량 획득</div>
           </div>
         </div>
         <button id="btn-go-wb" class="juicy-btn ${wbUnlocked ? 'red' : 'slate'} sm" style="width:100%;margin-top:7px;">
-          <img class="ico-inline" src="./assets/${wbUnlocked ? 'zone_8.png?v=10.0' : 'kit_1.png?v=10.0'}" alt="" />
+          <img class="ico-inline" src="./assets/${wbUnlocked ? 'zone_8.png?v=10.1' : 'kit_1.png?v=10.1'}" alt="" />
           ${wbUnlocked ? '호로관 마신 토벌전 즉시 출진!' : 'Lv.30 달성 시 마신 토벌전 해금'}
         </button>
         <button id="btn-dex-go-tower" class="juicy-btn gold sm" style="width:100%;margin-top:6px;">
-          <img class="ico-inline" src="./assets/dk_ico_tower.png?v=10.0" alt="" />
+          <img class="ico-inline" src="./assets/dk_ico_tower.png?v=10.1" alt="" />
           통천무신탑 최고 층수 도전 (최고 ${uiState.tower?.bestFloor || 0}층)
         </button>
       </div>
@@ -3639,7 +3639,7 @@ function renderPokedexWorldPage(body) {
             introKicker: 'CRYSTAL SEALED CONTRACT · 젬 펫 영입',
             introTitle: '크리스탈 계약 인장이 두근거리며 개봉됩니다…',
             introSub: `[${offer.grade}등급] 밀봉 펫 계약서가 눈부신 빛을 뿜어냅니다!`,
-            vesselSrc: './assets/gacha_altar_chest.png?v=10.0',
+            vesselSrc: './assets/gacha_altar_chest.png?v=10.1',
             omenClass: r >= 5 ? 'tier-mythic' : (r >= 3 ? 'tier-gold' : 'tier-purple'),
             isHighTier,
             climaxKicker: isHighTier ? 'HIGH-GRADE CONTRACT SEALED!!' : 'COMPANION ACQUIRED!',
@@ -3647,7 +3647,7 @@ function renderPokedexWorldPage(body) {
             climaxDesc: '보관함 및 도감에 즉시 등록되었습니다!',
             bestGrade: offer.grade,
             bestBadge: `${offer.grade}등급 · ${offer.stage}성 영입`,
-            bestArt: `./assets/pet_${offer.species}.png?v=10.0`,
+            bestArt: `./assets/pet_${offer.species}.png?v=10.1`,
             bestName: `${offer.name} (${offer.stage}성)`,
             bestRibbon: `${offer.price} 크리스탈 낙찰 성공!`,
             bestRibbonBg: 'linear-gradient(90deg,#db2777,#7e22ce)',
@@ -3662,7 +3662,7 @@ function renderPokedexWorldPage(body) {
             gridHtml: `
               <div class="pulled-pet-card sq-slot rar-${offer.grade}" style="width:100%;height:auto;padding:12px 10px;gap:5px;cursor:default;">
                 <span class="slot-tier-tag">${offer.grade}등급 · ${offer.stage}성</span>
-                <img class="pulled-art" src="./assets/pet_${offer.species}.png?v=10.0" style="width:64px;height:64px;" alt="" />
+                <img class="pulled-art" src="./assets/pet_${offer.species}.png?v=10.1" style="width:64px;height:64px;" alt="" />
                 <div class="game-stroke" style="font-size:14px;color:#fde047;">${escHtml(offer.name)}</div>
                 <span class="pulled-tag-ribbon game-stroke" style="background:linear-gradient(90deg,#16a34a,#059669);">슬롯 1 즉시 출전 가능!</span>
               </div>
@@ -3788,17 +3788,17 @@ function renderShopPage(body) {
         </div>
         <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;">
           <button class="juicy-btn slate sm buy-ball-btn" data-bt="0" style="min-width:0;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;">
-            <img src="./assets/cardpack_${uiState.zone || 0}.png?v=10.0" style="width:28px;height:28px;object-fit:contain;" alt="" />
+            <img src="./assets/cardpack_${uiState.zone || 0}.png?v=10.1" style="width:28px;height:28px;object-fit:contain;" alt="" />
             <span>현재존 팩 x3</span>
             <span style="color:#fde047;font-size:10px;">1,800 G</span>
           </button>
           <button class="juicy-btn blue sm buy-ball-btn" data-bt="1" style="min-width:0;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;">
-            <img src="./assets/cardpack_3.png?v=10.0" style="width:28px;height:28px;object-fit:contain;" alt="" />
+            <img src="./assets/cardpack_3.png?v=10.1" style="width:28px;height:28px;object-fit:contain;" alt="" />
             <span>해금존 팩 x5</span>
             <span style="color:#fde047;font-size:10px;">4,800 G</span>
           </button>
           <button class="juicy-btn gem sm buy-ball-btn" data-bt="2" style="min-width:0;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;">
-            <img src="./assets/cardpack_6.png?v=10.0" style="width:28px;height:28px;object-fit:contain;" alt="" />
+            <img src="./assets/cardpack_6.png?v=10.1" style="width:28px;height:28px;object-fit:contain;" alt="" />
             <span>상위존 팩 x4</span>
             <span style="color:#fde047;font-size:10px;">260 크리스탈</span>
           </button>
@@ -3863,7 +3863,7 @@ function renderShopPage(body) {
             cardsHtml.push(`
               <div class="pulled-pet-card sq-slot rar-S" style="width:100%;height:auto;cursor:default;">
                 <span class="slot-tier-tag">카드팩</span>
-                <img class="pulled-art" src="./assets/cardpack_${hz}.png?v=10.0" alt="" />
+                <img class="pulled-art" src="./assets/cardpack_${hz}.png?v=10.1" alt="" />
                 <div class="game-stroke" style="font-size:10.5px;color:#fde047;">봉인 카드팩</div>
                 <span class="pulled-tag-ribbon game-stroke" style="background:#16a34a;">+${dCards}장 획득</span>
               </div>
@@ -3884,7 +3884,7 @@ function renderShopPage(body) {
             introKicker: ck === 2 ? 'RELIC CHEST x10 · 성물함 10연차' : (ck === 1 ? 'BOSS RELIC CHEST · 보스 성물함' : 'SUPPLY CHEST · 골드 성장 상자'),
             introTitle: '고대 보스 성물함의 자물쇠가 두근거리며 열립니다…',
             introSub: isHighTier ? '찬란한 신화 유물 파동이 성물함 틈새로 터져 나옵니다!!' : '보스 장비와 봉인 카드팩 보급품을 개봉합니다!',
-            vesselSrc: './assets/gacha_altar_chest.png?v=10.0',
+            vesselSrc: './assets/gacha_altar_chest.png?v=10.1',
             omenClass: bestGear?.mythic || bestR >= 5 ? 'tier-mythic' : (isHighTier ? 'tier-gold' : 'tier-blue'),
             isHighTier,
             climaxKicker: bestGear?.mythic ? 'MYTHIC RELIC JACKPOT!!' : 'TREASURE UNSEALED!',
@@ -3892,7 +3892,7 @@ function renderShopPage(body) {
             climaxDesc: '성물함 개봉 전리품 목록을 정산합니다…',
             bestGrade: bestGear ? bestGear.tier : 'A',
             bestBadge: bestGear ? `${bestGear.tier}등급 하이라이트` : '성장 보급 완료',
-            bestArt: bestMeta ? `./assets/${bestMeta.icon}` : './assets/gacha_jackpot_crest.png?v=10.0',
+            bestArt: bestMeta ? `./assets/${bestMeta.icon}` : './assets/gacha_jackpot_crest.png?v=10.1',
             bestName: bestGear ? bestGear.title : `봉인 카드팩 +${dCards}장`,
             bestRibbon: bestGear?.mythic ? '신화 변이 성물 당첨!!' : `장비 +${newGears.length}점 · 팩 +${dCards}장`,
             bestRibbonBg: bestGear?.mythic ? 'linear-gradient(90deg,#db2777,#ca8a04)' : 'linear-gradient(90deg,#2563eb,#059669)',
@@ -3935,7 +3935,7 @@ function renderShopPage(body) {
             introKicker: 'SEALED PACK SUPPLY · 카드팩 직영 영입',
             introTitle: '봉인된 조닝 펫 카드팩이 제단에 소환됩니다…',
             introSub: `[${zm.code}존] ${zm.packName} +${gained}장이 인벤토리에 충전됩니다!`,
-            vesselSrc: `./assets/cardpack_${pZone}.png?v=10.0`,
+            vesselSrc: `./assets/cardpack_${pZone}.png?v=10.1`,
             omenClass: pZone >= 5 ? 'tier-mythic' : (isHighTier ? 'tier-gold' : 'tier-blue'),
             isHighTier,
             climaxKicker: bt === 2 ? 'PREMIUM PACK ACQUIRED!!' : 'CARD PACKS READY!',
@@ -3943,7 +3943,7 @@ function renderShopPage(body) {
             climaxDesc: '지금 바로 봉인을 뜯어 동행 펫을 소환할 수 있습니다!',
             bestGrade: zm.code,
             bestBadge: `${zm.code}존 직영 패키지`,
-            bestArt: `./assets/cardpack_${pZone}.png?v=10.0`,
+            bestArt: `./assets/cardpack_${pZone}.png?v=10.1`,
             bestName: `${zm.packName} x${gained}`,
             bestRibbon: `총 보유 카드팩 ${uiState.totalCards}장`,
             bestRibbonBg: 'linear-gradient(90deg,#2563eb,#db2777)',
@@ -3958,7 +3958,7 @@ function renderShopPage(body) {
             gridHtml: `
               <div class="pulled-pet-card sq-slot rar-${zm.code}" style="width:100%;height:auto;padding:12px 10px;gap:5px;cursor:default;">
                 <span class="slot-tier-tag">${zm.code}존 패키지</span>
-                <img class="pulled-art" src="./assets/cardpack_${pZone}.png?v=10.0" style="width:62px;height:62px;" alt="" />
+                <img class="pulled-art" src="./assets/cardpack_${pZone}.png?v=10.1" style="width:62px;height:62px;" alt="" />
                 <div class="game-stroke" style="font-size:14px;color:#fde047;">${escHtml(zm.packName)} +${gained}장</div>
                 <span class="pulled-tag-ribbon game-stroke" style="background:linear-gradient(90deg,#16a34a,#059669);">하단 버튼으로 즉시 개봉 가능!</span>
               </div>
@@ -4217,10 +4217,10 @@ function updateHudAndMonitor(fps, stepMs) {
   if (uiState.charCreated) {
     if (prevGoldVal >= 0 && uiState.gold > prevGoldVal) {
       const diffG = uiState.gold - prevGoldVal;
-      if (diffG >= 15) spawnLootSidePill('./assets/ui_5.png?v=10.0', `금화 +${diffG.toLocaleString()}`);
+      if (diffG >= 15) spawnLootSidePill('./assets/ui_5.png?v=10.1', `금화 +${diffG.toLocaleString()}`);
     }
     if (prevStonesVal >= 0 && uiState.evoStones > prevStonesVal) {
-      spawnLootSidePill('./assets/ui_7.png?v=10.0', `무혼석 +${uiState.evoStones - prevStonesVal}`);
+      spawnLootSidePill('./assets/ui_7.png?v=10.1', `무혼석 +${uiState.evoStones - prevStonesVal}`);
     }
     prevGoldVal = uiState.gold;
     prevStonesVal = uiState.evoStones;
@@ -4235,7 +4235,7 @@ function updateHudAndMonitor(fps, stepMs) {
   const autoCBadge = document.getElementById('ult-auto-c');
   if (autoCBadge) autoCBadge.classList.toggle('off', !(uiState.autoHunt && ultAutoOn));
 
-  document.getElementById('ult-ico').src = './assets/ui_11.png?v=10.0';
+  document.getElementById('ult-ico').src = './assets/ui_11.png?v=10.1';
   document.getElementById('ult-lbl').textContent = ultOnCd ? `${uiState.ultCd.toFixed(1)}` : '무쌍기';
   const dodgeLbl = document.getElementById('dodge-lbl');
   if (dodgeLbl) {
@@ -4298,8 +4298,8 @@ function updateHudAndMonitor(fps, stepMs) {
       bossHudEl.classList.remove('hidden');
       battlePageEl?.classList.add('has-boss-hud');
       document.getElementById('boss-hud-ico').src = (bh.isBoss && BOSS_HD_SET.has(bh.species))
-        ? `./assets/boss_hd_${bh.species}.png?v=10.0`
-        : `./assets/mob_wild_${bh.species % 32}.png?v=10.0`;
+        ? `./assets/boss_hd_${bh.species}.png?v=10.1`
+        : `./assets/mob_wild_${bh.species % 32}.png?v=10.1`;
       const crownEl = bossHudEl.querySelector('.boss-crown-tag');
       if (crownEl) crownEl.src = `./assets/shop_${bh.elite === 2 ? 4 : 3}.png`;
       const prefix = bh.isBoss ? `[${bh.grade}총대장]` : (bh.elite === 2 ? '[군량치중병]' : '[선봉교위]');
@@ -4431,8 +4431,8 @@ function updateHudAndMonitor(fps, stepMs) {
     capModal.classList.remove('hidden');
     const sp = uiState.catalog[uiState.wildSpecies];
     document.getElementById('cap-wild-sprite').src = BOSS_HD_SET.has(uiState.wildSpecies)
-      ? `./assets/boss_hd_${uiState.wildSpecies}.png?v=10.0`
-      : `./assets/pet_${uiState.wildSpecies}.png?v=10.0`;
+      ? `./assets/boss_hd_${uiState.wildSpecies}.png?v=10.1`
+      : `./assets/pet_${uiState.wildSpecies}.png?v=10.1`;
     document.getElementById('cap-wild-title').textContent = `${uiState.wildBoss ? '[스테이지 보스] ' : ''}[${sp?.grade}등급] ${sp?.name}`;
     document.getElementById('cap-bonus-desc').textContent = `포획 확률 보너스 +${uiState.capBonus.toFixed(1)}% · ${uiState.unlockedLabel || ''}`;
     document.getElementById('ball-cnt-0').textContent = `${uiState.balls[0]}개`;
@@ -4454,7 +4454,7 @@ function updateHudAndMonitor(fps, stepMs) {
 
       document.getElementById('clear-cap-result').textContent = uiState.captureMsg || '';
       const packImg = document.getElementById('clear-cardpack-img');
-      if (packImg) packImg.src = `./assets/cardpack_${uiState.lastClearCardZone || 0}.png?v=10.0`;
+      if (packImg) packImg.src = `./assets/cardpack_${uiState.lastClearCardZone || 0}.png?v=10.1`;
       const rwCardsEl = document.getElementById('clear-rw-cards');
       if (rwCardsEl) rwCardsEl.textContent = `[${uiState.lastClearCardCode || 'D'}존 팩] +${uiState.lastClearCards || 1}장`;
       const totCardsEl = document.getElementById('clear-total-cards');
@@ -4531,6 +4531,117 @@ const emberCoolCanvas = (() => {
   g.fillRect(0, 0, 24, 24);
   return c;
 })();
+
+// [v10.1] 스튜디오 4각 다이아몬드 금속 반사광(Gold / Forged Steel) 오프스크린 스프라이트 & 알파 마스크 광택 스윕 캔버스
+function buildStarGlintCanvas(coreRgb, rayRgb, glowRgba) {
+  const sz = 56;
+  const half = sz * 0.5;
+  const c = document.createElement('canvas');
+  c.width = sz;
+  c.height = sz;
+  const g = c.getContext('2d');
+  const rad = g.createRadialGradient(half, half, 0.5, half, half, half * 0.72);
+  rad.addColorStop(0.0, `rgba(${coreRgb}, 0.96)`);
+  rad.addColorStop(0.28, glowRgba);
+  rad.addColorStop(1.0, 'rgba(255, 240, 190, 0.0)');
+  g.fillStyle = rad;
+  g.fillRect(0, 0, sz, sz);
+
+  const drawRay = (angle, len, thick, alpha) => {
+    g.save();
+    g.translate(half, half);
+    g.rotate(angle);
+    g.globalAlpha = alpha;
+    const lg = g.createLinearGradient(-len, 0, len, 0);
+    lg.addColorStop(0.0, `rgba(${rayRgb}, 0.0)`);
+    lg.addColorStop(0.38, `rgba(${rayRgb}, 0.82)`);
+    lg.addColorStop(0.5, `rgba(${coreRgb}, 1.0)`);
+    lg.addColorStop(0.62, `rgba(${rayRgb}, 0.82)`);
+    lg.addColorStop(1.0, `rgba(${rayRgb}, 0.0)`);
+    g.fillStyle = lg;
+    g.beginPath();
+    g.moveTo(-len, 0);
+    g.quadraticCurveTo(0, -thick, len, 0);
+    g.quadraticCurveTo(0, thick, -len, 0);
+    g.closePath();
+    g.fill();
+    g.restore();
+  };
+  drawRay(0, half * 0.94, 2.2, 0.98);
+  drawRay(Math.PI * 0.5, half * 0.94, 2.2, 0.98);
+  drawRay(Math.PI * 0.25, half * 0.52, 1.35, 0.68);
+  drawRay(-Math.PI * 0.25, half * 0.52, 1.35, 0.68);
+  return c;
+}
+
+const glintGoldCanvas = buildStarGlintCanvas('255, 254, 245', '255, 224, 130', 'rgba(255, 206, 84, 0.44)');
+const glintSteelCanvas = buildStarGlintCanvas('255, 255, 255', '205, 236, 255', 'rgba(148, 212, 255, 0.40)');
+
+const metalSweepScratch = (() => {
+  const c = document.createElement('canvas');
+  c.width = 112;
+  c.height = 112;
+  return c;
+})();
+const metalSweepCtx = metalSweepScratch.getContext('2d');
+
+function drawAlphaMaskedMetallicSheen(targetCtx, spriteImg, cx, cy, sz, flipX, tSec, seed = 0, intensity = 0.42) {
+  if (!spriteImg?.complete || !spriteImg.naturalWidth || intensity <= 0.01) return;
+  const cyc = (tSec * 0.46 + seed) % 1.0;
+  if (cyc > 0.52) return; // 2.17초 주기 중 1.1초간 날카로운 사선 금속 광택 스윕!
+  const u = cyc / 0.52;
+  const env = Math.sin(u * Math.PI);
+  const dim = 112;
+  metalSweepCtx.globalCompositeOperation = 'source-over';
+  metalSweepCtx.clearRect(0, 0, dim, dim);
+  metalSweepCtx.drawImage(spriteImg, 0, 0, dim, dim);
+  metalSweepCtx.globalCompositeOperation = 'source-in';
+  const bandPos = -dim * 0.45 + u * dim * 1.9;
+  const lg = metalSweepCtx.createLinearGradient(bandPos - 28, bandPos - 24, bandPos + 28, bandPos + 24);
+  lg.addColorStop(0.0, 'rgba(255, 244, 196, 0.0)');
+  lg.addColorStop(0.38, 'rgba(255, 236, 168, 0.52)');
+  lg.addColorStop(0.50, 'rgba(255, 254, 245, 0.95)');
+  lg.addColorStop(0.62, 'rgba(216, 238, 255, 0.48)');
+  lg.addColorStop(1.0, 'rgba(255, 244, 196, 0.0)');
+  metalSweepCtx.fillStyle = lg;
+  metalSweepCtx.fillRect(0, 0, dim, dim);
+
+  targetCtx.save();
+  targetCtx.globalCompositeOperation = 'lighter';
+  targetCtx.globalAlpha = Math.min(0.75, intensity * env);
+  targetCtx.translate(cx, cy);
+  targetCtx.scale(flipX, 1);
+  targetCtx.drawImage(metalSweepScratch, -sz * 0.5, -sz * 0.5, sz, sz);
+  targetCtx.restore();
+}
+
+function drawMetallicGlintCluster(targetCtx, cx, cy, sz, dir, tSec, seed, count = 2, boost = 1.0) {
+  const anchors = [
+    [0.26, -0.24, true],   // 우상단 무기창끝·검날 반짝임
+    [-0.18, -0.16, false], // 좌상단 견갑·은갑 반사광
+    [0.04, -0.34, true],   // 투구 금관·보관 정점 반짝임
+    [0.32, 0.08, false],   // 하단 검신·방패 모서리 반사광
+  ];
+  targetCtx.save();
+  targetCtx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < count; i++) {
+    const [ax, ay, useGold] = anchors[(i + Math.floor(seed)) % anchors.length];
+    const wave = Math.sin(tSec * (5.4 + i * 1.35) + seed * 2.7 + i * 1.9);
+    const pulse = Math.max(0, (wave - 0.12) / 0.88);
+    if (pulse <= 0.02) continue;
+    const ease = pulse * pulse;
+    const gSz = Math.max(13, sz * (0.22 + 0.13 * ease) * Math.min(1.35, boost));
+    const gx = cx + ax * sz * dir;
+    const gy = cy + ay * sz;
+    targetCtx.save();
+    targetCtx.globalAlpha = Math.min(0.95, (0.34 + 0.62 * ease) * Math.min(1.25, boost));
+    targetCtx.translate(gx, gy);
+    targetCtx.rotate(Math.sin(tSec * 1.8 + i) * 0.22);
+    targetCtx.drawImage(useGold ? glintGoldCanvas : glintSteelCanvas, -gSz * 0.5, -gSz * 0.5, gSz, gSz);
+    targetCtx.restore();
+  }
+  targetCtx.restore();
+}
 
 const BATTLE_EMBERS = Array.from({ length: 34 }, (_, i) => ({
   u: ((i * 73) % 100) / 100,
@@ -5020,6 +5131,22 @@ function renderBattlefield(tSec, dt) {
         ctx.filter = 'none';
       }
       ctx.restore();
+      if (eState !== 5 && (isBoss || eliteKind > 0)) {
+        if (isBoss && spImg?.complete) {
+          drawAlphaMaskedMetallicSheen(ctx, spImg, act.x + offX, act.y + offY, sz, dir * scX, tSec, act.sid * 0.37, 0.44);
+        }
+        drawMetallicGlintCluster(
+          ctx,
+          act.x + offX,
+          act.y + offY,
+          sz,
+          dir,
+          tSec,
+          act.sid * 1.17,
+          isBoss ? 3 : 1,
+          (eState === 1 || eState === 2) ? 1.28 : 0.92,
+        );
+      }
 
       // 몬스터 3프레임 전투 오버레이 스프라이트 (발톱/크리티컬/회피연기/피격별/승천영혼!)
       if (fxIdx >= 0 && mobFxImages[fxIdx]?.complete) {
@@ -5132,6 +5259,22 @@ function renderBattlefield(tSec, dt) {
         ctx.filter = 'none';
       }
       ctx.restore();
+      if (pImg?.complete) {
+        if (act.syncTier >= 3 || act.petState === 1 || act.petState === 2) {
+          drawAlphaMaskedMetallicSheen(ctx, pImg, rx + offX, ry - hopY, sz, -pDir * scX, tSec, act.slot * 0.41 + 0.2, 0.36);
+        }
+        drawMetallicGlintCluster(
+          ctx,
+          rx + offX,
+          ry - hopY,
+          sz,
+          pDir,
+          tSec,
+          act.sid * 0.73 + act.slot,
+          act.syncTier >= 4 ? 2 : 1,
+          (act.petState === 1 || act.petState === 2) ? 1.25 : 0.88,
+        );
+      }
 
       // 공격 타격 발톱 / 스킬 발광 / 피격 별 오버레이 스프라이트!
       if (petFxIdx >= 0 && mobFxImages[petFxIdx]?.complete) {
@@ -5278,6 +5421,31 @@ function renderBattlefield(tSec, dt) {
         ctx.drawImage(classImages[pClass], -hSize * 0.5, -hSize * 0.5, hSize, hSize);
       }
       ctx.restore();
+      if (pAnimState !== 5) {
+        const activeHeroSprite = (poseImg?.complete && poseImg.naturalWidth > 0) ? poseImg : classImages[pClass];
+        drawAlphaMaskedMetallicSheen(
+          ctx,
+          activeHeroSprite,
+          px,
+          py - hHop,
+          hSize,
+          pFace,
+          tSec,
+          0.12,
+          (pUltActive || pAnimState === 2) ? 0.56 : 0.42,
+        );
+        drawMetallicGlintCluster(
+          ctx,
+          px,
+          py - hHop,
+          hSize,
+          pFace,
+          tSec,
+          pClass * 1.3 + 0.5,
+          pUltActive ? 3 : 2,
+          (pAnimState === 1 || pAnimState === 2 || pUltActive) ? 1.32 : 1.0,
+        );
+      }
 
       if (hOverlayFx >= 0 && mobFxImages[hOverlayFx]?.complete) {
         ctx.drawImage(mobFxImages[hOverlayFx], px - 24, py - hSize * 0.56, 48, 48);
@@ -5388,6 +5556,16 @@ function renderBattlefield(tSec, dt) {
       const waveW = Math.max(isHumbleZone ? 58 : 72, pr.r * 5.0) * lifeScale;
       const waveH = waveW * 0.82;
       drawAnimatedProjStrip(clsProjSheet, animF, pr.x, pr.y, pr.ang, waveW, waveH, 0.95 * lifeAlpha, !isFizzling);
+      if (!isFizzling) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = 0.62 * (0.65 + 0.35 * Math.sin(tSec * 22.0 + pSeed));
+        const gSz = waveH * 0.46;
+        const tipX = pr.x + Math.cos(pr.ang) * (waveW * 0.24);
+        const tipY = pr.y + Math.sin(pr.ang) * (waveW * 0.24);
+        ctx.drawImage(clsIdx === 2 || clsIdx === 0 ? glintSteelCanvas : glintGoldCanvas, tipX - gSz * 0.5, tipY - gSz * 0.5, gSz, gSz);
+        ctx.restore();
+      }
       continue;
     }
 
@@ -5550,6 +5728,15 @@ function renderBattlefield(tSec, dt) {
       // [동행 펫 전용] 검기 교차 참격
       const d = Math.max(96, fx.r * 2.15);
       drawLivingFlipbook(vfxSeqSlashImg, prog, fx.x1, fx.y1, d, d, 0, baseOp);
+      if (prog < 0.58) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const spA = Math.sin((prog / 0.58) * Math.PI);
+        const gSz = d * (0.42 + prog * 0.25);
+        ctx.globalAlpha = 0.85 * spA;
+        ctx.drawImage(glintGoldCanvas, fx.x1 - gSz * 0.5, fx.y1 - gSz * 0.5, gSz, gSz);
+        ctx.restore();
+      }
     } else if (fx.kind === 4) {
       // [동행 펫 전용] 천공 포털 낙뢰 강타
       if (!isHumbleZone && prog > 0.18 && prog < 0.45) shakeMag = Math.max(shakeMag, 5.0);

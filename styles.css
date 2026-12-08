@@ -1697,7 +1697,7 @@ html, body {
   height: 318px;
   border-radius: 14px;
   border: 1px solid var(--dk-border-hi);
-  background: linear-gradient(180deg, rgba(16, 15, 12, 0.48), rgba(16, 15, 12, 0.76)), url('./assets/dna_tree_bg.jpg?v=10.0') center/cover no-repeat;
+  background: linear-gradient(180deg, rgba(16, 15, 12, 0.48), rgba(16, 15, 12, 0.76)), url('./assets/dna_tree_bg.jpg?v=10.1') center/cover no-repeat;
   overflow: hidden;
   flex-shrink: 0;
 }
@@ -1880,7 +1880,7 @@ html, body {
   position: relative;
   width: 720px;
   height: 660px;
-  background: url('./assets/world_map_v7.jpg?v=10.0') center/100% 100% no-repeat;
+  background: url('./assets/world_map_v7.jpg?v=10.1') center/100% 100% no-repeat;
 }
 .world-map-floating-hint {
   position: sticky;
@@ -2044,7 +2044,7 @@ html, body {
   border-radius: 14px;
   border: 1px solid var(--dk-border-hi);
   padding: 11px;
-  background: linear-gradient(180deg, rgba(20, 18, 14, 0.62), rgba(20, 18, 14, 0.94)), url('./assets/gacha_shrine_bg.jpg?v=10.0') center/cover no-repeat;
+  background: linear-gradient(180deg, rgba(20, 18, 14, 0.62), rgba(20, 18, 14, 0.94)), url('./assets/gacha_shrine_bg.jpg?v=10.1') center/cover no-repeat;
   display: flex;
   flex-direction: column;
   gap: 7px;
@@ -3098,4 +3098,75 @@ html, body {
   top: 2px;
   right: 2px;
   z-index: 2;
+}
+
+
+/* ===== [v10.1] 황실 단조 금속 베벨 & 실시간 금박·백은박 반사광 스윕 (Metallic Sheen & Specular Glint) ===== */
+@keyframes tkMetalFoilSweep {
+  0%   { background-position: 185% 0; opacity: 0; }
+  12%  { opacity: 0.95; }
+  46%  { background-position: -85% 0; opacity: 0; }
+  100% { background-position: -85% 0; opacity: 0; }
+}
+
+@keyframes tkRelicRimPulse {
+  0%, 100% { box-shadow: inset 0 1px 0 rgba(255, 248, 214, 0.46), inset 0 -1.5px 0 rgba(0, 0, 0, 0.72), 0 2px 8px rgba(0, 0, 0, 0.65); }
+  50%      { box-shadow: inset 0 1px 1px rgba(255, 252, 232, 0.72), inset 0 -1.5px 0 rgba(0, 0, 0, 0.72), 0 0 12px rgba(229, 184, 75, 0.34); }
+}
+
+.sq-slot,
+.equip-slot,
+.pack-card-box.has-cards,
+.cls-pick-btn.active,
+.char-cls-card.selected,
+.juicy-btn.gold,
+.tk-fac-badge {
+  position: relative;
+  box-shadow:
+    inset 0 1.2px 0 rgba(255, 248, 212, 0.48),
+    inset 0 -1.5px 0 rgba(0, 0, 0, 0.68),
+    0 3px 9px rgba(0, 0, 0, 0.58);
+}
+
+.sq-slot.rar-A,
+.sq-slot.rar-S,
+.sq-slot.rar-SR,
+.sq-slot.rar-SSR,
+.equip-slot.has-gear {
+  animation: tkRelicRimPulse 3.2s ease-in-out infinite;
+}
+
+.sq-slot.rar-S::after,
+.sq-slot.rar-SR::after,
+.sq-slot.rar-SSR::after,
+.equip-slot::after,
+.pack-card-box.has-cards::after,
+.char-cls-card.selected::after,
+.juicy-btn.gold::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    114deg,
+    rgba(255, 255, 255, 0.0) 30%,
+    rgba(255, 238, 175, 0.24) 44%,
+    rgba(255, 254, 245, 0.60) 50%,
+    rgba(210, 238, 255, 0.22) 56%,
+    rgba(255, 255, 255, 0.0) 70%
+  );
+  background-size: 250% 100%;
+  background-repeat: no-repeat;
+  animation: tkMetalFoilSweep 3.8s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
+  z-index: 3;
+}
+
+.sq-slot img.slot-art,
+.sq-slot img.pet-art,
+.pack-card-box img.pack-art,
+.char-cls-card img,
+.gacha-vessel-art,
+.tower-res-emblem {
+  filter: contrast(1.05) saturate(1.06) drop-shadow(0 2px 5px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 5px rgba(255, 224, 140, 0.18));
 }
