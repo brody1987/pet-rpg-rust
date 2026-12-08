@@ -368,7 +368,7 @@ const PAGE_HEADERS = {
   shop:    { title: '군수상점 · 군령', icon: './assets/dk_ico_shop_gold.png?v=11.0' },
 };
 
-// ===== [v10.0] 스튜디오 심포닉 오케스트라 + 동양 국악(고쟁·비파·대금·전북) WebAudio 2.0 사운드 엔진 =====
+// ===== [v11.1] 스튜디오 폴리(CC0 Real Foley + TangoFlux 44.1kHz Stereo) & Wwise급 다성부/더킹 WebAudio 사운드 엔진 =====
 let sfxEnabled = true;
 let bgmEnabled = true;
 let audioCtx = null;
@@ -376,52 +376,82 @@ let masterCompressor = null;
 let hallConvolver = null;
 let hallWetGain = null;
 let audioUnlocked = false;
-let sfxPreloadStarted = false;
-let lastHitSfxAt = 0;
-let lastElemSfxAt = 0;
+let sfxDecodeStarted = false;
+let activeSfxVoices = 0;
+let hitRoundRobin = 0;
+let critRoundRobin = 0;
+let bgmDuckUntilMs = 0;
 let gemStreak = 0;
 let lastGemChimeAt = 0;
+const sfxLastPlayedAt = {};
 
-const GEM_PENTATONIC_HZ = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51];
-const GEM_PENTATONIC_RATES = [0.92, 1.03, 1.15, 1.32, 1.48, 1.68, 1.88, 2.10];
+const GEM_WARM_RATES = [0.92, 0.98, 1.04, 1.10, 1.16, 1.22];
 
 const STUDIO_SFX_FILES = {
-  war_horn:      './assets/audio/sfx_war_horn.mp3?v=11.0',
-  musou_ult:     './assets/audio/sfx_musou_ult.mp3?v=11.0',
-  blade_hit:     './assets/audio/sfx_blade_hit.mp3?v=11.0',
-  heavy_crit:    './assets/audio/sfx_heavy_crit.mp3?v=11.0',
-  fire_blast:    './assets/audio/sfx_fire_blast.mp3?v=11.0',
-  thunder_bolt:  './assets/audio/sfx_thunder_bolt.mp3?v=11.0',
-  war_drum:      './assets/audio/sfx_war_drum.mp3?v=11.0',
-  dodge_wind:    './assets/audio/sfx_dodge_wind.mp3?v=11.0',
-  gacha_incense: './assets/audio/sfx_gacha_incense.mp3?v=11.0',
-  gacha_jackpot: './assets/audio/sfx_gacha_jackpot.mp3?v=11.0',
-  seal_equip:    './assets/audio/sfx_seal_equip.mp3?v=11.0',
-  gem_jade:      './assets/audio/sfx_gem_jade.mp3?v=11.0',
+  war_horn:      './assets/audio/sfx_war_horn.mp3?v=11.1',
+  musou_ult:     './assets/audio/sfx_musou_ult.mp3?v=11.1',
+  blade_hit:     './assets/audio/sfx_blade_hit.mp3?v=11.1',
+  blade_hit_2:   './assets/audio/sfx_blade_hit_2.mp3?v=11.1',
+  blade_hit_3:   './assets/audio/sfx_blade_hit_3.mp3?v=11.1',
+  heavy_crit:    './assets/audio/sfx_heavy_crit.mp3?v=11.1',
+  heavy_crit_2:  './assets/audio/sfx_heavy_crit_2.mp3?v=11.1',
+  bow_shot:      './assets/audio/sfx_bow_shot.mp3?v=11.1',
+  fire_blast:    './assets/audio/sfx_fire_blast.mp3?v=11.1',
+  thunder_bolt:  './assets/audio/sfx_thunder_bolt.mp3?v=11.1',
+  ice_shatter:   './assets/audio/sfx_ice_shatter.mp3?v=11.1',
+  water_surge:   './assets/audio/sfx_water_surge.mp3?v=11.1',
+  boss_slam:     './assets/audio/sfx_boss_slam.mp3?v=11.1',
+  war_drum:      './assets/audio/sfx_war_drum.mp3?v=11.1',
+  dodge_wind:    './assets/audio/sfx_dodge_wind.mp3?v=11.1',
+  gacha_incense: './assets/audio/sfx_gacha_incense.mp3?v=11.1',
+  gacha_jackpot: './assets/audio/sfx_gacha_jackpot.mp3?v=11.1',
+  stage_victory: './assets/audio/sfx_stage_victory.mp3?v=11.1',
+  seal_equip:    './assets/audio/sfx_seal_equip.mp3?v=11.1',
+  gem_jade:      './assets/audio/sfx_gem_jade.mp3?v=11.1',
+  ui_click:      './assets/audio/sfx_ui_click.mp3?v=11.1',
+  ui_scroll:     './assets/audio/sfx_ui_scroll.mp3?v=11.1',
 };
+const sfxRawBytes = {};
 const sfxBuffers = {};
 
+// 페이지 로드 즉시 22종 스튜디오 효과음 바이트를 선행 캐싱 (첫 터치 즉시 0-지연 디코딩, 전자 비프음 폴백 완전 폐기!)
+for (const [key, url] of Object.entries(STUDIO_SFX_FILES)) {
+  fetch(url)
+    .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
+    .then((ab) => {
+      sfxRawBytes[key] = ab;
+      if (audioCtx && !sfxBuffers[key]) {
+        audioCtx.decodeAudioData(ab.slice(0)).then((dec) => { sfxBuffers[key] = dec; }).catch(() => {});
+      }
+    })
+    .catch(() => {});
+}
+
 const BGM_TRACK_URLS = {
-  lobby:  './assets/audio/bgm_lobby.mp3?v=11.0',
-  battle: './assets/audio/bgm_battle.mp3?v=11.0',
-  boss:   './assets/audio/bgm_boss.mp3?v=11.0',
+  lobby:  './assets/audio/bgm_lobby.mp3?v=11.1',
+  battle: './assets/audio/bgm_battle.mp3?v=11.1',
+  boss:   './assets/audio/bgm_boss.mp3?v=11.1',
 };
 const bgmAudios = {};
-const BGM_TARGET_VOL = { lobby: 0.42, battle: 0.46, boss: 0.52 };
+const BGM_TARGET_VOL = { lobby: 0.42, battle: 0.44, boss: 0.48 };
 let activeBgmKey = null;
 
-function createHallImpulse(ac) {
+function createWarmPavilionImpulse(ac) {
+  // 고역 치찰음(백색소음 치이익 현상)을 원천 배제한 0.42초 목조 누각 초기반사 임펄스
   const sr = ac.sampleRate || 44100;
-  const len = Math.floor(sr * 1.15);
+  const len = Math.floor(sr * 0.42);
   const buf = ac.createBuffer(2, len, sr);
   for (let ch = 0; ch < 2; ch++) {
     const data = buf.getChannelData(ch);
     let s = ch === 0 ? 13579 : 24680;
+    let lp = 0;
     for (let i = 0; i < len; i++) {
       s = (s * 1664525 + 1013904223) >>> 0;
       const white = (s / 2147483648.0) - 1.0;
-      const env = Math.pow(1.0 - i / len, 2.75);
-      data[i] = white * env * 0.42;
+      // 1차 저역통과 필터로 고역 노이즈를 88% 감쇠해 따뜻한 목조 공간감만 남김
+      lp = lp * 0.84 + white * 0.16;
+      const env = Math.pow(1.0 - i / len, 3.6);
+      data[i] = lp * env * 0.35;
     }
   }
   return buf;
@@ -432,19 +462,23 @@ function ensureAudioCtx() {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     audioCtx = new Ctx();
     masterCompressor = audioCtx.createDynamicsCompressor();
-    masterCompressor.threshold.setValueAtTime(-14, audioCtx.currentTime);
-    masterCompressor.knee.setValueAtTime(18, audioCtx.currentTime);
-    masterCompressor.ratio.setValueAtTime(4.0, audioCtx.currentTime);
-    masterCompressor.attack.setValueAtTime(0.004, audioCtx.currentTime);
-    masterCompressor.release.setValueAtTime(0.18, audioCtx.currentTime);
+    masterCompressor.threshold.setValueAtTime(-12, audioCtx.currentTime);
+    masterCompressor.knee.setValueAtTime(14, audioCtx.currentTime);
+    masterCompressor.ratio.setValueAtTime(3.2, audioCtx.currentTime);
+    masterCompressor.attack.setValueAtTime(0.006, audioCtx.currentTime);
+    masterCompressor.release.setValueAtTime(0.16, audioCtx.currentTime);
     masterCompressor.connect(audioCtx.destination);
 
     try {
       hallConvolver = audioCtx.createConvolver();
-      hallConvolver.buffer = createHallImpulse(audioCtx);
+      hallConvolver.buffer = createWarmPavilionImpulse(audioCtx);
+      const hallToneFilter = audioCtx.createBiquadFilter();
+      hallToneFilter.type = 'lowpass';
+      hallToneFilter.frequency.setValueAtTime(2100, audioCtx.currentTime);
       hallWetGain = audioCtx.createGain();
-      hallWetGain.gain.setValueAtTime(0.18, audioCtx.currentTime);
-      hallConvolver.connect(hallWetGain);
+      hallWetGain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+      hallConvolver.connect(hallToneFilter);
+      hallToneFilter.connect(hallWetGain);
       hallWetGain.connect(masterCompressor);
     } catch (_) {
       hallConvolver = null;
@@ -453,40 +487,50 @@ function ensureAudioCtx() {
   if (audioCtx.state === 'suspended') {
     audioCtx.resume().catch(() => {});
   }
-  if (!sfxPreloadStarted) {
-    sfxPreloadStarted = true;
+  if (!sfxDecodeStarted) {
+    sfxDecodeStarted = true;
     for (const [key, url] of Object.entries(STUDIO_SFX_FILES)) {
-      fetch(url)
-        .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
-        .then((ab) => audioCtx.decodeAudioData(ab))
-        .then((decoded) => { sfxBuffers[key] = decoded; })
-        .catch(() => {});
+      if (sfxBuffers[key]) continue;
+      const raw = sfxRawBytes[key];
+      if (raw) {
+        audioCtx.decodeAudioData(raw.slice(0)).then((dec) => { sfxBuffers[key] = dec; }).catch(() => {});
+      } else {
+        fetch(url)
+          .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
+          .then((ab) => audioCtx.decodeAudioData(ab))
+          .then((decoded) => { sfxBuffers[key] = decoded; })
+          .catch(() => {});
+      }
     }
   }
   return audioCtx;
 }
 
-function playStudioBuffer(bufKey, vol = 0.65, rate = 1.0, pan = 0.0, wetSend = 0.18, maxDur = 0) {
+function canPlaySfxCooldown(tag, minIntervalMs) {
+  const now = performance.now();
+  if (now - (sfxLastPlayedAt[tag] || 0) < minIntervalMs) return false;
+  sfxLastPlayedAt[tag] = now;
+  return true;
+}
+
+function playStudioBuffer(bufKey, vol = 0.55, rate = 1.0, pan = 0.0, wetSend = 0.0, isCombatVoice = false) {
   const buf = sfxBuffers[bufKey];
   if (!buf || !audioCtx || !masterCompressor) return false;
+  if (isCombatVoice && activeSfxVoices >= 6) return false;
   try {
     const now = audioCtx.currentTime;
     const src = audioCtx.createBufferSource();
     src.buffer = buf;
-    src.playbackRate.setValueAtTime(Math.max(0.5, Math.min(2.4, rate)), now);
+    src.playbackRate.setValueAtTime(Math.max(0.72, Math.min(1.38, rate)), now);
 
     const gain = audioCtx.createGain();
     gain.gain.setValueAtTime(vol, now);
-    if (maxDur > 0 && maxDur < buf.duration / rate) {
-      gain.gain.setValueAtTime(vol, now + maxDur * 0.65);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + maxDur);
-    }
 
     let lastNode = gain;
     src.connect(gain);
     if (typeof audioCtx.createStereoPanner === 'function' && Math.abs(pan) > 0.02) {
       const panner = audioCtx.createStereoPanner();
-      panner.pan.setValueAtTime(Math.max(-0.85, Math.min(0.85, pan)), now);
+      panner.pan.setValueAtTime(Math.max(-0.78, Math.min(0.78, pan)), now);
       gain.connect(panner);
       lastNode = panner;
     }
@@ -497,8 +541,11 @@ function playStudioBuffer(bufKey, vol = 0.65, rate = 1.0, pan = 0.0, wetSend = 0
       gain.connect(sendG);
       sendG.connect(hallConvolver);
     }
+    if (isCombatVoice) {
+      activeSfxVoices++;
+      src.onended = () => { activeSfxVoices = Math.max(0, activeSfxVoices - 1); };
+    }
     src.start(now);
-    if (maxDur > 0) src.stop(now + maxDur + 0.02);
     return true;
   } catch (_) {
     return false;
@@ -508,88 +555,93 @@ function playStudioBuffer(bufKey, vol = 0.65, rate = 1.0, pan = 0.0, wetSend = 0
 function playGemChime() {
   if (!sfxEnabled) return;
   try {
-    const ac = ensureAudioCtx();
+    ensureAudioCtx();
     const nowMs = performance.now();
-    if (nowMs - lastGemChimeAt < 44) return;
-    if (nowMs - lastGemChimeAt < 650) {
-      gemStreak = Math.min(GEM_PENTATONIC_HZ.length - 1, gemStreak + 1);
+    // 145ms 간격 제한 + 온화한 저배율(0.92~1.22x) 하프/옥패 울림으로 귀 피로도 0%!
+    if (nowMs - lastGemChimeAt < 145) return;
+    if (nowMs - lastGemChimeAt < 720) {
+      gemStreak = Math.min(GEM_WARM_RATES.length - 1, gemStreak + 1);
     } else {
       gemStreak = 0;
     }
     lastGemChimeAt = nowMs;
-    if (playStudioBuffer('gem_jade', 0.34, GEM_PENTATONIC_RATES[gemStreak], (Math.random() - 0.5) * 0.3, 0.14, 0.24)) {
-      return;
-    }
-    const hz = GEM_PENTATONIC_HZ[gemStreak];
-    const now = ac.currentTime;
-    const osc = ac.createOscillator();
-    const gain = ac.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(hz, now);
-    osc.frequency.exponentialRampToValueAtTime(hz * 1.12, now + 0.07);
-    gain.gain.setValueAtTime(0.05, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
-    osc.connect(gain);
-    gain.connect(masterCompressor || ac.destination);
-    osc.start(now);
-    osc.stop(now + 0.085);
+    playStudioBuffer('gem_jade', 0.19, GEM_WARM_RATES[gemStreak], (Math.random() - 0.5) * 0.24, 0.0, true);
   } catch (_) {}
 }
 
 function playSfx(kind, pan = 0) {
   if (!sfxEnabled) return;
   try {
-    const ac = ensureAudioCtx();
+    ensureAudioCtx();
     const jitter = 0.95 + Math.random() * 0.10;
 
     if (kind === 'ult') {
-      if (playStudioBuffer('musou_ult', 0.86, 1.0, 0, 0.34)) return;
+      if (!canPlaySfxCooldown('ult', 320)) return;
+      bgmDuckUntilMs = performance.now() + 1350;
+      playStudioBuffer('musou_ult', 0.78, 0.98 + Math.random() * 0.04, 0, 0.16, false);
     } else if (kind === 'equip_epic') {
-      if (playStudioBuffer('seal_equip', 0.80, 1.0, 0, 0.28)) return;
+      if (!canPlaySfxCooldown('equip', 90)) return;
+      playStudioBuffer('seal_equip', 0.64, 0.97 + Math.random() * 0.06, 0, 0.0, false);
     } else if (kind === 'dodge') {
-      if (playStudioBuffer('dodge_wind', 0.68, jitter, pan, 0.16)) return;
+      if (!canPlaySfxCooldown('dodge', 120)) return;
+      playStudioBuffer('dodge_wind', 0.52, jitter, pan, 0.0, true);
     } else if (kind === 'boss_siren') {
-      if (playStudioBuffer('war_horn', 0.88, 0.98, 0, 0.38)) return;
+      if (!canPlaySfxCooldown('boss_siren', 900)) return;
+      bgmDuckUntilMs = performance.now() + 1650;
+      playStudioBuffer('war_horn', 0.80, 1.0, 0, 0.18, false);
     } else if (kind === 'boss_warn') {
-      if (playStudioBuffer('war_horn', 0.72, 1.08, 0, 0.30, 1.25)) return;
+      if (!canPlaySfxCooldown('boss_warn', 800)) return;
+      playStudioBuffer('war_drum', 0.66, 0.94, 0, 0.08, false);
+    } else if (kind === 'boss_slam') {
+      if (!canPlaySfxCooldown('boss_slam', 540)) return;
+      playStudioBuffer('boss_slam', 0.64, 0.94 + Math.random() * 0.10, pan, 0.08, true);
     } else if (kind === 'jackpot_fanfare') {
-      if (playStudioBuffer('gacha_jackpot', 0.88, 1.0, 0, 0.35)) return;
-    } else if (kind === 'capture_win' || kind === 'draft') {
-      if (playStudioBuffer('gacha_incense', 0.72, kind === 'draft' ? 1.08 : 1.0, 0, 0.28)) return;
+      if (!canPlaySfxCooldown('jackpot', 400)) return;
+      bgmDuckUntilMs = performance.now() + 1450;
+      playStudioBuffer('gacha_jackpot', 0.78, 1.0, 0, 0.16, false);
+    } else if (kind === 'stage_victory' || kind === 'capture_win') {
+      if (!canPlaySfxCooldown('victory', 350)) return;
+      bgmDuckUntilMs = performance.now() + 1100;
+      playStudioBuffer('stage_victory', 0.70, 1.0, 0, 0.12, false);
+    } else if (kind === 'gacha_stage1' || kind === 'draft') {
+      if (!canPlaySfxCooldown('incense', 240)) return;
+      playStudioBuffer('gacha_incense', 0.58, kind === 'draft' ? 1.04 : 1.0, 0, 0.10, false);
     } else if (kind === 'merge' || kind === 'levelup') {
-      if (playStudioBuffer('gacha_incense', 0.64, kind === 'levelup' ? 1.14 : 1.02, 0, 0.24, 0.95)) return;
-    } else if (kind === 'heartbeat') {
-      if (playStudioBuffer('war_drum', 0.76, 0.92, 0, 0.24, 0.55)) return;
-    } else if (kind === 'fire' || kind === 'thunder') {
-      const nowMs = performance.now();
-      if (nowMs - lastElemSfxAt < 140) return;
-      lastElemSfxAt = nowMs;
-      const bKey = kind === 'fire' ? 'fire_blast' : 'thunder_bolt';
-      if (playStudioBuffer(bKey, 0.44, jitter, pan, 0.22, 0.65)) return;
-    } else if (kind === 'hit' || kind === 'crit') {
-      const nowMs = performance.now();
-      if (nowMs - lastHitSfxAt < 78) return;
-      lastHitSfxAt = nowMs;
-      const bKey = kind === 'crit' ? 'heavy_crit' : 'blade_hit';
-      const vol = kind === 'crit' ? 0.52 : 0.34;
-      if (playStudioBuffer(bKey, vol, jitter, pan, 0.14, 0.36)) return;
+      if (!canPlaySfxCooldown('levelup', 160)) return;
+      playStudioBuffer(kind === 'levelup' ? 'gacha_incense' : 'seal_equip', 0.52, kind === 'levelup' ? 1.06 : 1.02, 0, 0.06, false);
+    } else if (kind === 'battle_start' || kind === 'heartbeat') {
+      if (!canPlaySfxCooldown('drum', 220)) return;
+      playStudioBuffer('war_drum', 0.62, 0.96 + Math.random() * 0.06, 0, 0.06, false);
+    } else if (kind === 'fire') {
+      if (!canPlaySfxCooldown('fire', 340)) return;
+      playStudioBuffer('fire_blast', 0.44, jitter, pan, 0.0, true);
+    } else if (kind === 'thunder') {
+      if (!canPlaySfxCooldown('thunder', 360)) return;
+      playStudioBuffer('thunder_bolt', 0.44, jitter, pan, 0.0, true);
+    } else if (kind === 'ice') {
+      if (!canPlaySfxCooldown('ice', 360)) return;
+      playStudioBuffer('ice_shatter', 0.42, jitter, pan, 0.0, true);
+    } else if (kind === 'water') {
+      if (!canPlaySfxCooldown('water', 380)) return;
+      playStudioBuffer('water_surge', 0.42, jitter, pan, 0.0, true);
+    } else if (kind === 'crit') {
+      if (!canPlaySfxCooldown('crit', 118)) return;
+      critRoundRobin = (critRoundRobin + 1) % 2;
+      const bKey = critRoundRobin === 0 ? 'heavy_crit' : 'heavy_crit_2';
+      playStudioBuffer(bKey, 0.48, 0.94 + Math.random() * 0.11, pan, 0.0, true);
+    } else if (kind === 'hit') {
+      if (!canPlaySfxCooldown('hit', 92)) return;
+      hitRoundRobin = (hitRoundRobin + 1) % 3;
+      let bKey = hitRoundRobin === 0 ? 'blade_hit' : (hitRoundRobin === 1 ? 'blade_hit_2' : 'blade_hit_3');
+      if (uiState?.playerClass === 4 && hitRoundRobin === 2) bKey = 'bow_shot';
+      playStudioBuffer(bKey, 0.34, 0.93 + Math.random() * 0.13, pan, 0.0, true);
+    } else if (kind === 'scroll') {
+      if (!canPlaySfxCooldown('scroll', 85)) return;
+      playStudioBuffer('ui_scroll', 0.34, 0.97 + Math.random() * 0.06, 0, 0.0, false);
     } else if (kind === 'click') {
-      if (playStudioBuffer('war_drum', 0.24, 1.58, 0, 0.06, 0.12)) return;
+      if (!canPlaySfxCooldown('click', 42)) return;
+      playStudioBuffer('ui_click', 0.26, 0.96 + Math.random() * 0.08, 0, 0.0, false);
     }
-
-    // 디코딩 완료 전 초기 프레임 안전 폴백 신스
-    const now = ac.currentTime;
-    const osc = ac.createOscillator();
-    const gain = ac.createGain();
-    osc.connect(gain);
-    gain.connect(masterCompressor || ac.destination);
-    osc.type = kind === 'ult' || kind === 'boss_siren' ? 'sawtooth' : 'triangle';
-    osc.frequency.setValueAtTime(kind === 'ult' ? 160 : 480, now);
-    osc.frequency.exponentialRampToValueAtTime(kind === 'ult' ? 620 : 660, now + 0.09);
-    gain.gain.setValueAtTime(0.05, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.10);
-    osc.start(now);
-    osc.stop(now + 0.10);
   } catch (_) {}
 }
 
@@ -649,10 +701,12 @@ setInterval(() => {
       if (targetAud.paused) targetAud.play().catch(() => {});
     }
   }
+  const isDucked = performance.now() < bgmDuckUntilMs;
   for (const key of ['lobby', 'battle', 'boss']) {
     const aud = bgmAudios[key];
     if (!aud) continue;
-    const goal = (bgmEnabled && audioUnlocked && key === activeBgmKey) ? (BGM_TARGET_VOL[key] || 0.45) : 0;
+    const baseGoal = (bgmEnabled && audioUnlocked && key === activeBgmKey) ? (BGM_TARGET_VOL[key] || 0.44) : 0;
+    const goal = isDucked ? baseGoal * 0.56 : baseGoal;
     const diff = goal - aud.volume;
     if (Math.abs(diff) > 0.015) {
       aud.volume = Math.max(0, Math.min(1, aud.volume + Math.sign(diff) * 0.045));
@@ -1005,7 +1059,7 @@ function setGachaTheaterStage(stageNum) {
   const skipBtn = document.getElementById('btn-gacha-skip');
   if (skipBtn) skipBtn.classList.toggle('hidden', stageNum === 3);
   if (stageNum === 2 && gachaCurrentCfg) {
-    playSfx(gachaCurrentCfg.isHighTier ? 'jackpot_fanfare' : 'capture_win');
+    playSfx(gachaCurrentCfg.isHighTier ? 'jackpot_fanfare' : 'battle_start');
     const fl = document.getElementById('gacha-climax-flash');
     if (fl) {
       fl.style.animation = 'none';
@@ -1093,8 +1147,7 @@ function runGachaTheater(cfg) {
 
   modal.classList.remove('hidden');
   setGachaTheaterStage(1);
-  playSfx('heartbeat');
-  gachaTimers.push(setTimeout(() => playSfx('heartbeat'), 320));
+  playSfx('gacha_stage1');
   gachaTimers.push(setTimeout(() => setGachaTheaterStage(2), 660));
   gachaTimers.push(setTimeout(() => setGachaTheaterStage(3), 1380));
 }
@@ -1381,7 +1434,6 @@ function syncUiSnapshot() {
   if (typeof uiState.cardRevealSeq === 'number') {
     if (uiState.cardRevealSeq > lastCardRevealSeq) {
       lastCardRevealSeq = uiState.cardRevealSeq;
-      playSfx('capture_win');
       showCardRevealModal(uiState.cardPulls || []);
     }
   }
@@ -1409,7 +1461,7 @@ function syncUiSnapshot() {
     }
     if (uiState.mode === 6) playSfx('draft');
     else if (uiState.mode === 2 || uiState.mode === 4 || uiState.mode === 8) {
-      playSfx(uiState.mode === 8 && uiState.tower?.newRecord ? 'jackpot_fanfare' : 'capture_win');
+      playSfx(uiState.mode === 8 && uiState.tower?.newRecord ? 'jackpot_fanfare' : 'stage_victory');
       saveProgress();
     }
     lastSimMode = uiState.mode;
@@ -1522,7 +1574,6 @@ window.addEventListener('keydown', (e) => {
     updateHudAndMonitor(curFps, avgStepMs);
   } else if ((e.code === 'ShiftLeft' || e.code === 'ShiftRight') && currentTab === 'battle') {
     wasm?.sim_trigger_dodge?.();
-    playSfx('click');
     syncUiSnapshot();
     updateHudAndMonitor(curFps, avgStepMs);
   }
@@ -1620,7 +1671,7 @@ function submitCreateCharacter() {
   document.getElementById('recreate-confirm-overlay')?.classList.add('hidden');
 
   unlockStudioAudioOnce();
-  playSfx('ult');
+  playSfx('battle_start');
   syncUiSnapshot();
   saveProgress();
   switchTab('battle');
@@ -1676,7 +1727,7 @@ document.getElementById('btn-recreate-proceed')?.addEventListener('click', () =>
 function switchTab(tab) {
   if (!uiState?.charCreated) return;
   currentTab = tab;
-  playSfx('click');
+  playSfx('scroll');
   releaseJoy();
   document.querySelectorAll('#habby-bottom-dock .dock-btn').forEach((b) => {
     b.classList.toggle('active', b.dataset.tab === tab);
@@ -1923,7 +1974,7 @@ document.getElementById('btn-tower-retry')?.addEventListener('click', () => {
   if (!wasm) return;
   wasm.sim_start_infinite_tower?.();
   camInitialized = false;
-  playSfx('ult');
+  playSfx('battle_start');
   syncUiSnapshot();
   saveProgress();
   updateHudAndMonitor(curFps, avgStepMs);
@@ -2052,7 +2103,6 @@ document.getElementById('btn-quick-boss')?.addEventListener('click', () => {
 
 document.getElementById('dodge-circle-btn')?.addEventListener('click', () => {
   wasm?.sim_trigger_dodge?.();
-  playSfx('click');
   syncUiSnapshot();
   updateHudAndMonitor(curFps, avgStepMs);
 });
@@ -3170,7 +3220,7 @@ function renderCampaignMapPage(body) {
     body.querySelector('#btn-start-infinite-tower')?.addEventListener('click', () => {
       wasm.sim_start_infinite_tower?.();
       camInitialized = false;
-      playSfx('ult');
+      playSfx('battle_start');
       syncUiSnapshot();
       saveProgress();
       switchTab('battle');
@@ -4697,7 +4747,7 @@ function updateHudAndMonitor(fps, stepMs) {
             b.addEventListener('click', () => {
               wasm.sim_pick_tactic?.(Number(b.dataset.draftSlot));
               lastDraftSig = '';
-              playSfx('ult');
+              playSfx('scroll');
               shakeMag = 4.5;
               syncUiSnapshot();
               saveProgress();
@@ -6051,6 +6101,17 @@ function renderBattlefield(tSec, dt) {
     const elemId = Math.floor(fx.ea / 10) % 7;
     const prog = 1.0 - Math.min(1, fx.ea % 10);
     const baseOp = isHumbleZone ? 0.86 : 0.94;
+    if (currentTab === 'battle' && prog >= 0.015 && prog <= 0.13) {
+      const fxPan = Math.max(-0.75, Math.min(0.75, (fx.x1 - camX) / Math.max(180, viewW * 0.55)));
+      if (fx.kind >= 30 && fx.kind <= 36) playSfx('boss_slam', fxPan);
+      else if (fx.kind === 0 || fx.kind === 4) playSfx('thunder', fxPan);
+      else if (fx.kind === 1 && elemId === 4) playSfx('fire', fxPan);
+      else if (fx.kind === 6 || (fx.kind === 1 && elemId === 5)) playSfx('ice', fxPan);
+      else if (fx.kind === 9 || (fx.kind === 1 && elemId === 1)) playSfx('water', fxPan);
+    } else if (currentTab === 'battle' && fx.kind === 10 && prog >= 0.34 && prog <= 0.42) {
+      const fxPan = Math.max(-0.75, Math.min(0.75, (fx.x1 - camX) / Math.max(180, viewW * 0.55)));
+      playSfx('fire', fxPan);
+    }
 
     if (fx.kind === 0) {
       // [동행 펫 전용] 연쇄 전격 아크 + 피격 전격 파열
