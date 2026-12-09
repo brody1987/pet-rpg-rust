@@ -112,7 +112,7 @@ html, body {
   left: 0;
   right: 0;
   padding: 5px 8px 3px;
-  z-index: 15;
+  z-index: 22;
   pointer-events: none;
   background: linear-gradient(180deg, rgba(9, 15, 30, 0.58) 0%, rgba(9, 15, 30, 0) 100%);
 }
@@ -229,6 +229,66 @@ html, body {
 }
 .dk-borderless-stat.stage-accent {
   color: #f2c45a;
+}
+.hud-res-anchor {
+  position: relative;
+  transition: transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1), color 0.16s ease, filter 0.16s ease;
+}
+.hud-res-anchor.res-bump {
+  transform: scale(1.10);
+  color: #fef08a;
+  filter: drop-shadow(0 0 7px rgba(250, 204, 21, 0.85));
+}
+.hud-res-deltas {
+  position: absolute;
+  top: calc(100% + 3px);
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  pointer-events: none;
+  z-index: 28;
+}
+#hud-gold-deltas {
+  top: 50%;
+  right: calc(100% + 5px);
+  transform: translateY(-50%);
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 3px;
+}
+.hud-gold-delta-tag,
+.hud-stone-delta-tag {
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.15;
+  padding: 1.5px 6.5px;
+  border-radius: 999px;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: hudResDeltaPop 1.24s cubic-bezier(0.18, 0.88, 0.32, 1) forwards;
+}
+.hud-gold-delta-tag {
+  color: #fef08a;
+  background: linear-gradient(135deg, rgba(120, 53, 15, 0.92), rgba(24, 24, 27, 0.94));
+  border: 1px solid rgba(250, 204, 21, 0.78);
+  box-shadow: 0 2px 9px rgba(250, 204, 21, 0.28), 0 2px 6px rgba(0, 0, 0, 0.72);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+}
+.hud-stone-delta-tag {
+  color: #a5f3fc;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(56, 189, 248, 0.68);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.68);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+}
+@keyframes hudResDeltaPop {
+  0%   { opacity: 0.94; transform: translateY(2px) scale(0.90); }
+  16%  { opacity: 1; transform: translateY(0) scale(1.07); }
+  78%  { opacity: 1; transform: translateY(-1px) scale(1.0); }
+  100% { opacity: 0; transform: translateY(-5px) scale(0.95); }
 }
 .dk-dot-sep {
   color: rgba(234, 230, 223, 0.42);
@@ -1697,7 +1757,7 @@ html, body {
   height: 318px;
   border-radius: 14px;
   border: 1px solid var(--dk-border-hi);
-  background: linear-gradient(180deg, rgba(11, 18, 35, 0.48), rgba(11, 18, 35, 0.76)), url('./assets/dna_tree_bg.jpg?v=12.0') center/cover no-repeat;
+  background: linear-gradient(180deg, rgba(11, 18, 35, 0.48), rgba(11, 18, 35, 0.76)), url('./assets/dna_tree_bg.jpg?v=12.1') center/cover no-repeat;
   overflow: hidden;
   flex-shrink: 0;
 }
@@ -1880,7 +1940,7 @@ html, body {
   position: relative;
   width: 720px;
   height: 660px;
-  background: url('./assets/world_map_v7.jpg?v=12.0') center/100% 100% no-repeat;
+  background: url('./assets/world_map_v7.jpg?v=12.1') center/100% 100% no-repeat;
 }
 .world-map-floating-hint {
   position: sticky;
@@ -2044,7 +2104,7 @@ html, body {
   border-radius: 14px;
   border: 1px solid var(--dk-border-hi);
   padding: 11px;
-  background: linear-gradient(180deg, rgba(20, 18, 14, 0.62), rgba(20, 18, 14, 0.94)), url('./assets/gacha_shrine_bg.jpg?v=12.0') center/cover no-repeat;
+  background: linear-gradient(180deg, rgba(20, 18, 14, 0.62), rgba(20, 18, 14, 0.94)), url('./assets/gacha_shrine_bg.jpg?v=12.1') center/cover no-repeat;
   display: flex;
   flex-direction: column;
   gap: 7px;
@@ -3187,11 +3247,97 @@ html, body {
 .tcg-flip-inner.is-flipped {
   transform: rotateY(180deg);
 }
+.tcg-flip-inner:not(.is-flipped) .tcg-face-back,
+.tcg-flip-inner:not(.is-flipped) .tcg-face-back * {
+  pointer-events: none !important;
+}
+.tcg-flip-inner.is-flipped .tcg-face-front,
+.tcg-flip-inner.is-flipped .tcg-face-front * {
+  pointer-events: none !important;
+}
 .tcg-face {
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   border-radius: 14px;
-  overflow: hidden;
+}
+/* 카드팩 대량 보급소 전용 모던 글래스 카드 그리드 */
+.pack-bulk-qty-bar {
+  display: inline-flex;
+  background: rgba(8, 13, 26, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 999px;
+  padding: 2px;
+  gap: 2px;
+}
+.pack-bulk-pill {
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.pack-bulk-pill.active {
+  background: linear-gradient(135deg, #f59e0b 0%, #eab308 100%);
+  color: #090d16;
+  box-shadow: 0 1px 6px rgba(245, 158, 11, 0.45);
+}
+.pack-supply-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.pack-supply-card {
+  min-width: 0;
+  background: linear-gradient(180deg, rgba(19, 29, 53, 0.95) 0%, rgba(10, 15, 29, 0.98) 100%);
+  border: 1.5px solid rgba(100, 116, 139, 0.45);
+  border-radius: 13px;
+  padding: 8px 5px 7px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  text-align: center;
+}
+.pack-supply-card.tier-mid {
+  border-color: rgba(56, 189, 248, 0.55);
+  background: linear-gradient(180deg, rgba(18, 38, 68, 0.95) 0%, rgba(10, 17, 34, 0.98) 100%);
+}
+.pack-supply-card.tier-hi {
+  border-color: rgba(232, 121, 249, 0.65);
+  background: linear-gradient(180deg, rgba(54, 24, 78, 0.95) 0%, rgba(15, 14, 34, 0.98) 100%);
+}
+.pack-supply-art-wrap {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pack-supply-art-wrap img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.65));
+}
+.pack-supply-cnt-tag {
+  position: absolute;
+  bottom: -2px;
+  right: -4px;
+  background: linear-gradient(90deg, #059669, #10b981);
+  border: 1px solid #a7f3d0;
+  border-radius: 999px;
+  padding: 0 5px;
+  font-size: 9px;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.35;
 }
 .tcg-face-front {
   position: relative;
